@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List with THE PLUG</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy:#172554;
+    --orange:#FF7139;
+    --amber:#FFC66B;
+    --ivory:#F7F5EF;
+    --white:#ffffff;
+    --muted:#64748b;
+    --border:#e2e8f0;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--ivory);
+    color:var(--navy);
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:18px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.logo {
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.logo span {color:var(--orange);}
+
+header a {
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+}
+
+main {
+    max-width:1050px;
+    margin:35px auto;
+    padding:0 18px 50px;
+}
+
+.hero {
+    background:var(--navy);
+    color:white;
+    padding:35px;
+    border-radius:16px;
+    margin-bottom:25px;
+}
+
+.hero h1 {
+    font-size:clamp(25px,5vw,38px);
+    margin-bottom:12px;
+}
+
+.hero p {
+    color:#dbe4f5;
+    line-height:1.7;
+}
+
+.panel {
+    background:white;
+    padding:28px;
+    border-radius:14px;
+    box-shadow:0 5px 22px rgba(23,37,84,.06);
+    margin-bottom:22px;
+}
+
+h2 {
+    margin-bottom:10px;
+    font-size:23px;
+}
+
+.subtext {
+    color:var(--muted);
+    line-height:1.6;
+    margin-bottom:22px;
+}
+
+.category-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px;
+}
+
+.category {
+    background:white;
+    border:2px solid var(--border);
+    border-radius:12px;
+    padding:20px 15px;
+    text-align:left;
+    cursor:pointer;
+    transition:.2s;
+    color:var(--navy);
+}
+
+.category:hover,
+.category.active {
+    border-color:var(--orange);
+    background:#fff5ef;
+    transform:translateY(-2px);
+}
+
+.category .emoji {
+    font-size:30px;
+    display:block;
+    margin-bottom:10px;
+}
+
+.category strong {
+    display:block;
+    font-size:16px;
+    margin-bottom:6px;
+}
+
+.category small {
+    color:var(--muted);
+    line-height:1.5;
+}
+
+.category:last-child {
+    grid-column:1/-1;
+}
+
+label {
+    display:block;
+    font-weight:700;
+    margin:17px 0 8px;
+    font-size:14px;
+}
+
+input,textarea,select {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:15px;
+    outline:none;
+    background:white;
+    color:var(--navy);
+}
+
+input:focus,textarea:focus,select:focus {
+    border-color:var(--orange);
+}
+
+textarea {
+    min-height:110px;
+    resize:vertical;
+}
+
+.field-row {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+button.primary {
+    background:var(--orange);
+    color:var(--navy);
+    border:0;
+    border-radius:8px;
+    padding:14px 22px;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+    margin-top:20px;
+    width:100%;
+}
+
+button.primary:hover {background:var(--amber);}
+
+button.secondary {
+    background:white;
+    color:var(--navy);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px 16px;
+    cursor:pointer;
+}
+
+.hidden {display:none!important;}
+
+.notice {
+    background:#fff5e9;
+    border-left:4px solid var(--orange);
+    padding:13px;
+    border-radius:5px;
+    margin:15px 0;
+    line-height:1.5;
+    font-size:14px;
+}
+
+.status-message {
+    padding:13px;
+    margin-top:15px;
+    border-radius:8px;
+    display:none;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.status-message.error {
+    display:block;
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.status-message.success {
+    display:block;
+    background:#dcfce7;
+    color:#166534;
+}
+
+.account-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.listing-card {
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-top:12px;
+}
+
+.listing-card h3 {margin-bottom:7px;}
+
+.listing-card p {
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.5;
+}
+
+.pending {
+    display:inline-block;
+    background:#fff0d5;
+    color:#8a5300;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+footer {
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+    font-size:13px;
+}
+
+@media(max-width:600px) {
+    header {padding:16px;}
+    main {margin:20px auto;}
+    .hero {padding:25px 20px;}
+    .panel {padding:20px;}
+    .field-row {grid-template-columns:1fr;}
+    .category-grid {gap:9px;}
+    .category {padding:15px 11px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">
+        THE <span>PLUG.</span>
+    </a>
+    <a href="marketplace.html">Explore Marketplace →</a>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>List it. Offer it. Get discovered.</h1>
+        <p>
+            Welcome to THE PLUG marketplace.
+            Connect with customers, buyers, tenants and people
+            looking for the services and products you offer.
+        </p>
+    </section>
+
+    <!-- AUTHENTICATION -->
+
+    <section class="panel" id="authPanel">
+        <h2>Your THE PLUG account</h2>
+        <p class="subtext">
+            Sign in to your existing account or create one.
+            One account gives you access to all five categories.
+        </p>
+
+        <div class="field-row" id="nameField">
+            <div>
+                <label for="fullName">Full name</label>
+                <input id="fullName" placeholder="Your full name">
+            </div>
+            <div>
+                <label for="email">Email address</label>
+                <input id="email" type="email" placeholder="you@example.com">
+            </div>
+        </div>
+
+        <div id="loginEmailField" class="hidden">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com">
+        </div>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter your password">
+
+        <div class="field-row">
+            <button class="primary" id="authButton" type="button">
+                Create Account
+            </button>
+            <button class="secondary" id="switchAuth" type="button">
+                I already have an account
+            </button>
+        </div>
+
+        <button class="secondary" id="resetPassword" type="button"
+                style="margin-top:14px;width:100%;">
+            Forgot password?
+        </button>
+
+        <div id="authMessage" class="status-message"></div>
+    </section>
+
+    <!-- LOGGED IN ACCOUNT -->
+
+    <section class="panel hidden" id="accountPanel">
+        <div class="account-bar">
+            <div>
+                <h2>Welcome to THE PLUG</h2>
+                <p id="accountEmail" class="subtext"></p>
+            </div>
+            <button class="secondary" id="logoutButton" type="button">
+                Sign out
+            </button>
+        </div>
+    </section>
+
+    <!-- CATEGORY SELECTION -->
+
+    <section class="panel hidden" id="categoryPanel">
+        <h2>What would you like to list?</h2>
+        <p class="subtext">
+            Select a category. We'll show you the appropriate form.
+        </p>
+
+        <div class="category-grid">
+
+            <button class="category" data-category="property" type="button">
+                <span class="emoji">🏠</span>
+                <strong>Property</strong>
+                <small>Houses, apartments, shops and commercial spaces.</small>
+            </button>
+
+            <button class="category" data-category="buy-sell" type="button">
+                <span class="emoji">🛍️</span>
+                <strong>Buy & Sell</strong>
+                <small>New and pre-owned products and goods.</small>
+            </button>
+
+            <button class="category" data-category="services" type="button">
+                <span class="emoji">💼</span>
+                <strong>Services</strong>
+                <small>Beauty, repairs, design, cleaning and more.</small>
+            </button>
+
+            <button class="category" data-category="hire" type="button">
+                <span class="emoji">🛠️</span>
+                <strong>Hire</strong>
+                <small>Equipment, tools and other items for hire.</small>
+            </button>
+
+            <button class="category" data-category="taskers" type="button">
+                <span class="emoji">🚀</span>
+                <strong>Taskers</strong>
+                <small>Offer your skills or advertise everyday task assistance.</small>
+            </button>
+
+        </div>
+    </section>
+
+    <!-- LISTING FORM -->
+
+    <section class="panel hidden" id="listingPanel">
+
+        <div class="account-bar">
+            <h2 id="formHeading">Create your listing</h2>
+            <button class="secondary" id="backCategories" type="button">
+                ← Categories
+            </button>
+        </div>
+
+        <p class="subtext" id="formDescription"></p>
+
+        <form id="listingForm">
+
+            <label for="title">Listing title *</label>
+            <input id="title" required maxlength="100"
+                   placeholder="Give your listing a clear title">
+
+            <label for="description">Description *</label>
+            <textarea id="description" required maxlength="3000"
+                      placeholder="Describe what you are offering..."></textarea>
+
+            <div id="propertyFields" class="hidden">
+
+                <div class="field-row">
+                    <div>
+                        <label for="propertyType">Property type *</label>
+                        <select id="propertyType">
+                            <option value="">Choose property type</option>
+                            <option>Bedsitter</option>
+                            <option>Studio</option>
+                            <option>One bedroom</option>
+                            <option>Two bedroom</option>
+                            <option>Three bedroom</option>
+                            <option>Apartment</option>
+                            <option>House</option>
+                            <option>Shop</option>
+                            <option>Office space</option>
+                            <option>Commercial property</option>
+                            <option>Land</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="listingType">Listing type *</label>
+                        <select id="listingType">
+                            <option value="Rent">For rent</option>
+                            <option value="Sale">For sale</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div id="bedroomField">
+                        <label for="bedrooms">Number of bedrooms</label>
+                        <input id="bedrooms" type="number" min="0"
+                               placeholder="e.g. 2">
+                    </div>
+
+                    <div>
+                        <label for="propertyPrice">Price (KSh) *</label>
+                        <input id="propertyPrice" type="number" min="0"
+                               placeholder="Enter price">
+                    </div>
+                </div>
+
+                <div class="notice">
+                    Property submissions will be reviewed before appearing
+                    publicly on THE PLUG.
+                </div>
+
+            </div>
+
+            <div id="marketplaceFields" class="hidden">
+
+                <div class="field-row">
+                    <div>
+                        <label for="price">Price (KSh)</label>
+                        <input id="price" type="number" min="0"
+                               placeholder="Enter price">
+                    </div>
+
+                    <div>
+                        <label for="priceType">Price type</label>
+                        <select id="priceType">
+                            <option value="fixed">Fixed price</option>
+                            <option value="negotiable">Negotiable</option>
+                            <option value="hourly">Per hour</option>
+                            <option value="daily">Per day</option>
+                            <option value="weekly">Per week</option>
+                            <option value="monthly">Per month</option>
+                            <option value="contact">Contact for price</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="serviceFields" class="hidden">
+                    <label for="businessName">Business / service name</label>
+                    <input id="businessName" placeholder="Your business or service name">
+                </div>
+
+                <div class="notice">
+                    Make your description clear. Include important details
+                    such as condition, availability or the service you provide.
+                </div>
+
+            </div>
+
+            <label for="locationInput">Location *</label>
+            <input id="locationInput" required maxlength="150"
+                   placeholder="e.g. Kahawa Wendani, Ruiru">
+
+            <label for="photos">Upload photos</label>
+            <input id="photos" type="file" accept="image/jpeg,image/png,image/webp"
+                   multiple>
+
+            <small style="display:block;color:#64748b;margin-top:8px;line-height:1.5;">
+                Maximum 5 photos, each up to 5 MB.
+                Use clear photos that represent your listing.
+            </small>
+
+            <button class="primary" id="submitListing" type="submit">
+                Submit for Approval
+            </button>
+
+            <div id="listingMessage" class="status-message"></div>
+
+        </form>
+    </section>
+
+    <!-- USER LISTINGS -->
+
+    <section class="panel hidden" id="myListingsPanel">
+        <h2>My submissions</h2>
+        <p class="subtext">
+            Keep track of the listings you have submitted to THE PLUG.
+        </p>
+
+        <div id="myListings">
+            Loading your submissions...
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <strong>THE PLUG</strong>
+    <p style="margin-top:8px;">Find It. Connect. Get It Done.</p>
+    <p style="margin-top:8px;">© <span id="year"></span> THE PLUG</p>
+</footer>
+
+<script>
+// ============================================
+// SUPABASE CONFIGURATION
+// ============================================
+
+const SUPABASE_URL =
+    'https://djncwfwrjdvpcjwwzsui.supabase.co';
+
+const SUPABASE_ANON_KEY =
+    'sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi';
+
+const STORAGE_BUCKET = 'Property Photos';
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+        auth: {
+            persistSession:true,
+            autoRefreshToken:true,
+            detectSessionInUrl:true
+        }
+    }
+);
+
+// ============================================
+// APPLICATION STATE
+// ============================================
+
+let currentUser = null;
+let selectedCategory = '';
+let loginMode = false;
+
+const $ = id => document.getElementById(id);
+
+$('year').textContent = new Date().getFullYear();
+
+// ============================================
+// MESSAGES
+// ============================================
+
+function showMessage(id,message,type='error') {
+    const element = $(id);
+    element.textContent = message;
+    element.className = 'status-message ' + type;
+}
+
+function clearMessage(id) {
+    $(id).textContent = '';
+    $(id).className = 'status-message';
+}
+
+// ============================================
+// AUTHENTICATION MODE
+// ============================================
+
+$('switchAuth').addEventListener('click',function() {
+    loginMode = !loginMode;
+
+    $('nameField').classList.toggle('hidden',loginMode);
+    $('loginEmailField').classList.toggle('hidden',!loginMode);
+
+    $('authButton').textContent =
+        loginMode ? 'Sign In' : 'Create Account';
+
+    $('switchAuth').textContent =
+        loginMode ? 'Create a new account' : 'I already have an account';
+
+    clearMessage('authMessage');
+});
+
+// ============================================
+// SIGN UP / SIGN IN
+// ============================================
+
+$('authButton').addEventListener('click',async function() {
+    clearMessage('authMessage');
+
+    const password = $('password').value.trim();
+
+    const email = loginMode
+        ? $('loginEmail').value.trim()
+        : $('email').value.trim();
+
+    const fullName = $('fullName').value.trim();
+
+    if (!email || !password) {
+        showMessage('authMessage','Enter your email and password.');
+        return;
+    }
+
+    if (!loginMode && !fullName) {
+        showMessage('authMessage','Please enter your full name.');
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage('authMessage','Your password must have at least 6 characters.');
+        return;
+    }
+
+    $('authButton').disabled = true;
+    $('authButton').textContent = 'Please wait...';
+
+    try {
+        let result;
+
+        if (loginMode) {
+            result = await db.auth.signInWithPassword({
+                email,
+                password
+            });
+        } else {
+            result = await db.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo:new URL(
+                        'post.html',
+                        window.location.href
+                    ).href,
+                    data:{full_name:fullName}
+                }
+            });
+        }
+
+        if (result.error) throw result.error;
+
+        if (!loginMode && !result.data.session) {
+            showMessage(
+                'authMessage',
+                'Account created! Check your email for the confirmation link.',
+                'success'
+            );
+        } else {
+            await checkSession();
+        }
+
+    } catch(error) {
+        showMessage('authMessage',error.message);
+    } finally {
+        $('authButton').disabled = false;
+        $('authButton').textContent =
+            loginMode ? 'Sign In' : 'Create Account';
+    }
+});
+
+// ============================================
+// PASSWORD RESET
+// ============================================
+
+$('resetPassword').addEventListener('click',async function() {
+    const email = loginMode
+        ? $('loginEmail').value.trim()
+        : $('email').value.trim();
+
+    if (!email) {
+        showMessage('authMessage','Enter your email address first.');
+        return;
+    }
+
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+        redirectTo:new URL('post.html',window.location.href).href
+    });
+
+    if (error) {
+        showMessage('authMessage',error.message);
+    } else {
+        showMessage(
+            'authMessage',
+            'Password reset instructions have been sent to your email.',
+            'success'
+        );
+    }
+});
+
+// ============================================
+// CHECK LOGIN SESSION
+// ============================================
+
+async function checkSession() {
+    const {data,error} = await db.auth.getSession();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    currentUser = data.session?.user || null;
+
+    updateInterface();
+}
+
+function updateInterface() {
+    $('authPanel').classList.toggle('hidden',!!currentUser);
+    $('accountPanel').classList.toggle('hidden',!currentUser);
+    $('categoryPanel').classList.toggle('hidden',!currentUser);
+    $('myListingsPanel').classList.toggle('hidden',!currentUser);
+
+    if (currentUser) {
+        $('accountEmail').textContent = currentUser.email;
+        loadMyListings();
+    } else {
+        $('listingPanel').classList.add('hidden');
+    }
+}
+
+db.auth.onAuthStateChange(function(event,session) {
+    currentUser = session?.user || null;
+
+    updateInterface();
+});
+
+// ============================================
+// LOG OUT
+// ============================================
+
+$('logoutButton').addEventListener('click',async function() {
+    const {error} = await db.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    currentUser = null;
+    updateInterface();
+});
+
+// ============================================
+// CATEGORY SELECTION
+// ============================================
+
+document.querySelectorAll('.category').forEach(button => {
+    button.addEventListener('click',function() {
+        selectedCategory = this.dataset.category;
+
+        document.querySelectorAll('.category').forEach(item => {
+            item.classList.remove('active');
+        });
+
+        this.classList.add('active');
+
+        $('listingPanel').classList.remove('hidden');
+        $('listingPanel').scrollIntoView({
+            behavior:'smooth',
+            block:'start'
+        });
+
+        configureForm();
+    });
+});
+
+// ============================================
+// CATEGORY FORM CONFIGURATION
+// ============================================
+
+function configureForm() {
+    const names = {
+        property:'Property listing',
+        'buy-sell':'Product listing',
+        services:'Service listing',
+        hire:'Hire listing',
+        taskers:'Tasker listing'
+    };
+
+    const descriptions = {
+        property:'Advertise a house, apartment, shop, land or commercial property.',
+        'buy-sell':'List new or pre-owned products for potential buyers.',
+        services:'Promote your business, professional skills or services.',
+        hire:'Advertise equipment, tools or items that people can hire.',
+        taskers:'Advertise your skills and everyday task assistance.'
+    };
+
+    $('formHeading').textContent = names[selectedCategory];
+    $('formDescription').textContent = descriptions[selectedCategory];
+
+    const isProperty = selectedCategory === 'property';
+
+    $('propertyFields').classList.toggle('hidden',!isProperty);
+    $('marketplaceFields').classList.toggle('hidden',isProperty);
+
+    $('serviceFields').classList.toggle(
+        'hidden',
+        selectedCategory !== 'services'
+    );
+
+    $('propertyType').required = isProperty;
+    $('propertyPrice').required = isProperty;
+
+    $('bedroomField').classList.toggle(
+        'hidden',
+        $('propertyType').value === 'Shop' ||
+        $('propertyType').value === 'Office space' ||
+        $('propertyType').value === 'Commercial property' ||
+        $('propertyType').value === 'Land'
+    );
+}
+
+// ============================================
+// PROPERTY TYPE CHANGES
+// ============================================
+
+$('propertyType').addEventListener('change',function() {
+    const type = this.value;
+
+    const noBedrooms = [
+        'Shop',
+        'Office space',
+        'Commercial property',
+        'Land'
+    ];
+
+    $('bedroomField').classList.toggle(
+        'hidden',
+        noBedrooms.includes(type)
+    );
+});
+
+// ============================================
+// CHANGE CATEGORY
+// ============================================
+
+$('backCategories').addEventListener('click',function() {
+    $('listingPanel').classList.add('hidden');
+
+    $('categoryPanel').scrollIntoView({
+        behavior:'smooth',
+        block:'start'
+    });
+});
+
+// ============================================
+// PHOTO UPLOAD
+// ============================================
+
+async function uploadPhotos(files) {
+    if (files.length > 5) {
+        throw new Error('You can upload a maximum of 5 photos.');
+    }
+
+    const uploadedPhotos = [];
+
+    for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error(file.name + ' exceeds the 5 MB limit.');
+        }
+
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+            throw new Error('Only JPG, PNG and WEBP photos are allowed.');
+        }
+
+        const extension = file.name.split('.').pop().toLowerCase();
+
+        const path =
+            currentUser.id + '/' +
+            Date.now() + '-' +
+            Math.random().toString(36).slice(2) +
+            '.' + extension;
+
+        const {error} = await db.storage
+            .from(STORAGE_BUCKET)
+            .upload(path,file,{
+                cacheControl:'3600',
+                upsert:false
+            });
+
+        if (error) throw error;
+
+        const {data} = db.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(path);
+
+        uploadedPhotos.push(data.publicUrl);
+    }
+
+    return uploadedPhotos;
+}
+
+// ============================================
+// CREATE SLUG
+// ============================================
+
+function createSlug(title) {
+    return title
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g,'-')
+        .replace(/^-|-$/g,'')
+        .slice(0,70) +
+        '-' + Date.now();
+}
+
+// ============================================
+// SUBMIT LISTING
+// ============================================
+
+$('listingForm').addEventListener('submit',async function(event) {
+    event.preventDefault();
+
+    clearMessage('listingMessage');
+
+    if (!currentUser) {
+        showMessage('listingMessage','Please sign in first.');
+        return;
+    }
+
+    const title = $('title').value.trim();
+    const description = $('description').value.trim();
+    const location = $('locationInput').value.trim();
+    const files = Array.from($('photos').files);
+
+    if (!selectedCategory) {
+        showMessage('listingMessage','Please select a category.');
+        return;
+    }
+
+    if (!title || !description || !location) {
+        showMessage('listingMessage','Complete all required fields.');
+        return;
+    }
+
+    const submitButton = $('submitListing');
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+
+    try {
+        const photos = await uploadPhotos(files);
+
+        if (selectedCategory === 'property') {
+            await submitProperty({
+                title,
+                description,
+                location,
+                photos
+            });
+        } else {
+            await submitMarketplaceListing({
+                title,
+                description,
+                location,
+                photos
+            });
+        }
+
+        showMessage(
+            'listingMessage',
+            'Your listing has been submitted successfully and is awaiting review.',
+            'success'
+        );
+
+        $('listingForm').reset();
+        loadMyListings();
+
+    } catch(error) {
+        console.error('Submission error:',error);
+
+        showMessage(
+            'listingMessage',
+            error.message || 'Something went wrong while submitting your listing.'
+        );
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Submit for Approval';
+    }
+});
+
+// ============================================
+// SUBMIT PROPERTY
+// ============================================
+
+async function submitProperty(details) {
+    const listingType = $('listingType').value;
+    const propertyType = $('propertyType').value;
+    const price = Number($('propertyPrice').value);
+
+    if (!propertyType || !Number.isFinite(price) || price < 0) {
+        throw new Error('Enter a valid property type and price.');
+    }
+
+    const property = {
+        title:details.title,
+        location:details.location,
+        house_type:propertyType,
+        bedroom:$('bedrooms').value
+            ? Number($('bedrooms').value)
+            : null,
+        description:details.description,
+        photo_url:details.photos[0] || null,
+        photo_urls:details.photos,
+        is_approved:false,
+        listing_type:listingType,
+        property_category:propertyType,
+        owner_id:currentUser.id
+    };
+
+    if (listingType === 'Rent') {
+        property.rent = price;
+    } else {
+        property.sale_price = price;
+    }
+
+    const {error} = await db
+        .from('properties')
+        .insert(property);
+
+    if (error) throw error;
+}
+
+// ============================================
+// SUBMIT OTHER MARKETPLACE CATEGORIES
+// ============================================
+
+async function submitMarketplaceListing(details) {
+    const rawPrice = $('price').value.trim();
+
+    const price = rawPrice === ''
+        ? null
+        : Number(rawPrice);
+
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+        throw new Error('Enter a valid price.');
+    }
+
+    const listing = {
+        owner_id:currentUser.id,
+        category:selectedCategory,
+        slug:createSlug(details.title),
+        title:details.title,
+        description:details.description,
+        price,
+        price_type:$('priceType').value,
+        location:details.location,
+        photos:details.photos,
+        status:'pending'
+    };
+
+    const {error} = await db
+        .from('marketplace_listings')
+        .insert(listing);
+
+    if (error) throw error;
+}
+
+// ============================================
+// LOAD USER SUBMISSIONS
+// ============================================
+
+async function loadMyListings() {
+    if (!currentUser) return;
+
+    const container = $('myListings');
+
+    container.textContent = 'Loading your submissions...';
+
+    try {
+        const [marketplaceResult,propertyResult] = await Promise.all([
+            db.from('marketplace_listings')
+                .select('id,title,category,status,created_at')
+                .eq('owner_id',currentUser.id)
+                .order('created_at',{ascending:false}),
+
+            db.from('properties')
+                .select('id,title,listing_type,is_approved,created_at')
+                .eq('owner_id',currentUser.id)
+                .order('created_at',{ascending:false})
+        ]);
+
+        if (marketplaceResult.error) throw marketplaceResult.error;
+        if (propertyResult.error) throw propertyResult.error;
+
+        const marketplaceItems = marketplaceResult.data || [];
+        const properties = propertyResult.data || [];
+
+        const items = [
+            ...marketplaceItems.map(item => ({
+                ...item,
+                displayCategory:item.category,
+                displayStatus:item.status || 'pending'
+            })),
+
+            ...properties.map(item => ({
+                ...item,
+                displayCategory:'property',
+                displayStatus:item.is_approved ? 'approved' : 'pending'
+            }))
+        ];
+
+        items.sort((a,b) =>
+            new Date(b.created_at || 0) -
+            new Date(a.created_at || 0)
+        );
+
+        container.innerHTML = '';
+
+        if (!items.length) {
+            container.textContent =
+                'You have not submitted any listings yet.';
+            return;
+        }
+
+        items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'listing-card';
+
+            const heading = document.createElement('h3');
+            heading.textContent = item.title || 'Untitled listing';
+
+            const category = document.createElement('p');
+            category.textContent =
+                'Category: ' + item.displayCategory;
+
+            const status = document.createElement('span');
+            status.className = 'pending';
+            status.textContent = item.displayStatus;
+
+            card.appendChild(heading);
+            card.appendChild(category);
+            card.appendChild(status);
+
+            container.appendChild(card);
+        });
+
+    } catch(error) {
+        console.error('Loading submissions:',error);
+
+        container.textContent =
+            'Unable to load your submissions: ' + error.message;
+    }
+}
+
+// ============================================
+// START APPLICATION
+// ============================================
+
+checkSession();
+
+</script>
+
+</body>
+</html>
