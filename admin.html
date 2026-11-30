@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>THE PLUG | Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div class="login-box" id="loginBox">
+    <div class="admin-logo">
+      <span>THE PLUG</span>
+      <small>ADMINISTRATION</small>
+    </div>
+
+    <h2>Welcome back</h2>
+    <p>Sign in to manage your marketplace.</p>
+
+    <form id="loginForm">
+      <label for="email">Admin email</label>
+      <input
+        class="admin-input"
+        type="email"
+        id="email"
+        placeholder="Enter admin email"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        class="admin-input"
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        required
+      >
+
+      <button class="admin-button" type="submit" id="loginButton">
+        Sign In
+      </button>
+
+      <p id="message" class="admin-notice"></p>
+    </form>
+
+    <p class="login-footer">THE PLUG · Find It. Connect. Get It Done.</p>
+  </div>
+
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="dashboard" style="display:none;">
+
+    <!-- TOP HEADER -->
+    <header class="admin-header">
+      <div class="admin-logo">
+        <span>THE PLUG</span>
+        <small>ADMIN PANEL</small>
+      </div>
+
+      <div class="admin-header-right">
+        <span id="adminEmail"></span>
+        <button id="logoutButton" class="logout-button">Logout</button>
+      </div>
+    </header>
+
+
+    <div class="admin-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="admin-sidebar">
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <button class="sidebar-link active" data-section="overview">
+          <span>▦</span> Overview
+        </button>
+
+        <button class="sidebar-link" data-section="marketplace">
+          <span>▣</span> Marketplace Listings
+        </button>
+
+        <button class="sidebar-link" data-section="properties">
+          <span>⌂</span> Properties
+        </button>
+
+        <button class="sidebar-link" data-section="providers">
+          <span>♙</span> Service Providers
+        </button>
+
+        <div class="sidebar-heading">ACTIVITY</div>
+
+        <button class="sidebar-link" data-section="inquiries">
+          <span>✉</span> Inquiries
+        </button>
+
+        <button class="sidebar-link" data-section="transactions">
+          <span>⇄</span> Transactions
+        </button>
+
+        <button class="sidebar-link" data-section="reports">
+          <span>⚑</span> Reports
+        </button>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-brand">THE PLUG</div>
+          <small>Admin Control Centre</small>
+        </div>
+
+      </aside>
+
+
+      <!-- MAIN CONTENT -->
+      <main class="admin-main">
+
+        <div class="admin-top-actions">
+          <div>
+            <span class="admin-breadcrumb">THE PLUG / ADMIN</span>
+          </div>
+
+          <button id="refreshAdmin" class="refresh-button">
+            ↻ Refresh Data
+          </button>
+        </div>
+
+
+        <!-- OVERVIEW -->
+        <section class="admin-section active" id="overview">
+
+          <div class="page-heading">
+            <div>
+              <h1>Dashboard Overview</h1>
+              <p>Monitor and manage activity across THE PLUG marketplace.</p>
+            </div>
+          </div>
+
+          <div class="welcome-banner">
+            <div>
+              <h2>Welcome to THE PLUG Control Centre</h2>
+              <p>
+                Manage listings, properties, service providers and
+                marketplace activity from one place.
+              </p>
+            </div>
+            <div class="welcome-icon">✦</div>
+          </div>
+
+
+          <!-- STATISTICS -->
+          <div class="stats-grid">
+
+            <div class="stat-card">
+              <span>Total Listings</span>
+              <h2 id="stat-listings">—</h2>
+              <small>Marketplace items</small>
+            </div>
+
+            <div class="stat-card">
+              <span>Properties</span>
+              <h2 id="stat-properties">—</h2>
+              <small>Property records</small>
+            </div>
+
+            <div class="stat-card">
+              <span>Service Providers</span>
+              <h2 id="stat-providers">—</h2>
+              <small>Provider profiles</small>
+            </div>
+
+            <div class="stat-card">
+              <span>Inquiries</span>
+              <h2 id="stat-inquiries">—</h2>
+              <small>Customer inquiries</small>
+            </div>
+
+            <div class="stat-card">
+              <span>Transactions</span>
+              <h2 id="stat-transactions">—</h2>
+              <small>Marketplace transactions</small>
+            </div>
+
+            <div class="stat-card">
+              <span>Reports</span>
+              <h2 id="stat-reports">—</h2>
+              <small>Submitted reports</small>
+            </div>
+
+          </div>
+
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Administration</h3>
+                <p>Your marketplace management centre.</p>
+              </div>
+            </div>
+
+            <div class="admin-quick-links">
+              <button data-go="marketplace">Manage Listings →</button>
+              <button data-go="properties">Manage Properties →</button>
+              <button data-go="providers">Manage Providers →</button>
+              <button data-go="inquiries">View Inquiries →</button>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- MARKETPLACE LISTINGS -->
+        <section class="admin-section" id="marketplace">
+
+          <div class="page-heading">
+            <div>
+              <h1>Marketplace Listings</h1>
+              <p>Review, approve, reject or remove marketplace listings.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>All Marketplace Listings</h3>
+              <span class="section-count" id="listing-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Listing</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Date Added</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="marketplace-table">
+                  <tr><td colspan="6">Loading listings...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- PROPERTIES -->
+        <section class="admin-section" id="properties">
+
+          <div class="page-heading">
+            <div>
+              <h1>Properties</h1>
+              <p>Manage property advertisements submitted to THE PLUG.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>Property Management</h3>
+              <span class="section-count" id="property-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Location</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Approval</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="properties-table">
+                  <tr><td colspan="6">Loading properties...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- SERVICE PROVIDERS -->
+        <section class="admin-section" id="providers">
+
+          <div class="page-heading">
+            <div>
+              <h1>Service Providers</h1>
+              <p>Review and manage businesses and service providers.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>Provider Profiles</h3>
+              <span class="section-count" id="provider-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Business</th>
+                    <th>Service Area</th>
+                    <th>Description</th>
+                    <th>Approval Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="providers-table">
+                  <tr><td colspan="5">Loading providers...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- INQUIRIES -->
+        <section class="admin-section" id="inquiries">
+
+          <div class="page-heading">
+            <div>
+              <h1>Customer Inquiries</h1>
+              <p>View inquiries submitted by marketplace customers.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>All Inquiries</h3>
+              <span class="section-count" id="inquiry-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="inquiries-table">
+                  <tr><td colspan="5">Loading inquiries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- TRANSACTIONS -->
+        <section class="admin-section" id="transactions">
+
+          <div class="page-heading">
+            <div>
+              <h1>Transactions</h1>
+              <p>Monitor marketplace transaction records.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>Transaction Records</h3>
+              <span class="section-count" id="transaction-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Listing</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-table">
+                  <tr><td colspan="5">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- REPORTS -->
+        <section class="admin-section" id="reports">
+
+          <div class="page-heading">
+            <div>
+              <h1>User Reports</h1>
+              <p>Review reports and issues submitted by users.</p>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="panel-heading">
+              <h3>Submitted Reports</h3>
+              <span class="section-count" id="report-count">Loading...</span>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Report ID</th>
+                    <th>Reason</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table">
+                  <tr><td colspan="5">Loading reports...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <footer class="admin-footer">
+          <span>© <span id="admin-year"></span> THE PLUG</span>
+          <span>Find It. Connect. Get It Done.</span>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- NOTIFICATION -->
+  <div class="toast" id="admin-toast"></div>
+
+
+  <!-- SUPABASE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- ADMIN FUNCTIONALITY -->
+  <script src="admin.js"></script>
+
+  <!-- DASHBOARD NAVIGATION -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const links = document.querySelectorAll("[data-section]");
+      const sections = document.querySelectorAll(".admin-section");
+
+      function openSection(sectionId) {
+        sections.forEach(section => {
+          section.classList.toggle("active", section.id === sectionId);
+        });
+
+        links.forEach(link => {
+          link.classList.toggle(
+            "active",
+            link.dataset.section === sectionId
+          );
+        });
+      }
+
+      links.forEach(link => {
+        link.addEventListener("click", function () {
+          openSection(this.dataset.section);
+        });
+      });
+
+      document.querySelectorAll("[data-go]").forEach(button => {
+        button.addEventListener("click", function () {
+          openSection(this.dataset.go);
+        });
+      });
+
+      document.getElementById("admin-year").textContent =
+        new Date().getFullYear();
+
+    });
+  </script>
+
+</body>
+</html>
