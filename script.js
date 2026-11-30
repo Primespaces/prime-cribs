@@ -4,23 +4,21 @@
  * MAIN FRONTEND APPLICATION
  * =====================================================
  *
- * Existing property system preserved.
+ * Main homepage and property functionality.
  *
- * Supports:
+ * Features:
  * - Supabase connection
- * - Approved property listings
+ * - Approved properties
  * - Rent and Sale
- * - General property search
- * - Property filters
- * - Sorting
+ * - Property search
+ * - Filters and sorting
  * - Property photos
  * - Favourites
  * - WhatsApp contact
  * - Marketplace category navigation
  *
- * IMPORTANT:
- * This file does not create, delete or reset
- * any database tables or records.
+ * This script does not create, delete or reset
+ * database tables or records.
  */
 
 // =====================================================
@@ -67,11 +65,8 @@ const state = {
 };
 
 // =====================================================
-// 3. LOAD EXISTING FAVOURITES
+// 3. LOAD FAVOURITES
 // =====================================================
-
-// Keep the original storage key so existing saved
-// favourites are not lost during the rebrand.
 
 try {
     const savedFavourites = JSON.parse(
@@ -83,7 +78,7 @@ try {
         : [];
 
 } catch (error) {
-    console.error('Unable to load saved favourites:', error);
+    console.error('Unable to load favourites:', error);
     state.favourites = [];
 }
 
@@ -112,7 +107,7 @@ function getElements() {
 }
 
 // =====================================================
-// 5. INITIALIZE APPLICATION
+// 5. INITIALIZE
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -133,6 +128,7 @@ function setupSearchListeners() {
 
     if (el.listingType) {
         el.listingType.addEventListener('change', function () {
+            state.filters.listingType = el.listingType.value;
             state.marketplaceSearch = '';
             applyFiltersAndSort();
         });
@@ -142,8 +138,6 @@ function setupSearchListeners() {
         el.location.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
-
-                state.marketplaceSearch = '';
                 searchHouses();
             }
         });
@@ -151,6 +145,7 @@ function setupSearchListeners() {
 
     if (el.houseType) {
         el.houseType.addEventListener('change', function () {
+            state.filters.houseType = el.houseType.value;
             state.marketplaceSearch = '';
             applyFiltersAndSort();
         });
@@ -193,21 +188,18 @@ function setupMarketplaceListeners() {
 
             setMarketplaceCategory(category);
 
-            const el = getElements();
+            const elements = getElements();
 
-            if (el.marketplaceGrid) {
-                el.marketplaceGrid.scrollIntoView({
+            if (elements.marketplaceGrid) {
+                elements.marketplaceGrid.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'
                 });
             }
 
-            // Property category can use the existing
-            // property database immediately.
-
             if (category === 'property') {
-                if (el.propertySection) {
-                    el.propertySection.scrollIntoView({
+                if (elements.propertySection) {
+                    elements.propertySection.scrollIntoView({
                         behavior: 'smooth',
                         block: 'start'
                     });
@@ -240,10 +232,6 @@ function setMarketplaceCategory(category) {
             categoryNames[category] ||
             'Discover more opportunities on THE PLUG.';
     }
-
-    // IMPORTANT:
-    // Do not replace marketplaceGrid.innerHTML here.
-    // The homepage discovery cards must remain visible.
 }
 
 // =====================================================
@@ -259,7 +247,6 @@ function performMarketplaceSearch() {
 
     if (!query) {
         state.marketplaceSearch = '';
-
         applyFiltersAndSort();
 
         if (el.marketplaceSubtitle) {
@@ -268,7 +255,6 @@ function performMarketplaceSearch() {
         }
 
         showToast('Enter something to search for.');
-
         return;
     }
 
@@ -278,10 +264,6 @@ function performMarketplaceSearch() {
         showToast('Please wait while listings load.');
         return;
     }
-
-    // Search the existing property database.
-    // The other marketplace categories will be
-    // connected in a later development phase.
 
     const normalizedQuery = normalize(query);
 
@@ -299,21 +281,14 @@ function performMarketplaceSearch() {
     });
 
     if (matchingProperties.length > 0) {
-        // A general search should search both Rent and Sale.
-        // It should not be restricted by the default Rent filter.
-
         state.filters.location = '';
         state.filters.houseType = '';
 
-        const el = getElements();
+        if (el.location) el.location.value = '';
+        if (el.houseType) el.houseType.value = '';
 
-        if (el.location) {
-            el.location.value = '';
-        }
-
-        if (el.houseType) {
-            el.houseType.value = '';
-        }
+        // General search searches both Rent and Sale.
+        state.filters.listingType = '';
 
         applyFiltersAndSort();
 
@@ -331,10 +306,6 @@ function performMarketplaceSearch() {
 
         return;
     }
-
-    // No matching property found.
-    // Do not falsely claim that other categories
-    // have already been connected to the database.
 
     if (el.marketplaceSubtitle) {
         el.marketplaceSubtitle.textContent =
@@ -413,9 +384,7 @@ async function fetchApprovedProperties() {
             .eq('is_approved', true)
             .order('created_at', { ascending: false });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         state.properties = Array.isArray(data) ? data : [];
 
@@ -432,10 +401,7 @@ async function fetchApprovedProperties() {
     } catch (error) {
         state.loading = false;
 
-        console.error(
-            'THE PLUG property loading error:',
-            error
-        );
+        console.error('Property loading error:', error);
 
         if (el.propertyGrid) {
             el.propertyGrid.innerHTML = `
@@ -569,10 +535,7 @@ function getPropertyListingType(property) {
         ''
     );
 
-    if (
-        savedType === 'rent' ||
-        savedType === 'sale'
-    ) {
+    if (savedType === 'rent' || savedType === 'sale') {
         return savedType;
     }
 
@@ -688,9 +651,6 @@ function applyFiltersAndSort() {
 
             const propertyListingType =
                 getPropertyListingType(property);
-
-            // During a general marketplace search,
-            // search both Rent and Sale listings.
 
             const matchesListingType =
                 generalQuery ||
@@ -839,7 +799,6 @@ function renderProperties() {
 
     state.filteredProperties.forEach(function (property) {
         const card = document.createElement('div');
-
         card.className = 'property';
 
         const propertyId = String(property.id);
@@ -1104,7 +1063,6 @@ function renderFavouritesView() {
 
     favouriteProperties.forEach(function (property) {
         const card = document.createElement('div');
-
         card.className = 'property';
 
         const photos = getPropertyPhotos(property);
@@ -1133,9 +1091,11 @@ function renderFavouritesView() {
                 <p>📍 ${escapeHTML(property.location || '')}</p>
 
                 <p>
-                    ${price > 0
-                        ? 'KSh ' + price.toLocaleString('en-KE')
-                        : 'Contact for price'}
+                    ${
+                        price > 0
+                            ? 'KSh ' + price.toLocaleString('en-KE')
+                            : 'Contact for price'
+                    }
                 </p>
 
                 <button
@@ -1162,7 +1122,6 @@ function showToast(message) {
 
     if (!toast) {
         toast = document.createElement('div');
-
         toast.id = 'prime-toast';
 
         toast.style.cssText = `
