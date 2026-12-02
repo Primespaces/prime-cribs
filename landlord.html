@@ -4,381 +4,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Property Owner Portal | THE PLUG</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-    --navy: #172554;
-    --orange: #FF7139;
-    --amber: #FFC66B;
-    --ivory: #F7F5EF;
-    --white: #ffffff;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --green: #15803d;
-    --red: #dc2626;
+    --navy:#172554;
+    --orange:#FF7139;
+    --amber:#FFC66B;
+    --ivory:#F7F5EF;
+    --white:#fff;
+    --muted:#64748b;
+    --border:#e2e8f0;
 }
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
+* {box-sizing:border-box;margin:0;padding:0}
 body {
-    font-family: Arial, sans-serif;
-    background: var(--ivory);
-    color: #172033;
-    min-height: 100vh;
+    font-family:Arial,sans-serif;
+    background:var(--ivory);
+    color:#172033;
+    min-height:100vh;
+    line-height:1.6;
 }
-
 header {
-    background: var(--navy);
-    color: white;
-    padding: 18px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
+    background:var(--navy);
+    color:white;
+    padding:17px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
 }
-
-.logo {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-.logo span {
-    color: var(--orange);
-}
-
-.header-note {
-    font-size: 12px;
-    color: #dbeafe;
-}
-
-.container {
-    width: 92%;
-    max-width: 1100px;
-    margin: 35px auto;
-}
-
+.logo {font-size:24px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--orange)}
+header a {color:white;text-decoration:none}
+.header-note {font-size:12px;color:#dbeafe}
+.container {width:92%;max-width:1100px;margin:30px auto}
 .hero {
-    background: var(--navy);
-    color: white;
-    border-radius: 18px;
-    padding: 35px;
-    margin-bottom: 25px;
+    background:linear-gradient(120deg,#172554,#29417d);
+    color:white;
+    padding:35px;
+    border-radius:17px;
+    margin-bottom:24px;
 }
-
-.hero h1 {
-    font-size: clamp(25px, 4vw, 36px);
-    margin-bottom: 12px;
-}
-
-.hero p {
-    color: #dbeafe;
-    line-height: 1.6;
-    max-width: 600px;
-}
-
-.hero strong {
-    color: var(--amber);
-}
-
+.hero h1 {font-size:clamp(25px,4vw,36px);margin-bottom:10px}
+.hero p {color:#dbeafe;max-width:650px}
+.hero strong {color:var(--amber)}
 .panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 25px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+    background:white;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:25px;
+    margin-bottom:22px;
+    box-shadow:0 6px 22px rgba(15,23,42,.05);
 }
-
-h2 {
-    color: var(--navy);
-    margin-bottom: 18px;
-    font-size: 22px;
-}
-
-h3 {
-    color: var(--navy);
-    margin-bottom: 12px;
-}
-
-.tabs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
+h2 {color:var(--navy);font-size:22px;margin-bottom:14px}
+h3 {color:var(--navy);font-size:17px;margin-bottom:14px}
+.intro {color:var(--muted);font-size:14px;margin-bottom:20px}
+.tabs {display:flex;gap:10px;margin-bottom:20px}
 .tab {
-    flex: 1;
-    border: 1px solid var(--border);
-    background: #f8fafc;
-    color: var(--navy);
-    padding: 12px;
-    border-radius: 9px;
-    font-weight: bold;
-    cursor: pointer;
+    flex:1;padding:12px;border:1px solid var(--border);
+    background:#f8fafc;color:var(--navy);
+    border-radius:9px;font-weight:bold;cursor:pointer;
 }
-
-.tab.active {
-    background: var(--navy);
-    color: white;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.field {
-    margin-bottom: 15px;
-}
-
-.field.full {
-    grid-column: 1 / -1;
-}
-
+.tab.active {background:var(--navy);color:white}
+.field {margin-bottom:16px;min-width:0}
 label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 7px;
-    color: var(--navy);
+    display:block;font-size:13px;font-weight:bold;
+    color:var(--navy);margin-bottom:7px;
 }
-
-input, select, textarea {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    outline: none;
-    font-size: 14px;
-    background: white;
-    color: #172033;
+input,select,textarea {
+    width:100%;padding:13px;
+    border:1px solid var(--border);
+    border-radius:9px;font-size:14px;
+    font-family:inherit;background:white;color:#172033;
 }
-
-input:focus, select:focus, textarea:focus {
-    border-color: var(--orange);
-    box-shadow: 0 0 0 3px rgba(255,113,57,.10);
+input:focus,select:focus,textarea:focus {
+    outline:none;border-color:var(--orange);
+    box-shadow:0 0 0 3px rgba(255,113,57,.12);
 }
-
-textarea {
-    min-height: 110px;
-    resize: vertical;
+textarea {min-height:110px;resize:vertical}
+.form-grid {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
 }
-
-button {
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
-    border-radius: 9px;
+.full {grid-column:1/-1}
+button {font-family:inherit;font-weight:bold;cursor:pointer}
+button:disabled {opacity:.6;cursor:not-allowed}
+.primary {
+    width:100%;padding:14px;background:var(--orange);
+    color:white;border:0;border-radius:9px;font-size:15px;
 }
-
-button:disabled {
-    opacity: .65;
-    cursor: not-allowed;
+.primary:hover {background:#e95d27}
+.secondary {
+    padding:11px 16px;background:var(--navy);
+    color:white;border:0;border-radius:9px;
 }
-
-.primary-btn {
-    width: 100%;
-    padding: 14px;
-    background: var(--orange);
-    color: white;
-    font-size: 15px;
-    transition: .2s;
+.logout {
+    padding:10px 15px;background:var(--orange);
+    color:white;border:0;border-radius:9px;
 }
-
-.primary-btn:hover {
-    background: #e95d27;
+.text-button {
+    border:0;background:none;color:var(--orange);
+    font-size:13px;padding:8px 0;
 }
-
-.secondary-btn {
-    padding: 11px 15px;
-    background: #e2e8f0;
-    color: var(--navy);
-}
-
-.logout-btn {
-    padding: 10px 15px;
-    background: var(--orange);
-    color: white;
-}
-
 .message {
-    display: none;
-    padding: 13px;
-    border-radius: 9px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+    display:none;padding:13px;border-radius:9px;
+    margin-bottom:16px;font-size:14px;overflow-wrap:anywhere;
 }
-
-.message.success {
-    display: block;
-    background: #dcfce7;
-    color: #166534;
-}
-
-.message.error {
-    display: block;
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.message.info {
-    display: block;
-    background: #dbeafe;
-    color: #1e40af;
-}
-
-.hidden {
-    display: none !important;
-}
-
+.message.success {display:block;background:#dcfce7;color:#166534}
+.message.error {display:block;background:#fee2e2;color:#991b1b}
+.message.info {display:block;background:#dbeafe;color:#1e40af}
+.hidden {display:none!important}
+.small-note {font-size:12px;color:var(--muted);margin-top:7px}
 .dashboard-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
+    display:flex;justify-content:space-between;
+    align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;
 }
-
 .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 22px;
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:14px;margin-bottom:22px;
 }
-
 .stat {
-    background: white;
-    padding: 20px;
-    border-radius: 13px;
-    border: 1px solid var(--border);
+    background:white;border:1px solid var(--border);
+    border-radius:12px;padding:19px;
 }
-
-.stat strong {
-    display: block;
-    color: var(--orange);
-    font-size: 27px;
-    margin-bottom: 5px;
-}
-
-.stat span {
-    color: var(--muted);
-    font-size: 13px;
-}
-
+.stat strong {display:block;color:var(--orange);font-size:27px}
+.stat span {font-size:13px;color:var(--muted)}
 .listing {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 17px;
-    margin-bottom: 14px;
-    display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 16px;
+    border:1px solid var(--border);border-radius:12px;
+    padding:16px;margin-top:13px;
+    display:grid;grid-template-columns:110px 1fr;gap:15px;
 }
-
 .listing img {
-    width: 120px;
-    height: 105px;
-    object-fit: cover;
-    border-radius: 9px;
-    background: #e2e8f0;
+    width:110px;height:100px;object-fit:cover;
+    border-radius:9px;background:#e2e8f0;
 }
-
-.listing h3 {
-    margin-bottom: 7px;
-}
-
-.listing p {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
+.listing h3 {margin-bottom:5px}
+.listing p {font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: bold;
-    margin: 7px 0;
-    background: #fef3c7;
-    color: #92400e;
+    display:inline-block;padding:5px 10px;border-radius:20px;
+    background:#fef3c7;color:#92400e;
+    font-size:11px;font-weight:bold;margin:7px 0;
 }
-
-.status.approved {
-    background: #dcfce7;
-    color: #166534;
+.status.approved {background:#dcfce7;color:#166534}
+.status.rejected {background:#fee2e2;color:#991b1b}
+.empty {text-align:center;padding:25px;color:var(--muted)}
+.photo-preview {
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:9px;margin-top:12px;
 }
-
-.status.rejected {
-    background: #fee2e2;
-    color: #991b1b;
+.photo-preview img {
+    width:100%;aspect-ratio:1;object-fit:cover;
+    border-radius:8px;border:1px solid var(--border);
 }
-
-.delete-btn {
-    background: #fee2e2;
-    color: #991b1b;
-    padding: 8px 12px;
-    margin-top: 7px;
-}
-
-.empty {
-    text-align: center;
-    padding: 30px 15px;
-    color: var(--muted);
-}
-
-.small-note {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-    margin-top: 8px;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
+footer {text-align:center;padding:25px;color:var(--muted);font-size:12px}
+footer strong {color:var(--navy)}
 @media(max-width:650px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .field.full {
-        grid-column: auto;
-    }
-
-    .stats {
-        grid-template-columns: 1fr;
-    }
-
-    .listing {
-        grid-template-columns: 1fr;
-    }
-
-    .listing img {
-        width: 100%;
-        height: 180px;
-    }
-
-    .hero {
-        padding: 25px;
-    }
+    .container {width:94%;margin:20px auto}
+    .panel {padding:19px}
+    .hero {padding:25px}
+    .form-grid {grid-template-columns:1fr;gap:0}
+    .full {grid-column:auto}
+    .stats {grid-template-columns:1fr}
+    .listing {grid-template-columns:1fr}
+    .listing img {width:100%;height:180px}
+    .photo-preview {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -386,242 +176,203 @@ footer {
 <body>
 
 <header>
-    <div class="logo">THE <span>PLUG</span></div>
+    <a href="index.html" class="logo">THE <span>PLUG.</span></a>
     <div class="header-note">PROPERTY OWNER PORTAL</div>
 </header>
 
 <main class="container">
 
-    <section class="hero">
-        <h1>Your Property. <strong>Your Opportunity.</strong></h1>
-        <p>
-            Welcome to THE PLUG property owner portal.
-            Submit your property, manage your listings and connect
-            with potential customers through our platform.
-        </p>
-    </section>
+<section class="hero">
+    <h1>Your Property. <strong>Your Opportunity.</strong></h1>
+    <p>
+        Submit houses, apartments, commercial spaces and land.
+        Manage your submissions and track their approval through THE PLUG.
+    </p>
+</section>
 
-    <!-- AUTHENTICATION -->
-    <section id="authSection" class="panel">
-        <h2>Owner Account</h2>
+<section id="authSection" class="panel">
+    <h2>Owner Account</h2>
+    <p class="intro">Sign in or create an account to manage your properties.</p>
 
-        <div class="tabs">
-            <button class="tab active" id="loginTab" type="button">Login</button>
-            <button class="tab" id="registerTab" type="button">Create Account</button>
+    <div class="tabs">
+        <button class="tab active" id="loginTab" type="button">Login</button>
+        <button class="tab" id="registerTab" type="button">Create Account</button>
+    </div>
+
+    <div id="authMessage" class="message"></div>
+
+    <form id="loginForm">
+        <div class="field">
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" required autocomplete="email">
         </div>
-
-        <div id="authMessage" class="message"></div>
-
-        <form id="loginForm">
-            <div class="field">
-                <label>Email Address</label>
-                <input type="email" id="loginEmail" required autocomplete="email">
-            </div>
-
-            <div class="field">
-                <label>Password</label>
-                <input type="password" id="loginPassword" required autocomplete="current-password">
-            </div>
-
-            <button class="primary-btn" id="loginButton" type="submit">
-                Login to Dashboard
-            </button>
-
-            <p class="small-note">
-                <a href="#" id="forgotPassword" style="color:var(--orange);font-weight:bold;">
-                    Forgot your password?
-                </a>
-            </p>
-        </form>
-
-        <form id="registerForm" class="hidden">
-            <div class="field">
-                <label>Full Name</label>
-                <input type="text" id="fullName" required autocomplete="name">
-            </div>
-
-            <div class="field">
-                <label>Email Address</label>
-                <input type="email" id="registerEmail" required autocomplete="email">
-            </div>
-
-            <div class="field">
-                <label>Create Password</label>
-                <input type="password" id="registerPassword" minlength="6" required autocomplete="new-password">
-            </div>
-
-            <div class="field">
-                <label>Confirm Password</label>
-                <input type="password" id="confirmPassword" minlength="6" required autocomplete="new-password">
-            </div>
-
-            <button class="primary-btn" id="registerButton" type="submit">
-                Create Owner Account
-            </button>
-
-            <p class="small-note">
-                After registration, check your email and click the verification link
-                to activate your account.
-            </p>
-        </form>
-    </section>
-
-    <!-- DASHBOARD -->
-    <section id="dashboard" class="hidden">
-
-        <div class="dashboard-top">
-            <div>
-                <h2>Owner Dashboard</h2>
-                <p id="welcomeText" class="small-note"></p>
-            </div>
-
-            <button class="logout-btn" id="logoutButton" type="button">
-                Logout
-            </button>
+        <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password">
         </div>
+        <button class="primary" id="loginButton" type="submit">Login to Dashboard</button>
+        <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
+    </form>
 
-        <div id="dashboardMessage" class="message"></div>
-
-        <div class="stats">
-            <div class="stat">
-                <strong id="totalListings">0</strong>
-                <span>Total Properties</span>
-            </div>
-
-            <div class="stat">
-                <strong id="pendingListings">0</strong>
-                <span>Pending Approval</span>
-            </div>
-
-            <div class="stat">
-                <strong id="approvedListings">0</strong>
-                <span>Approved Properties</span>
-            </div>
+    <form id="registerForm" class="hidden">
+        <div class="field">
+            <label for="fullName">Full Name</label>
+            <input id="fullName" type="text" required autocomplete="name">
         </div>
+        <div class="field">
+            <label for="registerEmail">Email Address</label>
+            <input id="registerEmail" type="email" required autocomplete="email">
+        </div>
+        <div class="field">
+            <label for="registerPassword">Create Password</label>
+            <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="field">
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <button class="primary" id="registerButton" type="submit">Create Owner Account</button>
+        <p class="small-note">Check your email for the verification link if email confirmation is enabled.</p>
+    </form>
+</section>
 
-        <!-- ADD PROPERTY -->
-        <section class="panel">
-            <h2>Submit a Property</h2>
+<section id="dashboard" class="hidden">
 
-            <form id="propertyForm">
+    <div class="dashboard-top">
+        <div>
+            <h2>Owner Dashboard</h2>
+            <p id="welcomeText" class="small-note"></p>
+        </div>
+        <button class="logout" id="logoutButton" type="button">Sign Out</button>
+    </div>
 
-                <div class="form-grid">
+    <div id="dashboardMessage" class="message"></div>
 
-                    <div class="field">
-                        <label>Listing Type</label>
-                        <select id="listingType" required>
-                            <option value="rent">For Rent</option>
-                            <option value="sale">For Sale</option>
-                        </select>
-                    </div>
+    <div class="stats">
+        <div class="stat"><strong id="totalListings">0</strong><span>Total Properties</span></div>
+        <div class="stat"><strong id="pendingListings">0</strong><span>Pending Approval</span></div>
+        <div class="stat"><strong id="approvedListings">0</strong><span>Approved Properties</span></div>
+    </div>
 
-                    <div class="field">
-                        <label>Property Category</label>
-                        <select id="propertyCategory" required>
-                            <option value="">Select category</option>
-                            <option value="Residential">Residential</option>
-                            <option value="Commercial">Commercial</option>
-                            <option value="Land">Land</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
+    <section class="panel">
+        <h2>Submit a Property</h2>
+        <p class="intro">Complete the details below. Your property will be reviewed before publication.</p>
 
-                    <div class="field">
-                        <label>Property Title</label>
-                        <input type="text" id="propertyTitle"
-                            placeholder="e.g. Modern 2 Bedroom Apartment" required>
-                    </div>
+        <form id="propertyForm">
 
-                    <div class="field">
-                        <label>Property Type</label>
-                        <select id="houseType" required>
-                            <option value="">Select type</option>
-                            <option value="Bedsitter">Bedsitter</option>
-                            <option value="Studio">Studio</option>
-                            <option value="Apartment">Apartment</option>
-                            <option value="Maisonette">Maisonette</option>
-                            <option value="Bungalow">Bungalow</option>
-                            <option value="Townhouse">Townhouse</option>
-                            <option value="Office">Office</option>
-                            <option value="Shop">Shop</option>
-                            <option value="Warehouse">Warehouse</option>
-                            <option value="Land">Land</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
+            <div class="form-grid">
 
-                    <div class="field">
-                        <label>Location / Area</label>
-                        <input type="text" id="propertyLocation"
-                            placeholder="e.g. Kahawa Wendani" required>
-                    </div>
-
-                    <div class="field">
-                        <label id="priceLabel">Monthly Rent (KSh)</label>
-                        <input type="number" id="propertyPrice" min="0" step="1" required>
-                    </div>
-
-                    <div class="field" id="bedroomsField">
-                        <label>Number of Bedrooms</label>
-                        <input type="number" id="bedrooms" min="0" step="1" value="1">
-                    </div>
-
-                    <div class="field full">
-                        <label>Property Description</label>
-                        <textarea id="propertyDescription"
-                            placeholder="Describe the property, its features and nearby facilities..."
-                            required></textarea>
-                    </div>
-
-                    <div class="field full">
-                        <label>Property Photos (Maximum 5)</label>
-                        <input type="file" id="propertyPhotos"
-                            accept="image/jpeg,image/png,image/webp" multiple required>
-
-                        <p class="small-note">
-                            Upload 1–5 clear property photos.
-                            Each image must be no larger than 5MB.
-                            Accepted formats: JPG, JPEG, PNG and WEBP.
-                        </p>
-
-                        <p id="photoCount" class="small-note"></p>
-                    </div>
-
+                <div class="field">
+                    <label for="listingType">Listing Type *</label>
+                    <select id="listingType" required>
+                        <option value="rent">For Rent</option>
+                        <option value="sale">For Sale</option>
+                    </select>
                 </div>
 
-                <button class="primary-btn" id="submitPropertyButton" type="submit">
-                    Submit Property for Approval
-                </button>
+                <div class="field">
+                    <label for="propertyCategory">Property Category *</label>
+                    <select id="propertyCategory" required>
+                        <option value="">Choose category</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Land">Land</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
 
-            </form>
-        </section>
+                <div class="field">
+                    <label for="propertyTitle">Property Title *</label>
+                    <input id="propertyTitle" type="text" maxlength="150"
+                        placeholder="e.g. Modern two-bedroom apartment" required>
+                </div>
 
-        <!-- MY PROPERTIES -->
-        <section class="panel">
-            <h2>My Properties</h2>
+                <div class="field">
+                    <label for="houseType">Property Type *</label>
+                    <select id="houseType" required>
+                        <option value="">Choose type</option>
+                        <option value="Bedsitter">Bedsitter</option>
+                        <option value="Studio">Studio</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Maisonette">Maisonette</option>
+                        <option value="Bungalow">Bungalow</option>
+                        <option value="Townhouse">Townhouse</option>
+                        <option value="Office">Office</option>
+                        <option value="Shop">Shop</option>
+                        <option value="Warehouse">Warehouse</option>
+                        <option value="Land">Land</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
 
-            <div id="myProperties">
-                <div class="empty">Loading your properties...</div>
+                <div class="field">
+                    <label for="propertyLocation">Location / Area *</label>
+                    <input id="propertyLocation" type="text" maxlength="150"
+                        placeholder="e.g. Kahawa Wendani" required>
+                </div>
+
+                <div class="field">
+                    <label for="propertyPrice" id="priceLabel">Monthly Rent (KSh) *</label>
+                    <input id="propertyPrice" type="number" min="1" step="1" required>
+                </div>
+
+                <div class="field" id="bedroomsField">
+                    <label for="bedrooms">Number of Bedrooms</label>
+                    <input id="bedrooms" type="number" min="0" max="100" step="1" value="1">
+                </div>
+
+                <div class="field full">
+                    <label for="propertyDescription">Property Description *</label>
+                    <textarea id="propertyDescription" maxlength="3000"
+                        placeholder="Describe the property, its features and nearby facilities..." required></textarea>
+                </div>
+
+                <div class="field full">
+                    <label for="propertyPhotos">Property Photos (Maximum 5)</label>
+                    <input type="file" id="propertyPhotos"
+                        accept="image/jpeg,image/png,image/webp" multiple>
+                    <p class="small-note">
+                        JPG, PNG or WebP. Maximum 5 images, 5 MB each.
+                    </p>
+                    <p id="photoCount" class="small-note"></p>
+                    <div id="photoPreview" class="photo-preview"></div>
+                </div>
+
             </div>
-        </section>
 
+            <button class="primary" id="submitPropertyButton" type="submit">
+                Submit Property for Approval
+            </button>
+        </form>
     </section>
 
+    <section class="panel">
+        <h2>My Properties</h2>
+        <div id="myProperties"><div class="empty">Loading your properties...</div></div>
+    </section>
+
+</section>
 </main>
 
 <footer>
-    THE PLUG © <span id="currentYear"></span><br>
-    Find It. Connect. Get It Done.
+    <strong>THE PLUG.</strong><br>
+    Find It. Connect. Get It Done.<br>
+    © <span id="currentYear"></span> THE PLUG. All rights reserved.
 </footer>
 
 <script>
 /* =========================================
-   SUPABASE CONNECTION
+   SUPABASE CONFIGURATION
 ========================================= */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
+
+/* Exact bucket ID selected for property images */
+const STORAGE_BUCKET = "property-photos";
+
+const MAX_PHOTOS = 5;
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const client = window.supabase.createClient(
     SUPABASE_URL,
@@ -635,31 +386,16 @@ const client = window.supabase.createClient(
     }
 );
 
-/*
-   IMPORTANT:
-   Use the actual Supabase Storage bucket ID,
-   not its display label.
-*/
-const STORAGE_BUCKET = "property-photos";
-
-const MAX_PHOTOS = 5;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
 let currentUser = null;
-let authReady = false;
-let properties = [];
+let previewUrls = [];
+
+const $ = id => document.getElementById(id);
+
+$("currentYear").textContent = new Date().getFullYear();
 
 /* =========================================
-   ELEMENTS
+   MESSAGES
 ========================================= */
-
-const authSection = document.getElementById("authSection");
-const dashboard = document.getElementById("dashboard");
-const authMessage = document.getElementById("authMessage");
-const dashboardMessage = document.getElementById("dashboardMessage");
-
-document.getElementById("currentYear").textContent =
-    new Date().getFullYear();
 
 function showMessage(element, message, type = "info") {
     element.textContent = message;
@@ -671,107 +407,110 @@ function clearMessage(element) {
     element.className = "message";
 }
 
-function setLoading(button, loading, text) {
+function friendlyError(error) {
+    const message = error?.message || "An unexpected error occurred.";
+
+    if (/bucket.*not found|bucket.*does not exist/i.test(message)) {
+        return "The property-photos storage bucket was not found. Check its exact ID in Supabase Storage.";
+    }
+
+    if (/row-level security|permission denied/i.test(message)) {
+        return "Supabase denied this action. Please check the database or storage security policies.";
+    }
+
+    if (/sale_price|photo_urls|property_category|owner_id|house_type/i.test(message)) {
+        return "A property database column is missing or unavailable. Please share this full error so we can correct the database.";
+    }
+
+    if (/email not confirmed/i.test(message)) {
+        return "Your email has not been verified. Check your inbox and click the Supabase verification link.";
+    }
+
+    return message;
+}
+
+function setLoading(button, loading, originalText) {
     button.disabled = loading;
-    button.textContent = loading ? "Please wait..." : text;
+    button.textContent = loading ? "Please wait..." : originalText;
 }
 
 /* =========================================
-   AUTH TABS
+   AUTHENTICATION TABS
 ========================================= */
 
-const loginTab = document.getElementById("loginTab");
-const registerTab = document.getElementById("registerTab");
-
 function showLogin() {
-    document.getElementById("loginForm").classList.remove("hidden");
-    document.getElementById("registerForm").classList.add("hidden");
-
-    loginTab.classList.add("active");
-    registerTab.classList.remove("active");
-
-    clearMessage(authMessage);
+    $("loginForm").classList.remove("hidden");
+    $("registerForm").classList.add("hidden");
+    $("loginTab").classList.add("active");
+    $("registerTab").classList.remove("active");
+    clearMessage($("authMessage"));
 }
 
 function showRegister() {
-    document.getElementById("registerForm").classList.remove("hidden");
-    document.getElementById("loginForm").classList.add("hidden");
-
-    registerTab.classList.add("active");
-    loginTab.classList.remove("active");
-
-    clearMessage(authMessage);
+    $("registerForm").classList.remove("hidden");
+    $("loginForm").classList.add("hidden");
+    $("registerTab").classList.add("active");
+    $("loginTab").classList.remove("active");
+    clearMessage($("authMessage"));
 }
 
-loginTab.addEventListener("click", showLogin);
-registerTab.addEventListener("click", showRegister);
+$("loginTab").addEventListener("click", showLogin);
+$("registerTab").addEventListener("click", showRegister);
 
 /* =========================================
-   REGISTER
+   REGISTRATION
 ========================================= */
 
-document.getElementById("registerForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
+$("registerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearMessage($("authMessage"));
 
-    clearMessage(authMessage);
+    const name = $("fullName").value.trim();
+    const email = $("registerEmail").value.trim();
+    const password = $("registerPassword").value;
+    const confirmation = $("confirmPassword").value;
+    const button = $("registerButton");
 
-    const fullName = document.getElementById("fullName").value.trim();
-    const email = document.getElementById("registerEmail").value.trim();
-    const password = document.getElementById("registerPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-
-    const button = document.getElementById("registerButton");
-
-    if (password !== confirmPassword) {
-        showMessage(authMessage, "Your passwords do not match.", "error");
+    if (password !== confirmation) {
+        showMessage($("authMessage"), "Your passwords do not match.", "error");
         return;
     }
 
     setLoading(button, true, "Create Owner Account");
 
     try {
-        const redirectUrl = new URL(
-            "landlord.html",
-            window.location.href
-        ).href;
+        const redirectUrl = new URL("landlord.html", window.location.href).href;
 
         const { data, error } = await client.auth.signUp({
             email,
             password,
             options: {
                 emailRedirectTo: redirectUrl,
-                data: {
-                    full_name: fullName
-                }
+                data: { full_name: name }
             }
         });
 
         if (error) throw error;
 
-        if (data.session) {
+        $("registerForm").reset();
+
+        if (data.session && data.user) {
             currentUser = data.user;
             showDashboard();
-
-            showMessage(
-                dashboardMessage,
-                "Your account has been created successfully.",
-                "success"
-            );
+            await loadProperties();
+            showMessage($("dashboardMessage"), "Your owner account is ready.", "success");
         } else {
-            document.getElementById("registerForm").reset();
-
             showLogin();
-
             showMessage(
-                authMessage,
-                "Registration successful! Check " + email +
-                " and click the verification link before logging in.",
+                $("authMessage"),
+                "Registration received. Check " + email +
+                " for the verification link, then sign in.",
                 "success"
             );
         }
 
     } catch (error) {
-        showMessage(authMessage, error.message, "error");
+        showMessage($("authMessage"), friendlyError(error), "error");
     } finally {
         setLoading(button, false, "Create Owner Account");
     }
@@ -781,14 +520,13 @@ document.getElementById("registerForm").addEventListener("submit", async functio
    LOGIN
 ========================================= */
 
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
+$("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearMessage($("authMessage"));
 
-    clearMessage(authMessage);
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const button = document.getElementById("loginButton");
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+    const button = $("loginButton");
 
     setLoading(button, true, "Login to Dashboard");
 
@@ -802,9 +540,10 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         currentUser = data.user;
         showDashboard();
+        await loadProperties();
 
     } catch (error) {
-        showMessage(authMessage, error.message, "error");
+        showMessage($("authMessage"), friendlyError(error), "error");
     } finally {
         setLoading(button, false, "Login to Dashboard");
     }
@@ -814,25 +553,17 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
    PASSWORD RESET
 ========================================= */
 
-document.getElementById("forgotPassword").addEventListener("click", async function(e) {
-    e.preventDefault();
-
-    const email = document.getElementById("loginEmail").value.trim();
+$("forgotPassword").addEventListener("click", async function() {
+    const email = $("loginEmail").value.trim();
 
     if (!email) {
-        showMessage(
-            authMessage,
-            "Enter your email address in the email field first.",
-            "error"
-        );
+        showMessage($("authMessage"), "Enter your email address first.", "error");
+        $("loginEmail").focus();
         return;
     }
 
     try {
-        const redirectUrl = new URL(
-            "landlord.html",
-            window.location.href
-        ).href;
+        const redirectUrl = new URL("landlord.html", window.location.href).href;
 
         const { error } = await client.auth.resetPasswordForEmail(email, {
             redirectTo: redirectUrl
@@ -841,383 +572,262 @@ document.getElementById("forgotPassword").addEventListener("click", async functi
         if (error) throw error;
 
         showMessage(
-            authMessage,
-            "Password reset instructions have been sent to your email if the account exists.",
+            $("authMessage"),
+            "If the email belongs to an account, a password reset link will be sent. Check your inbox.",
             "success"
         );
 
     } catch (error) {
-        showMessage(authMessage, error.message, "error");
+        showMessage($("authMessage"), friendlyError(error), "error");
     }
 });
 
 /* =========================================
-   AUTHENTICATION STATE
+   DASHBOARD VISIBILITY
 ========================================= */
 
 function showDashboard() {
-    authSection.classList.add("hidden");
-    dashboard.classList.remove("hidden");
+    $("authSection").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
 
-    if (currentUser) {
-        document.getElementById("welcomeText").textContent =
-            "Logged in as " + currentUser.email;
-    }
+    $("welcomeText").textContent =
+        "Signed in as " + (currentUser?.email || "");
 
-    loadProperties();
+    clearMessage($("authMessage"));
 }
 
 function showAuth() {
-    dashboard.classList.add("hidden");
-    authSection.classList.remove("hidden");
-
+    $("dashboard").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
     currentUser = null;
 }
 
-async function checkExistingSession() {
-    const { data, error } = await client.auth.getSession();
-
-    if (error) {
-        console.error(error);
-        showAuth();
-        authReady = true;
-        return;
-    }
-
-    currentUser = data.session ? data.session.user : null;
-
-    if (currentUser) {
-        showDashboard();
-    } else {
-        showAuth();
-    }
-
-    authReady = true;
-}
-
-client.auth.onAuthStateChange((event, session) => {
-    if (!authReady) return;
-
-    if (session && session.user) {
-        currentUser = session.user;
-        showDashboard();
-    } else if (event === "SIGNED_OUT") {
-        showAuth();
-    }
-});
-
-checkExistingSession();
-
-/* =========================================
-   LOGOUT
-========================================= */
-
-document.getElementById("logoutButton").addEventListener("click", async function() {
+$("logoutButton").addEventListener("click", async function() {
     const { error } = await client.auth.signOut();
 
     if (error) {
-        showMessage(dashboardMessage, error.message, "error");
+        showMessage($("dashboardMessage"), friendlyError(error), "error");
         return;
     }
 
     showAuth();
-
-    showMessage(
-        authMessage,
-        "You have logged out successfully.",
-        "success"
-    );
+    showLogin();
 });
 
 /* =========================================
-   LISTING TYPE
+   PRICE AND BEDROOM DISPLAY
 ========================================= */
 
-document.getElementById("listingType").addEventListener("change", function() {
-    const isRent = this.value === "rent";
+function updatePropertyFields() {
+    const listingType = $("listingType").value;
+    const category = $("propertyCategory").value;
+    const houseType = $("houseType").value;
 
-    document.getElementById("priceLabel").textContent =
-        isRent ? "Monthly Rent (KSh)" : "Selling Price (KSh)";
+    $("priceLabel").textContent =
+        listingType === "rent" ? "Monthly Rent (KSh) *" : "Sale Price (KSh) *";
 
-    document.getElementById("propertyPrice").placeholder =
-        isRent ? "Enter monthly rent" : "Enter selling price";
-});
+    const isLand = category === "Land" || houseType === "Land";
 
-/* =========================================
-   PHOTO VALIDATION
-========================================= */
+    $("bedroomsField").classList.toggle("hidden", isLand);
 
-const photoInput = document.getElementById("propertyPhotos");
-const photoCount = document.getElementById("photoCount");
-
-function validatePhotos(files) {
-    if (files.length < 1 || files.length > MAX_PHOTOS) {
-        throw new Error("Please select between 1 and 5 property photos.");
-    }
-
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    for (const file of files) {
-        if (!allowedTypes.includes(file.type)) {
-            throw new Error(
-                file.name + " is not supported. Use JPG, PNG or WEBP."
-            );
-        }
-
-        if (file.size > MAX_FILE_SIZE) {
-            throw new Error(
-                file.name + " exceeds the 5MB limit."
-            );
-        }
+    if (isLand) {
+        $("bedrooms").value = "";
+    } else if ($("bedrooms").value === "") {
+        $("bedrooms").value = "1";
     }
 }
 
-photoInput.addEventListener("change", function() {
-    const files = Array.from(this.files);
+$("listingType").addEventListener("change", updatePropertyFields);
+$("propertyCategory").addEventListener("change", updatePropertyFields);
+$("houseType").addEventListener("change", updatePropertyFields);
 
-    if (!files.length) {
-        photoCount.textContent = "";
+/* =========================================
+   PHOTO VALIDATION AND PREVIEW
+========================================= */
+
+function clearPreviews() {
+    previewUrls.forEach(url => URL.revokeObjectURL(url));
+    previewUrls = [];
+    $("photoPreview").innerHTML = "";
+}
+
+$("propertyPhotos").addEventListener("change", function() {
+    clearPreviews();
+
+    const files = Array.from(this.files || []);
+    $("photoCount").textContent = files.length + " photo(s) selected.";
+
+    if (files.length > MAX_PHOTOS) {
+        showMessage($("dashboardMessage"), "You can upload a maximum of 5 photos.", "error");
+        this.value = "";
+        $("photoCount").textContent = "";
         return;
     }
 
-    try {
-        validatePhotos(files);
+    for (const file of files) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            showMessage($("dashboardMessage"), "Only JPG, PNG and WebP images are accepted.", "error");
+            this.value = "";
+            clearPreviews();
+            return;
+        }
 
-        photoCount.textContent =
-            files.length + " photo(s) selected successfully.";
+        if (file.size > MAX_FILE_SIZE) {
+            showMessage($("dashboardMessage"), file.name + " is larger than 5 MB.", "error");
+            this.value = "";
+            clearPreviews();
+            return;
+        }
 
-        photoCount.style.color = "var(--green)";
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
 
-    } catch (error) {
-        photoCount.textContent = error.message;
-        photoCount.style.color = "var(--red)";
-        this.value = "";
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = "Property photo preview";
+        $("photoPreview").appendChild(image);
     }
 });
 
 /* =========================================
-   IMAGE UPLOAD
+   PHOTO UPLOAD
 ========================================= */
 
 async function uploadPropertyPhotos(files) {
-    const urls = [];
+    const uploadedUrls = [];
     const uploadedPaths = [];
 
-    try {
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
+    for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = currentUser.id + "/" + Date.now() + "_" +
+            Math.random().toString(36).slice(2, 9) + "_" + safeName;
 
-            const extension = file.name.split(".").pop().toLowerCase();
+        const { error: uploadError } = await client.storage
+            .from(STORAGE_BUCKET)
+            .upload(path, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
 
-            const safeExtension = [
-                "jpg",
-                "jpeg",
-                "png",
-                "webp"
-            ].includes(extension) ? extension : "jpg";
-
-            const fileName =
-                currentUser.id + "/" +
-                Date.now() + "_" +
-                i + "." + safeExtension;
-
-            const { data, error } = await client.storage
-                .from(STORAGE_BUCKET)
-                .upload(fileName, file, {
-                    cacheControl: "3600",
-                    upsert: false,
-                    contentType: file.type
-                });
-
-            if (error) {
-                throw error;
-            }
-
-            uploadedPaths.push(data.path);
-
-            const { data: publicData } = client.storage
-                .from(STORAGE_BUCKET)
-                .getPublicUrl(data.path);
-
-            if (!publicData.publicUrl) {
-                throw new Error("Could not generate the public photo URL.");
-            }
-
-            urls.push(publicData.publicUrl);
+        if (uploadError) {
+            throw new Error("Photo upload failed: " + uploadError.message);
         }
 
-        return {
-            urls,
-            paths: uploadedPaths
-        };
+        uploadedPaths.push(path);
 
-    } catch (error) {
+        const { data } = client.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(path);
 
-        // Clean up files if a later upload fails.
-        if (uploadedPaths.length) {
-            const { error: cleanupError } = await client.storage
-                .from(STORAGE_BUCKET)
-                .remove(uploadedPaths);
-
-            if (cleanupError) {
-                console.error("Photo cleanup error:", cleanupError);
-            }
-        }
-
-        throw error;
+        uploadedUrls.push(data.publicUrl);
     }
+
+    return { uploadedUrls, uploadedPaths };
 }
 
 /* =========================================
    SUBMIT PROPERTY
 ========================================= */
 
-document.getElementById("propertyForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    clearMessage(dashboardMessage);
+$("propertyForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearMessage($("dashboardMessage"));
 
     if (!currentUser) {
-        showMessage(
-            dashboardMessage,
-            "Please log in again.",
-            "error"
-        );
+        showMessage($("dashboardMessage"), "Please sign in again before submitting.", "error");
+        showAuth();
         return;
     }
 
-    const files = Array.from(photoInput.files);
+    const button = $("submitPropertyButton");
+    const files = Array.from($("propertyPhotos").files || []);
 
-    try {
-        validatePhotos(files);
-    } catch (error) {
-        showMessage(dashboardMessage, error.message, "error");
+    if (files.length > MAX_PHOTOS) {
+        showMessage($("dashboardMessage"), "You can upload a maximum of 5 photos.", "error");
         return;
     }
 
-    const price = Number(
-        document.getElementById("propertyPrice").value
-    );
+    for (const file of files) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+            file.size > MAX_FILE_SIZE) {
+            showMessage($("dashboardMessage"), "One or more photos are invalid or larger than 5 MB.", "error");
+            return;
+        }
+    }
+
+    const listingType = $("listingType").value;
+    const category = $("propertyCategory").value;
+    const houseType = $("houseType").value;
+    const price = Number($("propertyPrice").value);
 
     if (!Number.isFinite(price) || price <= 0) {
-        showMessage(
-            dashboardMessage,
-            "Please enter a valid property price greater than zero.",
-            "error"
-        );
+        showMessage($("dashboardMessage"), "Enter a valid property price.", "error");
         return;
     }
 
-    const button = document.getElementById("submitPropertyButton");
+    const isLand = category === "Land" || houseType === "Land";
+    const bedroomsValue = $("bedrooms").value;
+
+    const payload = {
+        owner_id: currentUser.id,
+        title: $("propertyTitle").value.trim(),
+        location: $("propertyLocation").value.trim(),
+        house_type: houseType,
+        bedrooms: isLand || bedroomsValue === "" ? null : Number(bedroomsValue),
+        description: $("propertyDescription").value.trim(),
+        is_approved: false,
+        listing_type: listingType,
+        property_category: category,
+        rent: listingType === "rent" ? price : null,
+        sale_price: listingType === "sale" ? price : null,
+        photo_url: null,
+        photo_urls: []
+    };
 
     setLoading(button, true, "Submit Property for Approval");
 
     let uploadedPaths = [];
 
     try {
-        showMessage(
-            dashboardMessage,
-            "Uploading your property photos. Please wait...",
-            "info"
-        );
+        let photoUrls = [];
 
-        const uploadResult = await uploadPropertyPhotos(files);
+        if (files.length > 0) {
+            showMessage($("dashboardMessage"), "Uploading your property photos...", "info");
 
-        const photoUrls = uploadResult.urls;
-        uploadedPaths = uploadResult.paths;
-
-        const listingType =
-            document.getElementById("listingType").value;
-
-        const bedroomValue =
-            document.getElementById("bedrooms").value;
-
-        const propertyData = {
-            title: document.getElementById("propertyTitle").value.trim(),
-
-            location: document.getElementById("propertyLocation").value.trim(),
-
-            house_type: document.getElementById("houseType").value,
-
-            bedrooms: bedroomValue === "" ? 0 : Number(bedroomValue),
-
-            description: document.getElementById("propertyDescription").value.trim(),
-
-            photo_url: photoUrls[0],
-
-            photo_urls: photoUrls,
-
-            is_approved: false,
-
-            listing_type: listingType,
-
-            property_category: document.getElementById("propertyCategory").value,
-
-            owner_id: currentUser.id
-        };
-
-        if (listingType === "rent") {
-            propertyData.rent = price;
-        } else {
-            propertyData.sale_price = price;
+            const uploadResult = await uploadPropertyPhotos(files);
+            photoUrls = uploadResult.uploadedUrls;
+            uploadedPaths = uploadResult.uploadedPaths;
         }
 
-        showMessage(
-            dashboardMessage,
-            "Photos uploaded. Saving your property...",
-            "info"
-        );
+        payload.photo_urls = photoUrls;
+        payload.photo_url = photoUrls.length ? photoUrls[0] : null;
 
         const { error } = await client
             .from("properties")
-            .insert([propertyData]);
+            .insert(payload);
 
         if (error) throw error;
 
-        uploadedPaths = [];
-
-        document.getElementById("propertyForm").reset();
-
-        document.getElementById("listingType").value = "rent";
-
-        document.getElementById("priceLabel").textContent =
-            "Monthly Rent (KSh)";
-
-        photoCount.textContent = "";
+        $("propertyForm").reset();
+        clearPreviews();
+        $("photoCount").textContent = "";
+        updatePropertyFields();
 
         showMessage(
-            dashboardMessage,
-            "Your property has been submitted successfully! It will appear publicly after THE PLUG approves it.",
+            $("dashboardMessage"),
+            "Your property has been submitted successfully and is awaiting admin approval.",
             "success"
         );
 
         await loadProperties();
 
     } catch (error) {
-        console.error("Property submission error:", error);
-
-        // Remove uploaded photos if the database insert fails.
-        if (uploadedPaths.length) {
-            const { error: cleanupError } = await client.storage
-                .from(STORAGE_BUCKET)
-                .remove(uploadedPaths);
-
-            if (cleanupError) {
-                console.error("Photo cleanup error:", cleanupError);
-            }
+        if (uploadedPaths.length > 0) {
+            await client.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
         }
 
-        showMessage(
-            dashboardMessage,
-            "Property submission failed: " + error.message +
-            ". Check your Supabase bucket ID, storage policies and database permissions.",
-            "error"
-        );
-
+        showMessage($("dashboardMessage"), friendlyError(error), "error");
     } finally {
         setLoading(button, false, "Submit Property for Approval");
     }
@@ -1230,196 +840,115 @@ document.getElementById("propertyForm").addEventListener("submit", async functio
 async function loadProperties() {
     if (!currentUser) return;
 
-    const container = document.getElementById("myProperties");
-
-    container.innerHTML =
+    $("myProperties").innerHTML =
         '<div class="empty">Loading your properties...</div>';
 
-    try {
-        const { data, error } = await client
-            .from("properties")
-            .select("*")
-            .eq("owner_id", currentUser.id)
-            .order("created_at", { ascending: false });
+    const { data, error } = await client
+        .from("properties")
+        .select("id,title,location,listing_type,rent,sale_price,is_approved,created_at,photo_url")
+        .eq("owner_id", currentUser.id)
+        .order("created_at", { ascending: false });
 
-        if (error) throw error;
-
-        properties = data || [];
-
-        document.getElementById("totalListings").textContent =
-            properties.length;
-
-        document.getElementById("approvedListings").textContent =
-            properties.filter(p => p.is_approved === true).length;
-
-        document.getElementById("pendingListings").textContent =
-            properties.filter(p => p.is_approved !== true).length;
-
-        renderProperties();
-
-    } catch (error) {
-        console.error(error);
-
-        container.innerHTML =
-            '<div class="empty">Could not load properties: ' +
+    if (error) {
+        $("myProperties").innerHTML =
+            '<div class="empty">Could not load your properties: ' +
             escapeHTML(error.message) + '</div>';
-    }
-}
-
-/* =========================================
-   RENDER PROPERTIES
-========================================= */
-
-function renderProperties() {
-    const container = document.getElementById("myProperties");
-
-    if (!properties.length) {
-        container.innerHTML = `
-            <div class="empty">
-                <h3>No properties yet</h3>
-                <p>Your submitted properties will appear here.</p>
-            </div>
-        `;
         return;
     }
 
-    container.innerHTML = properties.map(property => {
+    const properties = data || [];
 
-        const status = property.is_approved === true
-            ? "Approved"
-            : "Pending Approval";
+    $("totalListings").textContent = properties.length;
+    $("pendingListings").textContent =
+        properties.filter(item => item.is_approved === false).length;
+    $("approvedListings").textContent =
+        properties.filter(item => item.is_approved === true).length;
 
-        const statusClass = property.is_approved === true
-            ? "approved"
-            : "pending";
+    if (properties.length === 0) {
+        $("myProperties").innerHTML =
+            '<div class="empty">You have not submitted any properties yet.</div>';
+        return;
+    }
 
-        const photos = Array.isArray(property.photo_urls)
-            ? property.photo_urls
-            : [];
-
-        const image = property.photo_url || photos[0] || "";
-
+    $("myProperties").innerHTML = properties.map(property => {
+        const approved = property.is_approved === true;
         const price = property.listing_type === "sale"
             ? property.sale_price
             : property.rent;
 
-        const priceLabel = property.listing_type === "sale"
-            ? "Selling price"
-            : "Monthly rent";
+        const status = approved ? "approved" : "pending";
+        const statusLabel = approved ? "Approved" : "Pending Review";
 
         return `
-            <div class="listing">
-
-                <img
-                    src="${escapeHTML(image)}"
-                    alt="Property photo"
-                    onerror="this.style.display='none'"
-                >
+            <article class="listing">
+                <img src="${escapeHTML(property.photo_url || "")}"
+                     alt="Property photo"
+                     onerror="this.style.display='none'">
 
                 <div>
-
-                    <h3>${escapeHTML(property.title || "Untitled Property")}</h3>
-
-                    <p>
-                        ${escapeHTML(property.location || "")}<br>
-                        ${escapeHTML(property.house_type || "")}
-                        · ${escapeHTML(String(property.bedrooms ?? 0))} bedrooms
-                    </p>
-
-                    <p>
-                        ${priceLabel}: KSh
-                        ${Number(price || 0).toLocaleString()}
-                    </p>
-
-                    <span class="status ${statusClass}">
-                        ${status}
-                    </span>
-
-                    <p>
-                        ${escapeHTML(property.description || "")}
-                    </p>
-
-                    ${
-                        property.is_approved !== true
-                        ? `<button class="delete-btn"
-                            onclick="deleteProperty('${escapeHTML(property.id)}')">
-                            Delete Listing
-                          </button>`
-                        : ""
-                    }
-
+                    <h3>${escapeHTML(property.title)}</h3>
+                    <p>${escapeHTML(property.location)}</p>
+                    <p>${property.listing_type === "sale" ? "For Sale" : "For Rent"}
+                       · KSh ${price == null ? "Not set" : Number(price).toLocaleString("en-KE")}</p>
+                    <span class="status ${status}">${statusLabel}</span>
                 </div>
-            </div>
+            </article>
         `;
     }).join("");
 }
 
 /* =========================================
-   DELETE PROPERTY
-========================================= */
-
-async function deleteProperty(id) {
-    const property = properties.find(p => String(p.id) === String(id));
-
-    if (!property || !currentUser) return;
-
-    if (property.is_approved === true) {
-        showMessage(
-            dashboardMessage,
-            "Approved listings cannot be deleted from this portal. Please contact THE PLUG support.",
-            "error"
-        );
-        return;
-    }
-
-    if (!confirm("Are you sure you want to delete this property?")) {
-        return;
-    }
-
-    try {
-        const { error } = await client
-            .from("properties")
-            .delete()
-            .eq("id", id)
-            .eq("owner_id", currentUser.id)
-            .eq("is_approved", false);
-
-        if (error) throw error;
-
-        showMessage(
-            dashboardMessage,
-            "Property deleted successfully.",
-            "success"
-        );
-
-        await loadProperties();
-
-    } catch (error) {
-        showMessage(
-            dashboardMessage,
-            "Could not delete property: " + error.message,
-            "error"
-        );
-    }
-}
-
-/* =========================================
-   SAFE TEXT DISPLAY
+   SAFE HTML OUTPUT
 ========================================= */
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(character) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[character];
-    });
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
 }
 
-</script>
+/* =========================================
+   RESTORE EXISTING SESSION
+========================================= */
 
+async function initialisePage() {
+    updatePropertyFields();
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error) {
+        showMessage($("authMessage"), friendlyError(error), "error");
+        return;
+    }
+
+    if (data.session?.user) {
+        currentUser = data.session.user;
+        showDashboard();
+        await loadProperties();
+    } else {
+        showAuth();
+    }
+}
+
+client.auth.onAuthStateChange((event, session) => {
+    if (session?.user) {
+        currentUser = session.user;
+        showDashboard();
+
+        if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+            setTimeout(() => loadProperties(), 0);
+        }
+    } else if (event === "SIGNED_OUT") {
+        showAuth();
+    }
+});
+
+initialisePage();
+
+</script>
 </body>
 </html>
