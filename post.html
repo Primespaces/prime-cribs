@@ -3,285 +3,452 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>List with THE PLUG</title>
+<title>Post a Listing | THE PLUG</title>
+<meta name="description" content="Post products, properties, services, equipment and tasks on THE PLUG.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-    --navy:#172554;
-    --orange:#FF7139;
-    --amber:#FFC66B;
-    --ivory:#F7F5EF;
-    --white:#ffffff;
-    --muted:#64748b;
-    --border:#e2e8f0;
+    --navy: #172554;
+    --orange: #FF7139;
+    --amber: #FFC66B;
+    --ivory: #F7F5EF;
+    --white: #ffffff;
+    --text: #20283b;
+    --muted: #697386;
+    --border: #e5e7eb;
+    --success: #15803d;
+    --danger: #dc2626;
+    --shadow: 0 12px 35px rgba(23,37,84,.08);
 }
 
 * {
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    font-family:Arial,sans-serif;
-    background:var(--ivory);
-    color:var(--navy);
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--ivory);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
 header {
-    background:var(--navy);
-    color:white;
-    padding:18px 6%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
+    background: var(--navy);
+    color: white;
+    padding: 16px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
 }
 
 .logo {
-    font-size:25px;
-    font-weight:900;
-    letter-spacing:1px;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
-.logo span {color:var(--orange);}
-
-header a {
-    color:white;
-    text-decoration:none;
-    font-size:14px;
+.logo span {
+    color: var(--orange);
 }
 
-main {
-    max-width:1050px;
-    margin:35px auto;
-    padding:0 18px 50px;
+nav {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: var(--amber);
 }
 
 .hero {
-    background:var(--navy);
-    color:white;
-    padding:35px;
-    border-radius:16px;
-    margin-bottom:25px;
+    background: linear-gradient(125deg, #172554, #243d79);
+    color: white;
+    padding: 48px 6%;
+    text-align: center;
 }
 
 .hero h1 {
-    font-size:clamp(25px,5vw,38px);
-    margin-bottom:12px;
+    font-size: clamp(28px, 5vw, 42px);
+    margin-bottom: 10px;
 }
 
 .hero p {
-    color:#dbe4f5;
-    line-height:1.7;
+    color: #e2e8f0;
+    max-width: 650px;
+    margin: auto;
+}
+
+.container {
+    width: 92%;
+    max-width: 950px;
+    margin: 32px auto 60px;
 }
 
 .panel {
-    background:white;
-    padding:28px;
-    border-radius:14px;
-    box-shadow:0 5px 22px rgba(23,37,84,.06);
-    margin-bottom:22px;
+    background: white;
+    border-radius: 17px;
+    padding: 27px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
 }
 
-h2 {
-    margin-bottom:10px;
-    font-size:23px;
+.panel h2 {
+    color: var(--navy);
+    font-size: 22px;
+    margin-bottom: 7px;
 }
 
-.subtext {
-    color:var(--muted);
-    line-height:1.6;
-    margin-bottom:22px;
+.panel-intro {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 22px;
 }
 
-.category-grid {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:13px;
+.notice {
+    display: none;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    margin-bottom: 17px;
 }
 
-.category {
-    background:white;
-    border:2px solid var(--border);
-    border-radius:12px;
-    padding:20px 15px;
-    text-align:left;
-    cursor:pointer;
-    transition:.2s;
-    color:var(--navy);
+.notice.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
 }
 
-.category:hover,
-.category.active {
-    border-color:var(--orange);
-    background:#fff5ef;
-    transform:translateY(-2px);
+.notice.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
 }
 
-.category .emoji {
-    font-size:30px;
-    display:block;
-    margin-bottom:10px;
+.notice.info {
+    display: block;
+    background: #dbeafe;
+    color: #1e40af;
 }
 
-.category strong {
-    display:block;
-    font-size:16px;
-    margin-bottom:6px;
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
 }
 
-.category small {
-    color:var(--muted);
-    line-height:1.5;
+.field {
+    margin-bottom: 17px;
 }
 
-.category:last-child {
-    grid-column:1/-1;
+.field.full {
+    grid-column: 1 / -1;
 }
 
 label {
-    display:block;
-    font-weight:700;
-    margin:17px 0 8px;
-    font-size:14px;
+    display: block;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 7px;
 }
 
-input,textarea,select {
-    width:100%;
-    padding:13px;
-    border:1px solid var(--border);
-    border-radius:8px;
-    font-size:15px;
-    outline:none;
-    background:white;
-    color:var(--navy);
+input, select, textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
 }
 
-input:focus,textarea:focus,select:focus {
-    border-color:var(--orange);
+input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255,113,57,.12);
 }
 
 textarea {
-    min-height:110px;
-    resize:vertical;
+    min-height: 115px;
+    resize: vertical;
 }
 
-.field-row {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:15px;
+small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
 }
 
-button.primary {
-    background:var(--orange);
-    color:var(--navy);
-    border:0;
-    border-radius:8px;
-    padding:14px 22px;
-    font-size:15px;
-    font-weight:800;
-    cursor:pointer;
-    margin-top:20px;
-    width:100%;
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
 }
 
-button.primary:hover {background:var(--amber);}
-
-button.secondary {
-    background:white;
-    color:var(--navy);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:11px 16px;
-    cursor:pointer;
+.primary-btn {
+    background: var(--orange);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: .2s;
 }
 
-.hidden {display:none!important;}
-
-.notice {
-    background:#fff5e9;
-    border-left:4px solid var(--orange);
-    padding:13px;
-    border-radius:5px;
-    margin:15px 0;
-    line-height:1.5;
-    font-size:14px;
+.primary-btn:hover {
+    background: #e95c27;
+    transform: translateY(-1px);
 }
 
-.status-message {
-    padding:13px;
-    margin-top:15px;
-    border-radius:8px;
-    display:none;
-    line-height:1.5;
-    overflow-wrap:anywhere;
+.primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
 }
 
-.status-message.error {
-    display:block;
-    background:#fee2e2;
-    color:#991b1b;
+.secondary-btn {
+    background: var(--navy);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 9px;
 }
 
-.status-message.success {
-    display:block;
-    background:#dcfce7;
-    color:#166534;
+.text-btn {
+    background: transparent;
+    color: var(--orange);
+    padding: 8px 0;
+    font-size: 13px;
+}
+
+.button-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.auth-switch {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 16px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .account-bar {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
 }
 
-.listing-card {
-    padding:15px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    margin-top:12px;
+.account-bar strong {
+    color: var(--navy);
+    overflow-wrap: anywhere;
 }
 
-.listing-card h3 {margin-bottom:7px;}
-
-.listing-card p {
-    color:var(--muted);
-    font-size:14px;
-    line-height:1.5;
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 25px;
 }
 
-.pending {
-    display:inline-block;
-    background:#fff0d5;
-    color:#8a5300;
-    padding:5px 9px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:bold;
-    margin-top:8px;
+.category-btn {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 17px 8px;
+    color: var(--navy);
+    text-align: center;
+    min-width: 0;
+}
+
+.category-btn .emoji {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.category-btn strong {
+    font-size: 12px;
+}
+
+.category-btn.active {
+    border: 2px solid var(--orange);
+    background: #fff4ee;
+}
+
+.form-section {
+    border-top: 1px solid var(--border);
+    padding-top: 23px;
+    margin-top: 15px;
+}
+
+.form-section h3 {
+    color: var(--navy);
+    margin-bottom: 17px;
+    font-size: 17px;
+}
+
+.photo-preview {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.photo-preview img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.listing-item {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px;
+    margin-top: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.listing-item h3 {
+    color: var(--navy);
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.listing-item p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 30px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px 10px;
+    font-size: 14px;
 }
 
 footer {
-    background:var(--navy);
-    color:white;
-    text-align:center;
-    padding:25px 15px;
-    font-size:13px;
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 13px;
 }
 
-@media(max-width:600px) {
-    header {padding:16px;}
-    main {margin:20px auto;}
-    .hero {padding:25px 20px;}
-    .panel {padding:20px;}
-    .field-row {grid-template-columns:1fr;}
-    .category-grid {gap:9px;}
-    .category {padding:15px 11px;}
+footer span {
+    color: var(--amber);
+}
+
+@media(max-width:700px) {
+    header {
+        padding: 15px 5%;
+    }
+
+    nav {
+        gap: 13px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 38px 5%;
+    }
+
+    .container {
+        width: 94%;
+        margin-top: 22px;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-btn:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .photo-preview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .listing-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 </style>
 </head>
@@ -289,210 +456,186 @@ footer {
 <body>
 
 <header>
-    <a href="index.html" class="logo">
-        THE <span>PLUG.</span>
-    </a>
-    <a href="marketplace.html">Explore Marketplace →</a>
+    <a href="index.html" class="logo">THE <span>PLUG.</span></a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="marketplace.html">Explore</a>
+        <a href="post.html">Post Listing</a>
+    </nav>
 </header>
 
-<main>
+<section class="hero">
+    <h1>Put It on THE PLUG.</h1>
+    <p>Reach customers, showcase what you offer and connect with people looking for products, properties, services and more.</p>
+</section>
 
-    <section class="hero">
-        <h1>List it. Offer it. Get discovered.</h1>
-        <p>
-            Welcome to THE PLUG marketplace.
-            Connect with customers, buyers, tenants and people
-            looking for the services and products you offer.
-        </p>
-    </section>
-
-    <!-- AUTHENTICATION -->
+<main class="container">
 
     <section class="panel" id="authPanel">
-        <h2>Your THE PLUG account</h2>
-        <p class="subtext">
-            Sign in to your existing account or create one.
-            One account gives you access to all five categories.
-        </p>
+        <h2 id="authHeading">Welcome to THE PLUG</h2>
+        <p class="panel-intro" id="authDescription">Create an account or sign in to manage your listings.</p>
 
-        <div class="field-row" id="nameField">
-            <div>
+        <div id="authNotice" class="notice"></div>
+
+        <form id="authForm">
+            <div class="field hidden" id="nameField">
                 <label for="fullName">Full name</label>
-                <input id="fullName" placeholder="Your full name">
+                <input id="fullName" type="text" autocomplete="name">
             </div>
-            <div>
+
+            <div class="field">
                 <label for="email">Email address</label>
-                <input id="email" type="email" placeholder="you@example.com">
+                <input id="email" type="email" required autocomplete="email">
             </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" required autocomplete="current-password" minlength="6">
+            </div>
+
+            <button class="primary-btn" type="submit" id="authSubmit">Sign In</button>
+        </form>
+
+        <div class="button-row">
+            <button class="text-btn" type="button" id="switchAuth">Create an account</button>
+            <button class="text-btn" type="button" id="forgotPassword">Forgot password?</button>
         </div>
-
-        <div id="loginEmailField" class="hidden">
-            <label for="loginEmail">Email address</label>
-            <input id="loginEmail" type="email" placeholder="you@example.com">
-        </div>
-
-        <label for="password">Password</label>
-        <input id="password" type="password" placeholder="Enter your password">
-
-        <div class="field-row">
-            <button class="primary" id="authButton" type="button">
-                Create Account
-            </button>
-            <button class="secondary" id="switchAuth" type="button">
-                I already have an account
-            </button>
-        </div>
-
-        <button class="secondary" id="resetPassword" type="button"
-                style="margin-top:14px;width:100%;">
-            Forgot password?
-        </button>
-
-        <div id="authMessage" class="status-message"></div>
     </section>
 
-    <!-- LOGGED IN ACCOUNT -->
+    <section class="panel hidden" id="workspace">
 
-    <section class="panel hidden" id="accountPanel">
         <div class="account-bar">
             <div>
-                <h2>Welcome to THE PLUG</h2>
-                <p id="accountEmail" class="subtext"></p>
+                <small>Signed in as</small>
+                <strong id="accountEmail"></strong>
             </div>
-            <button class="secondary" id="logoutButton" type="button">
-                Sign out
-            </button>
+            <button class="secondary-btn" type="button" id="logoutBtn">Sign Out</button>
         </div>
-    </section>
 
-    <!-- CATEGORY SELECTION -->
+        <div id="pageNotice" class="notice"></div>
 
-    <section class="panel hidden" id="categoryPanel">
-        <h2>What would you like to list?</h2>
-        <p class="subtext">
-            Select a category. We'll show you the appropriate form.
-        </p>
+        <h2>Create a Listing</h2>
+        <p class="panel-intro">Choose what you want to offer on THE PLUG.</p>
 
         <div class="category-grid">
-
-            <button class="category" data-category="property" type="button">
+            <button type="button" class="category-btn active" data-category="property">
                 <span class="emoji">🏠</span>
                 <strong>Property</strong>
-                <small>Houses, apartments, shops and commercial spaces.</small>
             </button>
 
-            <button class="category" data-category="buy-sell" type="button">
+            <button type="button" class="category-btn" data-category="buy-sell">
                 <span class="emoji">🛍️</span>
                 <strong>Buy & Sell</strong>
-                <small>New and pre-owned products and goods.</small>
             </button>
 
-            <button class="category" data-category="services" type="button">
-                <span class="emoji">💼</span>
+            <button type="button" class="category-btn" data-category="services">
+                <span class="emoji">🧰</span>
                 <strong>Services</strong>
-                <small>Beauty, repairs, design, cleaning and more.</small>
             </button>
 
-            <button class="category" data-category="hire" type="button">
-                <span class="emoji">🛠️</span>
+            <button type="button" class="category-btn" data-category="hire">
+                <span class="emoji">🔧</span>
                 <strong>Hire</strong>
-                <small>Equipment, tools and other items for hire.</small>
             </button>
 
-            <button class="category" data-category="taskers" type="button">
-                <span class="emoji">🚀</span>
+            <button type="button" class="category-btn" data-category="taskers">
+                <span class="emoji">🤝</span>
                 <strong>Taskers</strong>
-                <small>Offer your skills or advertise everyday task assistance.</small>
-            </button>
-
-        </div>
-    </section>
-
-    <!-- LISTING FORM -->
-
-    <section class="panel hidden" id="listingPanel">
-
-        <div class="account-bar">
-            <h2 id="formHeading">Create your listing</h2>
-            <button class="secondary" id="backCategories" type="button">
-                ← Categories
             </button>
         </div>
-
-        <p class="subtext" id="formDescription"></p>
 
         <form id="listingForm">
 
-            <label for="title">Listing title *</label>
-            <input id="title" required maxlength="100"
-                   placeholder="Give your listing a clear title">
+            <div class="form-section">
+                <h3 id="formHeading">Property Details</h3>
 
-            <label for="description">Description *</label>
-            <textarea id="description" required maxlength="3000"
-                      placeholder="Describe what you are offering..."></textarea>
+                <div class="form-grid">
 
-            <div id="propertyFields" class="hidden">
+                    <div class="field full">
+                        <label for="title">Listing title *</label>
+                        <input id="title" type="text" maxlength="120" required placeholder="e.g. Modern two-bedroom apartment">
+                    </div>
 
-                <div class="field-row">
-                    <div>
+                    <div class="field full">
+                        <label for="description">Description *</label>
+                        <textarea id="description" maxlength="3000" required placeholder="Describe what you are offering, its condition and important details..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="locationInput">Location *</label>
+                        <input id="locationInput" type="text" maxlength="150" required placeholder="e.g. Ruiru, Kiambu">
+                    </div>
+
+                    <div class="field">
+                        <label for="photos">Photos</label>
+                        <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                        <small>Optional. Maximum 5 images, 5 MB each. JPG, PNG or WebP.</small>
+                    </div>
+
+                </div>
+
+                <div class="photo-preview" id="photoPreview"></div>
+            </div>
+
+            <div class="form-section hidden" id="propertyFields">
+                <h3>Property Information</h3>
+
+                <div class="form-grid">
+
+                    <div class="field">
                         <label for="propertyType">Property type *</label>
                         <select id="propertyType">
                             <option value="">Choose property type</option>
-                            <option>Bedsitter</option>
-                            <option>Studio</option>
-                            <option>One bedroom</option>
-                            <option>Two bedroom</option>
-                            <option>Three bedroom</option>
-                            <option>Apartment</option>
-                            <option>House</option>
-                            <option>Shop</option>
-                            <option>Office space</option>
-                            <option>Commercial property</option>
-                            <option>Land</option>
+                            <option value="Bedsitter">Bedsitter</option>
+                            <option value="Studio">Studio</option>
+                            <option value="Single Room">Single Room</option>
+                            <option value="One Bedroom">One Bedroom</option>
+                            <option value="Two Bedroom">Two Bedroom</option>
+                            <option value="Three Bedroom">Three Bedroom</option>
+                            <option value="Maisonette">Maisonette</option>
+                            <option value="Apartment">Apartment</option>
+                            <option value="House">House</option>
+                            <option value="Land">Land</option>
+                            <option value="Commercial Space">Commercial Space</option>
+                            <option value="Office">Office</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
 
-                    <div>
+                    <div class="field">
                         <label for="listingType">Listing type *</label>
                         <select id="listingType">
-                            <option value="Rent">For rent</option>
-                            <option value="Sale">For sale</option>
+                            <option value="Rent">For Rent</option>
+                            <option value="Sale">For Sale</option>
                         </select>
                     </div>
-                </div>
 
-                <div class="field-row">
-                    <div id="bedroomField">
-                        <label for="bedrooms">Number of bedrooms</label>
-                        <input id="bedrooms" type="number" min="0"
-                               placeholder="e.g. 2">
+                    <div class="field">
+                        <label for="bedrooms">Bedrooms</label>
+                        <input id="bedrooms" type="number" min="0" max="100" placeholder="e.g. 2">
                     </div>
 
-                    <div>
+                    <div class="field">
                         <label for="propertyPrice">Price (KSh) *</label>
-                        <input id="propertyPrice" type="number" min="0"
-                               placeholder="Enter price">
+                        <input id="propertyPrice" type="number" min="0" step="0.01" required placeholder="e.g. 15000">
                     </div>
-                </div>
 
-                <div class="notice">
-                    Property submissions will be reviewed before appearing
-                    publicly on THE PLUG.
                 </div>
-
             </div>
 
-            <div id="marketplaceFields" class="hidden">
+            <div class="form-section hidden" id="marketplaceFields">
+                <h3>Listing Information</h3>
 
-                <div class="field-row">
-                    <div>
+                <div class="form-grid">
+
+                    <div class="field">
                         <label for="price">Price (KSh)</label>
-                        <input id="price" type="number" min="0"
-                               placeholder="Enter price">
+                        <input id="price" type="number" min="0" step="0.01" placeholder="Enter price">
                     </div>
 
-                    <div>
-                        <label for="priceType">Price type</label>
+                    <div class="field">
+                        <label for="priceType">Price arrangement</label>
                         <select id="priceType">
                             <option value="fixed">Fixed price</option>
                             <option value="negotiable">Negotiable</option>
@@ -503,701 +646,595 @@ footer {
                             <option value="contact">Contact for price</option>
                         </select>
                     </div>
-                </div>
 
-                <div id="serviceFields" class="hidden">
-                    <label for="businessName">Business / service name</label>
-                    <input id="businessName" placeholder="Your business or service name">
                 </div>
-
-                <div class="notice">
-                    Make your description clear. Include important details
-                    such as condition, availability or the service you provide.
-                </div>
-
             </div>
 
-            <label for="locationInput">Location *</label>
-            <input id="locationInput" required maxlength="150"
-                   placeholder="e.g. Kahawa Wendani, Ruiru">
+            <div class="form-section">
+                <p class="panel-intro">
+                    Your listing will be reviewed before appearing publicly on THE PLUG.
+                </p>
 
-            <label for="photos">Upload photos</label>
-            <input id="photos" type="file" accept="image/jpeg,image/png,image/webp"
-                   multiple>
-
-            <small style="display:block;color:#64748b;margin-top:8px;line-height:1.5;">
-                Maximum 5 photos, each up to 5 MB.
-                Use clear photos that represent your listing.
-            </small>
-
-            <button class="primary" id="submitListing" type="submit">
-                Submit for Approval
-            </button>
-
-            <div id="listingMessage" class="status-message"></div>
+                <button type="submit" class="primary-btn" id="submitListing">
+                    Submit Listing
+                </button>
+            </div>
 
         </form>
     </section>
 
-    <!-- USER LISTINGS -->
-
     <section class="panel hidden" id="myListingsPanel">
-        <h2>My submissions</h2>
-        <p class="subtext">
-            Keep track of the listings you have submitted to THE PLUG.
-        </p>
-
+        <h2>My Submissions</h2>
+        <p class="panel-intro">Track the listings you have submitted to THE PLUG.</p>
         <div id="myListings">
-            Loading your submissions...
+            <div class="empty-state">Loading your submissions...</div>
         </div>
     </section>
 
 </main>
 
 <footer>
-    <strong>THE PLUG</strong>
-    <p style="margin-top:8px;">Find It. Connect. Get It Done.</p>
-    <p style="margin-top:8px;">© <span id="year"></span> THE PLUG</p>
+    <strong>THE PLUG.</strong>
+    <p>Find It. Connect. Get It Done.</p>
+    <p>© <span id="year"></span> THE PLUG. All rights reserved.</p>
 </footer>
 
 <script>
-// ============================================
-// SUPABASE CONFIGURATION
-// ============================================
+document.addEventListener('DOMContentLoaded', async function () {
 
-const SUPABASE_URL =
-    'https://djncwfwrjdvpcjwwzsui.supabase.co';
+    const SUPABASE_URL = 'https://djncwfwrjdvpcjwwzsui.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi';
+    const STORAGE_BUCKET = 'Property Photos';
 
-const SUPABASE_ANON_KEY =
-    'sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi';
-
-const STORAGE_BUCKET = 'Property Photos';
-
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY,
-    {
-        auth: {
-            persistSession:true,
-            autoRefreshToken:true,
-            detectSessionInUrl:true
-        }
-    }
-);
-
-// ============================================
-// APPLICATION STATE
-// ============================================
-
-let currentUser = null;
-let selectedCategory = '';
-let loginMode = false;
-
-const $ = id => document.getElementById(id);
-
-$('year').textContent = new Date().getFullYear();
-
-// ============================================
-// MESSAGES
-// ============================================
-
-function showMessage(id,message,type='error') {
-    const element = $(id);
-    element.textContent = message;
-    element.className = 'status-message ' + type;
-}
-
-function clearMessage(id) {
-    $(id).textContent = '';
-    $(id).className = 'status-message';
-}
-
-// ============================================
-// AUTHENTICATION MODE
-// ============================================
-
-$('switchAuth').addEventListener('click',function() {
-    loginMode = !loginMode;
-
-    $('nameField').classList.toggle('hidden',loginMode);
-    $('loginEmailField').classList.toggle('hidden',!loginMode);
-
-    $('authButton').textContent =
-        loginMode ? 'Sign In' : 'Create Account';
-
-    $('switchAuth').textContent =
-        loginMode ? 'Create a new account' : 'I already have an account';
-
-    clearMessage('authMessage');
-});
-
-// ============================================
-// SIGN UP / SIGN IN
-// ============================================
-
-$('authButton').addEventListener('click',async function() {
-    clearMessage('authMessage');
-
-    const password = $('password').value.trim();
-
-    const email = loginMode
-        ? $('loginEmail').value.trim()
-        : $('email').value.trim();
-
-    const fullName = $('fullName').value.trim();
-
-    if (!email || !password) {
-        showMessage('authMessage','Enter your email and password.');
-        return;
-    }
-
-    if (!loginMode && !fullName) {
-        showMessage('authMessage','Please enter your full name.');
-        return;
-    }
-
-    if (password.length < 6) {
-        showMessage('authMessage','Your password must have at least 6 characters.');
-        return;
-    }
-
-    $('authButton').disabled = true;
-    $('authButton').textContent = 'Please wait...';
-
-    try {
-        let result;
-
-        if (loginMode) {
-            result = await db.auth.signInWithPassword({
-                email,
-                password
-            });
-        } else {
-            result = await db.auth.signUp({
-                email,
-                password,
-                options: {
-                    emailRedirectTo:new URL(
-                        'post.html',
-                        window.location.href
-                    ).href,
-                    data:{full_name:fullName}
-                }
-            });
-        }
-
-        if (result.error) throw result.error;
-
-        if (!loginMode && !result.data.session) {
-            showMessage(
-                'authMessage',
-                'Account created! Check your email for the confirmation link.',
-                'success'
-            );
-        } else {
-            await checkSession();
-        }
-
-    } catch(error) {
-        showMessage('authMessage',error.message);
-    } finally {
-        $('authButton').disabled = false;
-        $('authButton').textContent =
-            loginMode ? 'Sign In' : 'Create Account';
-    }
-});
-
-// ============================================
-// PASSWORD RESET
-// ============================================
-
-$('resetPassword').addEventListener('click',async function() {
-    const email = loginMode
-        ? $('loginEmail').value.trim()
-        : $('email').value.trim();
-
-    if (!email) {
-        showMessage('authMessage','Enter your email address first.');
-        return;
-    }
-
-    const {error} = await db.auth.resetPasswordForEmail(email,{
-        redirectTo:new URL('post.html',window.location.href).href
-    });
-
-    if (error) {
-        showMessage('authMessage',error.message);
-    } else {
-        showMessage(
-            'authMessage',
-            'Password reset instructions have been sent to your email.',
-            'success'
-        );
-    }
-});
-
-// ============================================
-// CHECK LOGIN SESSION
-// ============================================
-
-async function checkSession() {
-    const {data,error} = await db.auth.getSession();
-
-    if (error) {
-        console.error(error);
-        return;
-    }
-
-    currentUser = data.session?.user || null;
-
-    updateInterface();
-}
-
-function updateInterface() {
-    $('authPanel').classList.toggle('hidden',!!currentUser);
-    $('accountPanel').classList.toggle('hidden',!currentUser);
-    $('categoryPanel').classList.toggle('hidden',!currentUser);
-    $('myListingsPanel').classList.toggle('hidden',!currentUser);
-
-    if (currentUser) {
-        $('accountEmail').textContent = currentUser.email;
-        loadMyListings();
-    } else {
-        $('listingPanel').classList.add('hidden');
-    }
-}
-
-db.auth.onAuthStateChange(function(event,session) {
-    currentUser = session?.user || null;
-
-    updateInterface();
-});
-
-// ============================================
-// LOG OUT
-// ============================================
-
-$('logoutButton').addEventListener('click',async function() {
-    const {error} = await db.auth.signOut();
-
-    if (error) {
-        alert(error.message);
-        return;
-    }
-
-    currentUser = null;
-    updateInterface();
-});
-
-// ============================================
-// CATEGORY SELECTION
-// ============================================
-
-document.querySelectorAll('.category').forEach(button => {
-    button.addEventListener('click',function() {
-        selectedCategory = this.dataset.category;
-
-        document.querySelectorAll('.category').forEach(item => {
-            item.classList.remove('active');
-        });
-
-        this.classList.add('active');
-
-        $('listingPanel').classList.remove('hidden');
-        $('listingPanel').scrollIntoView({
-            behavior:'smooth',
-            block:'start'
-        });
-
-        configureForm();
-    });
-});
-
-// ============================================
-// CATEGORY FORM CONFIGURATION
-// ============================================
-
-function configureForm() {
-    const names = {
-        property:'Property listing',
-        'buy-sell':'Product listing',
-        services:'Service listing',
-        hire:'Hire listing',
-        taskers:'Tasker listing'
-    };
-
-    const descriptions = {
-        property:'Advertise a house, apartment, shop, land or commercial property.',
-        'buy-sell':'List new or pre-owned products for potential buyers.',
-        services:'Promote your business, professional skills or services.',
-        hire:'Advertise equipment, tools or items that people can hire.',
-        taskers:'Advertise your skills and everyday task assistance.'
-    };
-
-    $('formHeading').textContent = names[selectedCategory];
-    $('formDescription').textContent = descriptions[selectedCategory];
-
-    const isProperty = selectedCategory === 'property';
-
-    $('propertyFields').classList.toggle('hidden',!isProperty);
-    $('marketplaceFields').classList.toggle('hidden',isProperty);
-
-    $('serviceFields').classList.toggle(
-        'hidden',
-        selectedCategory !== 'services'
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
     );
 
-    $('propertyType').required = isProperty;
-    $('propertyPrice').required = isProperty;
+    const $ = id => document.getElementById(id);
 
-    $('bedroomField').classList.toggle(
-        'hidden',
-        $('propertyType').value === 'Shop' ||
-        $('propertyType').value === 'Office space' ||
-        $('propertyType').value === 'Commercial property' ||
-        $('propertyType').value === 'Land'
-    );
-}
+    let currentUser = null;
+    let selectedCategory = 'property';
+    let isRegisterMode = false;
+    let previewUrls = [];
 
-// ============================================
-// PROPERTY TYPE CHANGES
-// ============================================
+    $('year').textContent = new Date().getFullYear();
 
-$('propertyType').addEventListener('change',function() {
-    const type = this.value;
+    function showNotice(elementId, message, type = 'info') {
+        const element = $(elementId);
+        element.className = 'notice ' + type;
+        element.textContent = message;
+    }
 
-    const noBedrooms = [
-        'Shop',
-        'Office space',
-        'Commercial property',
-        'Land'
-    ];
+    function clearNotice(elementId) {
+        const element = $(elementId);
+        element.className = 'notice';
+        element.textContent = '';
+    }
 
-    $('bedroomField').classList.toggle(
-        'hidden',
-        noBedrooms.includes(type)
-    );
-});
+    function friendlyError(error) {
+        const message = error?.message || 'Something went wrong. Please try again.';
 
-// ============================================
-// CHANGE CATEGORY
-// ============================================
+        if (/bucket.*not found|bucket.*does not exist/i.test(message)) {
+            return 'Photo storage is not available under the configured bucket name "Property Photos". Your listing was not submitted. Try again without photos while we resolve storage configuration.';
+        }
 
-$('backCategories').addEventListener('click',function() {
-    $('listingPanel').classList.add('hidden');
+        if (/row-level security|permission denied/i.test(message)) {
+            return 'Permission denied. Please sign in again or contact THE PLUG support.';
+        }
 
-    $('categoryPanel').scrollIntoView({
-        behavior:'smooth',
-        block:'start'
+        if (/duplicate key/i.test(message)) {
+            return 'This record already exists.';
+        }
+
+        return message;
+    }
+
+    function setAuthMode(register) {
+        isRegisterMode = register;
+
+        $('authHeading').textContent = register
+            ? 'Create Your Account'
+            : 'Welcome to THE PLUG';
+
+        $('authDescription').textContent = register
+            ? 'Register to start posting and managing your listings.'
+            : 'Sign in to manage your listings.';
+
+        $('nameField').classList.toggle('hidden', !register);
+        $('fullName').required = register;
+
+        $('authSubmit').textContent = register
+            ? 'Create Account'
+            : 'Sign In';
+
+        $('switchAuth').textContent = register
+            ? 'Already have an account? Sign in'
+            : 'Create an account';
+
+        $('password').autocomplete = register
+            ? 'new-password'
+            : 'current-password';
+
+        clearNotice('authNotice');
+    }
+
+    $('switchAuth').addEventListener('click', function () {
+        setAuthMode(!isRegisterMode);
     });
-});
 
-// ============================================
-// PHOTO UPLOAD
-// ============================================
+    $('forgotPassword').addEventListener('click', async function () {
+        const email = $('email').value.trim();
 
-async function uploadPhotos(files) {
-    if (files.length > 5) {
-        throw new Error('You can upload a maximum of 5 photos.');
-    }
-
-    const uploadedPhotos = [];
-
-    for (const file of files) {
-        if (file.size > 5 * 1024 * 1024) {
-            throw new Error(file.name + ' exceeds the 5 MB limit.');
-        }
-
-        if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
-            throw new Error('Only JPG, PNG and WEBP photos are allowed.');
-        }
-
-        const extension = file.name.split('.').pop().toLowerCase();
-
-        const path =
-            currentUser.id + '/' +
-            Date.now() + '-' +
-            Math.random().toString(36).slice(2) +
-            '.' + extension;
-
-        const {error} = await db.storage
-            .from(STORAGE_BUCKET)
-            .upload(path,file,{
-                cacheControl:'3600',
-                upsert:false
-            });
-
-        if (error) throw error;
-
-        const {data} = db.storage
-            .from(STORAGE_BUCKET)
-            .getPublicUrl(path);
-
-        uploadedPhotos.push(data.publicUrl);
-    }
-
-    return uploadedPhotos;
-}
-
-// ============================================
-// CREATE SLUG
-// ============================================
-
-function createSlug(title) {
-    return title
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g,'-')
-        .replace(/^-|-$/g,'')
-        .slice(0,70) +
-        '-' + Date.now();
-}
-
-// ============================================
-// SUBMIT LISTING
-// ============================================
-
-$('listingForm').addEventListener('submit',async function(event) {
-    event.preventDefault();
-
-    clearMessage('listingMessage');
-
-    if (!currentUser) {
-        showMessage('listingMessage','Please sign in first.');
-        return;
-    }
-
-    const title = $('title').value.trim();
-    const description = $('description').value.trim();
-    const location = $('locationInput').value.trim();
-    const files = Array.from($('photos').files);
-
-    if (!selectedCategory) {
-        showMessage('listingMessage','Please select a category.');
-        return;
-    }
-
-    if (!title || !description || !location) {
-        showMessage('listingMessage','Complete all required fields.');
-        return;
-    }
-
-    const submitButton = $('submitListing');
-
-    submitButton.disabled = true;
-    submitButton.textContent = 'Submitting...';
-
-    try {
-        const photos = await uploadPhotos(files);
-
-        if (selectedCategory === 'property') {
-            await submitProperty({
-                title,
-                description,
-                location,
-                photos
-            });
-        } else {
-            await submitMarketplaceListing({
-                title,
-                description,
-                location,
-                photos
-            });
-        }
-
-        showMessage(
-            'listingMessage',
-            'Your listing has been submitted successfully and is awaiting review.',
-            'success'
-        );
-
-        $('listingForm').reset();
-        loadMyListings();
-
-    } catch(error) {
-        console.error('Submission error:',error);
-
-        showMessage(
-            'listingMessage',
-            error.message || 'Something went wrong while submitting your listing.'
-        );
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Submit for Approval';
-    }
-});
-
-// ============================================
-// SUBMIT PROPERTY
-// ============================================
-
-async function submitProperty(details) {
-    const listingType = $('listingType').value;
-    const propertyType = $('propertyType').value;
-    const price = Number($('propertyPrice').value);
-
-    if (!propertyType || !Number.isFinite(price) || price < 0) {
-        throw new Error('Enter a valid property type and price.');
-    }
-
-    const property = {
-        title:details.title,
-        location:details.location,
-        house_type:propertyType,
-        bedroom:$('bedrooms').value
-            ? Number($('bedrooms').value)
-            : null,
-        description:details.description,
-        photo_url:details.photos[0] || null,
-        photo_urls:details.photos,
-        is_approved:false,
-        listing_type:listingType,
-        property_category:propertyType,
-        owner_id:currentUser.id
-    };
-
-    if (listingType === 'Rent') {
-        property.rent = price;
-    } else {
-        property.sale_price = price;
-    }
-
-    const {error} = await db
-        .from('properties')
-        .insert(property);
-
-    if (error) throw error;
-}
-
-// ============================================
-// SUBMIT OTHER MARKETPLACE CATEGORIES
-// ============================================
-
-async function submitMarketplaceListing(details) {
-    const rawPrice = $('price').value.trim();
-
-    const price = rawPrice === ''
-        ? null
-        : Number(rawPrice);
-
-    if (price !== null && (!Number.isFinite(price) || price < 0)) {
-        throw new Error('Enter a valid price.');
-    }
-
-    const listing = {
-        owner_id:currentUser.id,
-        category:selectedCategory,
-        slug:createSlug(details.title),
-        title:details.title,
-        description:details.description,
-        price,
-        price_type:$('priceType').value,
-        location:details.location,
-        photos:details.photos,
-        status:'pending'
-    };
-
-    const {error} = await db
-        .from('marketplace_listings')
-        .insert(listing);
-
-    if (error) throw error;
-}
-
-// ============================================
-// LOAD USER SUBMISSIONS
-// ============================================
-
-async function loadMyListings() {
-    if (!currentUser) return;
-
-    const container = $('myListings');
-
-    container.textContent = 'Loading your submissions...';
-
-    try {
-        const [marketplaceResult,propertyResult] = await Promise.all([
-            db.from('marketplace_listings')
-                .select('id,title,category,status,created_at')
-                .eq('owner_id',currentUser.id)
-                .order('created_at',{ascending:false}),
-
-            db.from('properties')
-                .select('id,title,listing_type,is_approved,created_at')
-                .eq('owner_id',currentUser.id)
-                .order('created_at',{ascending:false})
-        ]);
-
-        if (marketplaceResult.error) throw marketplaceResult.error;
-        if (propertyResult.error) throw propertyResult.error;
-
-        const marketplaceItems = marketplaceResult.data || [];
-        const properties = propertyResult.data || [];
-
-        const items = [
-            ...marketplaceItems.map(item => ({
-                ...item,
-                displayCategory:item.category,
-                displayStatus:item.status || 'pending'
-            })),
-
-            ...properties.map(item => ({
-                ...item,
-                displayCategory:'property',
-                displayStatus:item.is_approved ? 'approved' : 'pending'
-            }))
-        ];
-
-        items.sort((a,b) =>
-            new Date(b.created_at || 0) -
-            new Date(a.created_at || 0)
-        );
-
-        container.innerHTML = '';
-
-        if (!items.length) {
-            container.textContent =
-                'You have not submitted any listings yet.';
+        if (!email) {
+            showNotice('authNotice', 'Enter your email address first.', 'error');
             return;
         }
 
-        items.forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'listing-card';
-
-            const heading = document.createElement('h3');
-            heading.textContent = item.title || 'Untitled listing';
-
-            const category = document.createElement('p');
-            category.textContent =
-                'Category: ' + item.displayCategory;
-
-            const status = document.createElement('span');
-            status.className = 'pending';
-            status.textContent = item.displayStatus;
-
-            card.appendChild(heading);
-            card.appendChild(category);
-            card.appendChild(status);
-
-            container.appendChild(card);
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.href
         });
 
-    } catch(error) {
-        console.error('Loading submissions:',error);
+        if (error) {
+            showNotice('authNotice', friendlyError(error), 'error');
+        } else {
+            showNotice('authNotice', 'Password reset instructions have been sent if this email is registered.', 'success');
+        }
+    });
 
-        container.textContent =
-            'Unable to load your submissions: ' + error.message;
+    $('authForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        const button = $('authSubmit');
+
+        button.disabled = true;
+        button.textContent = 'Please wait...';
+
+        try {
+            if (isRegisterMode) {
+                const fullName = $('fullName').value.trim();
+
+                const { data, error } = await db.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            full_name: fullName
+                        },
+                        emailRedirectTo: window.location.href
+                    }
+                });
+
+                if (error) throw error;
+
+                if (data.session) {
+                    showNotice('authNotice', 'Account created successfully.', 'success');
+                } else {
+                    showNotice('authNotice', 'Account created. Check your email to confirm your account before signing in.', 'success');
+                }
+
+            } else {
+                const { error } = await db.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) throw error;
+
+                showNotice('authNotice', 'Signed in successfully.', 'success');
+            }
+
+        } catch (error) {
+            showNotice('authNotice', friendlyError(error), 'error');
+        } finally {
+            button.disabled = false;
+            button.textContent = isRegisterMode ? 'Create Account' : 'Sign In';
+        }
+    });
+
+    async function updateInterface(user) {
+        currentUser = user || null;
+
+        $('authPanel').classList.toggle('hidden', !!currentUser);
+        $('workspace').classList.toggle('hidden', !currentUser);
+        $('myListingsPanel').classList.toggle('hidden', !currentUser);
+
+        if (currentUser) {
+            $('accountEmail').textContent = currentUser.email || 'Account';
+            clearNotice('pageNotice');
+            await loadMyListings();
+        }
     }
-}
 
-// ============================================
-// START APPLICATION
-// ============================================
+    async function checkSession() {
+        const { data, error } = await db.auth.getSession();
 
-checkSession();
+        if (error) {
+            showNotice('authNotice', friendlyError(error), 'error');
+            return;
+        }
 
+        await updateInterface(data.session?.user || null);
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+        updateInterface(session?.user || null);
+    });
+
+    $('logoutBtn').addEventListener('click', async function () {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            showNotice('pageNotice', friendlyError(error), 'error');
+            return;
+        }
+
+        currentUser = null;
+        $('listingForm').reset();
+        await updateInterface(null);
+        showNotice('authNotice', 'You have signed out.', 'success');
+    });
+
+    function configureForm(category) {
+        selectedCategory = category;
+
+        document.querySelectorAll('.category-btn').forEach(button => {
+            const active = button.dataset.category === category;
+            button.classList.toggle('active', active);
+        });
+
+        const isProperty = category === 'property';
+
+        $('propertyFields').classList.toggle('hidden', !isProperty);
+        $('marketplaceFields').classList.toggle('hidden', isProperty);
+
+        $('propertyType').required = isProperty;
+        $('propertyPrice').required = isProperty;
+
+        const headings = {
+            property: 'Property Details',
+            'buy-sell': 'Product Details',
+            services: 'Service Details',
+            hire: 'Equipment or Item Details',
+            taskers: 'Task or Errand Details'
+        };
+
+        $('formHeading').textContent = headings[category] || 'Listing Details';
+
+        $('title').placeholder = {
+            property: 'e.g. Modern two-bedroom apartment',
+            'buy-sell': 'e.g. Samsung Galaxy S23',
+            services: 'e.g. Professional plumbing services',
+            hire: 'e.g. Concrete mixer available for hire',
+            taskers: 'e.g. Shopping and delivery services'
+        }[category];
+    }
+
+    document.querySelectorAll('.category-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            configureForm(this.dataset.category);
+        });
+    });
+
+    $('listingType').addEventListener('change', function () {
+        $('propertyPrice').placeholder =
+            this.value === 'Rent'
+                ? 'Enter monthly rent'
+                : 'Enter selling price';
+    });
+
+    $('photos').addEventListener('change', function () {
+        const files = Array.from(this.files || []);
+        const preview = $('photoPreview');
+
+        preview.innerHTML = '';
+
+        previewUrls.forEach(url => URL.revokeObjectURL(url));
+        previewUrls = [];
+
+        if (files.length > 5) {
+            showNotice('pageNotice', 'You can upload a maximum of five photos.', 'error');
+            this.value = '';
+            return;
+        }
+
+        for (const file of files) {
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                showNotice('pageNotice', 'Only JPG, PNG and WebP images are accepted.', 'error');
+                this.value = '';
+                preview.innerHTML = '';
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showNotice('pageNotice', 'Each photo must be 5 MB or smaller.', 'error');
+                this.value = '';
+                preview.innerHTML = '';
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            previewUrls.push(url);
+
+            const image = document.createElement('img');
+            image.src = url;
+            image.alt = 'Selected listing photo';
+
+            preview.appendChild(image);
+        }
+
+        clearNotice('pageNotice');
+    });
+
+    async function uploadPhotos(files) {
+        if (!files.length) return [];
+
+        const uploadedUrls = [];
+
+        for (const file of files) {
+            const extension = file.name.split('.').pop().toLowerCase();
+            const safeExtension = ['jpg', 'jpeg', 'png', 'webp'].includes(extension)
+                ? extension
+                : 'jpg';
+
+            const path =
+                currentUser.id + '/' +
+                Date.now() + '-' +
+                Math.random().toString(36).slice(2) +
+                '.' + safeExtension;
+
+            const { error } = await db.storage
+                .from(STORAGE_BUCKET)
+                .upload(path, file, {
+                    cacheControl: '3600',
+                    upsert: false,
+                    contentType: file.type
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            const { data } = db.storage
+                .from(STORAGE_BUCKET)
+                .getPublicUrl(path);
+
+            uploadedUrls.push(data.publicUrl);
+        }
+
+        return uploadedUrls;
+    }
+
+    async function submitProperty(details) {
+        const price = Number($('propertyPrice').value);
+
+        if (!Number.isFinite(price) || price < 0) {
+            throw new Error('Enter a valid property price.');
+        }
+
+        const listingType = $('listingType').value;
+
+        const property = {
+            title: details.title,
+            location: details.location,
+            house_type: $('propertyType').value,
+            bedrooms: $('bedrooms').value
+                ? Number($('bedrooms').value)
+                : null,
+            description: details.description,
+            photo_url: details.photos[0] || null,
+            photo_urls: details.photos,
+            is_approved: false,
+            listing_type: listingType,
+            property_category: $('propertyType').value,
+            owner_id: currentUser.id
+        };
+
+        if (listingType === 'Rent') {
+            property.rent = price;
+        } else {
+            property.sale_price = price;
+        }
+
+        const { error } = await db
+            .from('properties')
+            .insert(property);
+
+        if (error) throw error;
+    }
+
+    async function submitMarketplaceListing(details) {
+        const rawPrice = $('price').value.trim();
+
+        const price = rawPrice === ''
+            ? null
+            : Number(rawPrice);
+
+        if (price !== null && (!Number.isFinite(price) || price < 0)) {
+            throw new Error('Enter a valid price.');
+        }
+
+        const listing = {
+            owner_id: currentUser.id,
+            category_slug: selectedCategory,
+            title: details.title,
+            description: details.description,
+            price: price,
+            price_type: $('priceType').value,
+            location: details.location,
+            photos: details.photos,
+            status: 'pending'
+        };
+
+        const { error } = await db
+            .from('marketplace_listings')
+            .insert(listing);
+
+        if (error) throw error;
+    }
+
+    $('listingForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!currentUser) {
+            showNotice('pageNotice', 'Please sign in before submitting a listing.', 'error');
+            return;
+        }
+
+        const title = $('title').value.trim();
+        const description = $('description').value.trim();
+        const location = $('locationInput').value.trim();
+        const files = Array.from($('photos').files || []);
+
+        if (!title || !description || !location) {
+            showNotice('pageNotice', 'Please complete all required fields.', 'error');
+            return;
+        }
+
+        if (files.length > 5) {
+            showNotice('pageNotice', 'You can upload a maximum of five photos.', 'error');
+            return;
+        }
+
+        const button = $('submitListing');
+        button.disabled = true;
+        button.textContent = 'Submitting...';
+
+        try {
+            showNotice('pageNotice', 'Preparing your listing...', 'info');
+
+            const uploadedPhotos = await uploadPhotos(files);
+
+            const details = {
+                title,
+                description,
+                location,
+                photos: uploadedPhotos
+            };
+
+            if (selectedCategory === 'property') {
+                await submitProperty(details);
+            } else {
+                await submitMarketplaceListing(details);
+            }
+
+            showNotice(
+                'pageNotice',
+                'Your listing has been submitted successfully. It is awaiting review before appearing publicly.',
+                'success'
+            );
+
+            $('listingForm').reset();
+            $('photoPreview').innerHTML = '';
+
+            previewUrls.forEach(url => URL.revokeObjectURL(url));
+            previewUrls = [];
+
+            configureForm(selectedCategory);
+
+            await loadMyListings();
+
+        } catch (error) {
+            showNotice('pageNotice', friendlyError(error), 'error');
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Submit Listing';
+        }
+    });
+
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    async function loadMyListings() {
+        if (!currentUser) return;
+
+        const container = $('myListings');
+        container.innerHTML = '<div class="empty-state">Loading your submissions...</div>';
+
+        try {
+            const [marketResult, propertyResult] = await Promise.all([
+                db.from('marketplace_listings')
+                    .select('id,title,category_slug,status,created_at')
+                    .eq('owner_id', currentUser.id)
+                    .order('created_at', { ascending: false }),
+
+                db.from('properties')
+                    .select('id,title,listing_type,is_approved,created_at')
+                    .eq('owner_id', currentUser.id)
+                    .order('created_at', { ascending: false })
+            ]);
+
+            if (marketResult.error) throw marketResult.error;
+            if (propertyResult.error) throw propertyResult.error;
+
+            const marketplaceItems = (marketResult.data || []).map(item => ({
+                id: item.id,
+                title: item.title,
+                category: item.category_slug,
+                status: item.status,
+                created_at: item.created_at
+            }));
+
+            const propertyItems = (propertyResult.data || []).map(item => ({
+                id: item.id,
+                title: item.title,
+                category: 'property',
+                status: item.is_approved ? 'approved' : 'pending',
+                created_at: item.created_at
+            }));
+
+            const allItems = [...marketplaceItems, ...propertyItems]
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            if (!allItems.length) {
+                container.innerHTML = '<div class="empty-state">You have not submitted any listings yet.</div>';
+                return;
+            }
+
+            container.innerHTML = allItems.map(item => {
+                const status = String(item.status || 'pending').toLowerCase();
+
+                const statusClass = ['approved', 'rejected'].includes(status)
+                    ? status
+                    : '';
+
+                const date = item.created_at
+                    ? new Date(item.created_at).toLocaleDateString()
+                    : '';
+
+                return `
+                    <div class="listing-item">
+                        <div>
+                            <h3>${escapeHTML(item.title)}</h3>
+                            <p>${escapeHTML(item.category)} · ${escapeHTML(date)}</p>
+                        </div>
+                        <span class="status ${statusClass}">${escapeHTML(status)}</span>
+                    </div>
+                `;
+            }).join('');
+
+        } catch (error) {
+            container.innerHTML =
+                '<div class="empty-state">Could not load your submissions: ' +
+                escapeHTML(friendlyError(error)) +
+                '</div>';
+        }
+    }
+
+    configureForm('property');
+    setAuthMode(false);
+    await checkSession();
+
+});
 </script>
 
 </body>
