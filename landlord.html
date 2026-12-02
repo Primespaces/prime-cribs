@@ -71,8 +71,6 @@ header {
     border-radius: 18px;
     padding: 35px;
     margin-bottom: 25px;
-    position: relative;
-    overflow: hidden;
 }
 
 .hero h1 {
@@ -182,6 +180,11 @@ button {
     border-radius: 9px;
 }
 
+button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
 .primary-btn {
     width: 100%;
     padding: 14px;
@@ -214,6 +217,7 @@ button {
     margin-bottom: 16px;
     font-size: 14px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .message.success {
@@ -299,6 +303,7 @@ button {
     font-size: 13px;
     color: var(--muted);
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .status {
@@ -418,7 +423,9 @@ footer {
                 <input type="password" id="loginPassword" required autocomplete="current-password">
             </div>
 
-            <button class="primary-btn" id="loginButton" type="submit">Login to Dashboard</button>
+            <button class="primary-btn" id="loginButton" type="submit">
+                Login to Dashboard
+            </button>
 
             <p class="small-note">
                 <a href="#" id="forgotPassword" style="color:var(--orange);font-weight:bold;">
@@ -467,7 +474,10 @@ footer {
                 <h2>Owner Dashboard</h2>
                 <p id="welcomeText" class="small-note"></p>
             </div>
-            <button class="logout-btn" id="logoutButton" type="button">Logout</button>
+
+            <button class="logout-btn" id="logoutButton" type="button">
+                Logout
+            </button>
         </div>
 
         <div id="dashboardMessage" class="message"></div>
@@ -477,10 +487,12 @@ footer {
                 <strong id="totalListings">0</strong>
                 <span>Total Properties</span>
             </div>
+
             <div class="stat">
                 <strong id="pendingListings">0</strong>
                 <span>Pending Approval</span>
             </div>
+
             <div class="stat">
                 <strong id="approvedListings">0</strong>
                 <span>Approved Properties</span>
@@ -516,7 +528,8 @@ footer {
 
                     <div class="field">
                         <label>Property Title</label>
-                        <input type="text" id="propertyTitle" placeholder="e.g. Modern 2 Bedroom Apartment" required>
+                        <input type="text" id="propertyTitle"
+                            placeholder="e.g. Modern 2 Bedroom Apartment" required>
                     </div>
 
                     <div class="field">
@@ -539,7 +552,8 @@ footer {
 
                     <div class="field">
                         <label>Location / Area</label>
-                        <input type="text" id="propertyLocation" placeholder="e.g. Kahawa Wendani" required>
+                        <input type="text" id="propertyLocation"
+                            placeholder="e.g. Kahawa Wendani" required>
                     </div>
 
                     <div class="field">
@@ -554,13 +568,23 @@ footer {
 
                     <div class="field full">
                         <label>Property Description</label>
-                        <textarea id="propertyDescription" placeholder="Describe the property, its features and nearby facilities..." required></textarea>
+                        <textarea id="propertyDescription"
+                            placeholder="Describe the property, its features and nearby facilities..."
+                            required></textarea>
                     </div>
 
                     <div class="field full">
                         <label>Property Photos (Maximum 5)</label>
-                        <input type="file" id="propertyPhotos" accept="image/jpeg,image/png,image/webp" multiple required>
-                        <p class="small-note">Upload clear property photos. Each image must be no larger than 5MB.</p>
+                        <input type="file" id="propertyPhotos"
+                            accept="image/jpeg,image/png,image/webp" multiple required>
+
+                        <p class="small-note">
+                            Upload 1–5 clear property photos.
+                            Each image must be no larger than 5MB.
+                            Accepted formats: JPG, JPEG, PNG and WEBP.
+                        </p>
+
+                        <p id="photoCount" class="small-note"></p>
                     </div>
 
                 </div>
@@ -575,6 +599,7 @@ footer {
         <!-- MY PROPERTIES -->
         <section class="panel">
             <h2>My Properties</h2>
+
             <div id="myProperties">
                 <div class="empty">Loading your properties...</div>
             </div>
@@ -595,6 +620,7 @@ footer {
 ========================================= */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 
 const client = window.supabase.createClient(
@@ -609,7 +635,15 @@ const client = window.supabase.createClient(
     }
 );
 
-const STORAGE_BUCKET = "Property Photos";
+/*
+   IMPORTANT:
+   Use the actual Supabase Storage bucket ID,
+   not its display label.
+*/
+const STORAGE_BUCKET = "property-photos";
+
+const MAX_PHOTOS = 5;
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 let currentUser = null;
 let authReady = false;
@@ -717,24 +751,20 @@ document.getElementById("registerForm").addEventListener("submit", async functio
         if (data.session) {
             currentUser = data.user;
             showDashboard();
+
             showMessage(
                 dashboardMessage,
                 "Your account has been created successfully.",
                 "success"
             );
         } else {
-            showMessage(
-                authMessage,
-                "Registration successful! Please open the verification email sent to " +
-                email + ". Click its verification link to activate your account, then return here and log in.",
-                "success"
-            );
-
             document.getElementById("registerForm").reset();
+
             showLogin();
+
             showMessage(
                 authMessage,
-                "Check your email at " + email +
+                "Registration successful! Check " + email +
                 " and click the verification link before logging in.",
                 "success"
             );
@@ -840,6 +870,7 @@ function showDashboard() {
 function showAuth() {
     dashboard.classList.add("hidden");
     authSection.classList.remove("hidden");
+
     currentUser = null;
 }
 
@@ -848,6 +879,8 @@ async function checkExistingSession() {
 
     if (error) {
         console.error(error);
+        showAuth();
+        authReady = true;
         return;
     }
 
@@ -888,7 +921,12 @@ document.getElementById("logoutButton").addEventListener("click", async function
     }
 
     showAuth();
-    showMessage(authMessage, "You have logged out successfully.", "success");
+
+    showMessage(
+        authMessage,
+        "You have logged out successfully.",
+        "success"
+    );
 });
 
 /* =========================================
@@ -906,42 +944,132 @@ document.getElementById("listingType").addEventListener("change", function() {
 });
 
 /* =========================================
+   PHOTO VALIDATION
+========================================= */
+
+const photoInput = document.getElementById("propertyPhotos");
+const photoCount = document.getElementById("photoCount");
+
+function validatePhotos(files) {
+    if (files.length < 1 || files.length > MAX_PHOTOS) {
+        throw new Error("Please select between 1 and 5 property photos.");
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    for (const file of files) {
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error(
+                file.name + " is not supported. Use JPG, PNG or WEBP."
+            );
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            throw new Error(
+                file.name + " exceeds the 5MB limit."
+            );
+        }
+    }
+}
+
+photoInput.addEventListener("change", function() {
+    const files = Array.from(this.files);
+
+    if (!files.length) {
+        photoCount.textContent = "";
+        return;
+    }
+
+    try {
+        validatePhotos(files);
+
+        photoCount.textContent =
+            files.length + " photo(s) selected successfully.";
+
+        photoCount.style.color = "var(--green)";
+
+    } catch (error) {
+        photoCount.textContent = error.message;
+        photoCount.style.color = "var(--red)";
+        this.value = "";
+    }
+});
+
+/* =========================================
    IMAGE UPLOAD
 ========================================= */
 
 async function uploadPropertyPhotos(files) {
     const urls = [];
+    const uploadedPaths = [];
 
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+    try {
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
 
-        const extension = file.name.split(".").pop().toLowerCase();
-        const safeExtension = ["jpg", "jpeg", "png", "webp"].includes(extension)
-            ? extension
-            : "jpg";
+            const extension = file.name.split(".").pop().toLowerCase();
 
-        const fileName =
-            currentUser.id + "/" +
-            Date.now() + "_" + i + "." + safeExtension;
+            const safeExtension = [
+                "jpg",
+                "jpeg",
+                "png",
+                "webp"
+            ].includes(extension) ? extension : "jpg";
 
-        const { data, error } = await client.storage
-            .from(STORAGE_BUCKET)
-            .upload(fileName, file, {
-                cacheControl: "3600",
-                upsert: false,
-                contentType: file.type
-            });
+            const fileName =
+                currentUser.id + "/" +
+                Date.now() + "_" +
+                i + "." + safeExtension;
 
-        if (error) throw error;
+            const { data, error } = await client.storage
+                .from(STORAGE_BUCKET)
+                .upload(fileName, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
 
-        const { data: publicData } = client.storage
-            .from(STORAGE_BUCKET)
-            .getPublicUrl(data.path);
+            if (error) {
+                throw error;
+            }
 
-        urls.push(publicData.publicUrl);
+            uploadedPaths.push(data.path);
+
+            const { data: publicData } = client.storage
+                .from(STORAGE_BUCKET)
+                .getPublicUrl(data.path);
+
+            if (!publicData.publicUrl) {
+                throw new Error("Could not generate the public photo URL.");
+            }
+
+            urls.push(publicData.publicUrl);
+        }
+
+        return {
+            urls,
+            paths: uploadedPaths
+        };
+
+    } catch (error) {
+
+        // Clean up files if a later upload fails.
+        if (uploadedPaths.length) {
+            const { error: cleanupError } = await client.storage
+                .from(STORAGE_BUCKET)
+                .remove(uploadedPaths);
+
+            if (cleanupError) {
+                console.error("Photo cleanup error:", cleanupError);
+            }
+        }
+
+        throw error;
     }
-
-    return urls;
 }
 
 /* =========================================
@@ -954,66 +1082,81 @@ document.getElementById("propertyForm").addEventListener("submit", async functio
     clearMessage(dashboardMessage);
 
     if (!currentUser) {
-        showMessage(dashboardMessage, "Please log in again.", "error");
-        return;
-    }
-
-    const files = Array.from(
-        document.getElementById("propertyPhotos").files
-    );
-
-    if (files.length < 1 || files.length > 5) {
         showMessage(
             dashboardMessage,
-            "Please select between 1 and 5 property photos.",
+            "Please log in again.",
             "error"
         );
         return;
     }
 
-    for (const file of files) {
-        if (file.size > 5 * 1024 * 1024) {
-            showMessage(
-                dashboardMessage,
-                "Each photo must be 5MB or smaller.",
-                "error"
-            );
-            return;
-        }
+    const files = Array.from(photoInput.files);
+
+    try {
+        validatePhotos(files);
+    } catch (error) {
+        showMessage(dashboardMessage, error.message, "error");
+        return;
+    }
+
+    const price = Number(
+        document.getElementById("propertyPrice").value
+    );
+
+    if (!Number.isFinite(price) || price <= 0) {
+        showMessage(
+            dashboardMessage,
+            "Please enter a valid property price greater than zero.",
+            "error"
+        );
+        return;
     }
 
     const button = document.getElementById("submitPropertyButton");
+
     setLoading(button, true, "Submit Property for Approval");
+
+    let uploadedPaths = [];
 
     try {
         showMessage(
             dashboardMessage,
-            "Uploading your property photos...",
+            "Uploading your property photos. Please wait...",
             "info"
         );
 
-        const photoUrls = await uploadPropertyPhotos(files);
+        const uploadResult = await uploadPropertyPhotos(files);
+
+        const photoUrls = uploadResult.urls;
+        uploadedPaths = uploadResult.paths;
 
         const listingType =
             document.getElementById("listingType").value;
 
-        const price = Number(
-            document.getElementById("propertyPrice").value
-        );
-
-        const bedroomValue = document.getElementById("bedrooms").value;
+        const bedroomValue =
+            document.getElementById("bedrooms").value;
 
         const propertyData = {
             title: document.getElementById("propertyTitle").value.trim(),
+
             location: document.getElementById("propertyLocation").value.trim(),
+
             house_type: document.getElementById("houseType").value,
+
             bedrooms: bedroomValue === "" ? 0 : Number(bedroomValue),
+
             description: document.getElementById("propertyDescription").value.trim(),
+
             photo_url: photoUrls[0],
+
             photo_urls: photoUrls,
+
             is_approved: false,
+
             listing_type: listingType,
+
             property_category: document.getElementById("propertyCategory").value,
+
             owner_id: currentUser.id
         };
 
@@ -1023,17 +1166,28 @@ document.getElementById("propertyForm").addEventListener("submit", async functio
             propertyData.sale_price = price;
         }
 
+        showMessage(
+            dashboardMessage,
+            "Photos uploaded. Saving your property...",
+            "info"
+        );
+
         const { error } = await client
             .from("properties")
             .insert([propertyData]);
 
         if (error) throw error;
 
+        uploadedPaths = [];
+
         document.getElementById("propertyForm").reset();
 
         document.getElementById("listingType").value = "rent";
+
         document.getElementById("priceLabel").textContent =
             "Monthly Rent (KSh)";
+
+        photoCount.textContent = "";
 
         showMessage(
             dashboardMessage,
@@ -1046,10 +1200,21 @@ document.getElementById("propertyForm").addEventListener("submit", async functio
     } catch (error) {
         console.error("Property submission error:", error);
 
+        // Remove uploaded photos if the database insert fails.
+        if (uploadedPaths.length) {
+            const { error: cleanupError } = await client.storage
+                .from(STORAGE_BUCKET)
+                .remove(uploadedPaths);
+
+            if (cleanupError) {
+                console.error("Photo cleanup error:", cleanupError);
+            }
+        }
+
         showMessage(
             dashboardMessage,
             "Property submission failed: " + error.message +
-            ". Please check your database columns and photo storage permissions.",
+            ". Check your Supabase bucket ID, storage policies and database permissions.",
             "error"
         );
 
@@ -1119,6 +1284,7 @@ function renderProperties() {
     }
 
     container.innerHTML = properties.map(property => {
+
         const status = property.is_approved === true
             ? "Approved"
             : "Pending Approval";
@@ -1131,9 +1297,7 @@ function renderProperties() {
             ? property.photo_urls
             : [];
 
-        const image = property.photo_url ||
-            photos[0] ||
-            "";
+        const image = property.photo_url || photos[0] || "";
 
         const price = property.listing_type === "sale"
             ? property.sale_price
@@ -1145,6 +1309,7 @@ function renderProperties() {
 
         return `
             <div class="listing">
+
                 <img
                     src="${escapeHTML(image)}"
                     alt="Property photo"
@@ -1152,6 +1317,7 @@ function renderProperties() {
                 >
 
                 <div>
+
                     <h3>${escapeHTML(property.title || "Untitled Property")}</h3>
 
                     <p>
@@ -1161,7 +1327,8 @@ function renderProperties() {
                     </p>
 
                     <p>
-                        ${priceLabel}: KSh ${Number(price || 0).toLocaleString()}
+                        ${priceLabel}: KSh
+                        ${Number(price || 0).toLocaleString()}
                     </p>
 
                     <span class="status ${statusClass}">
@@ -1175,11 +1342,12 @@ function renderProperties() {
                     ${
                         property.is_approved !== true
                         ? `<button class="delete-btn"
-                            onclick="deleteProperty('${property.id}')">
+                            onclick="deleteProperty('${escapeHTML(property.id)}')">
                             Delete Listing
                           </button>`
                         : ""
                     }
+
                 </div>
             </div>
         `;
@@ -1191,9 +1359,9 @@ function renderProperties() {
 ========================================= */
 
 async function deleteProperty(id) {
-    const property = properties.find(p => p.id === id);
+    const property = properties.find(p => String(p.id) === String(id));
 
-    if (!property) return;
+    if (!property || !currentUser) return;
 
     if (property.is_approved === true) {
         showMessage(
@@ -1250,6 +1418,7 @@ function escapeHTML(value) {
         }[character];
     });
 }
+
 </script>
 
 </body>
