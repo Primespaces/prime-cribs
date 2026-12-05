@@ -1,7 +1,9 @@
 /* =========================================================
-   THE PLUG — ADMIN CONTROL CENTRE
+   TROVIA — ADMIN CONTROL CENTRE
    Complete admin.js replacement
    ========================================================= */
+
+/* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
@@ -13,6 +15,10 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+/* =========================================================
+   ADMIN STATE
+   ========================================================= */
+
 const adminState = {
     listings: [],
     properties: [],
@@ -21,6 +27,12 @@ const adminState = {
     transactions: [],
     reports: [],
     errors: []
+};
+
+const adminCharts = {
+    status: null,
+    categories: null,
+    activity: null
 };
 
 /* =========================================================
@@ -70,34 +82,40 @@ function showToast(message, type = "info") {
         toast.id = "adminToast";
 
         toast.style.cssText = `
-            position:fixed;
-            bottom:25px;
-            right:25px;
-            z-index:99999;
-            padding:14px 20px;
-            border-radius:12px;
-            color:white;
-            font-size:14px;
-            font-weight:600;
-            max-width:350px;
-            box-shadow:0 10px 30px rgba(0,0,0,.2);
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 99999;
+            padding: 14px 19px;
+            border-radius: 11px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            max-width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.14);
+            transition: opacity .2s;
         `;
 
         document.body.appendChild(toast);
     }
 
     toast.style.background =
-        type === "error" ? "#dc2626" :
-        type === "success" ? "#15803d" :
-        "#172554";
+        type === "error" ? "#c84b43" :
+        type === "success" ? "#536247" :
+        "#66745a";
 
     toast.textContent = message;
     toast.style.display = "block";
+    toast.style.opacity = "1";
 
     clearTimeout(toast.hideTimer);
 
     toast.hideTimer = setTimeout(() => {
-        toast.style.display = "none";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 250);
     }, 3500);
 }
 
@@ -136,6 +154,22 @@ function actionButtons(...buttons) {
     `;
 }
 
+function updateText(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function getRecordDate(record) {
+    if (!record || !record.created_at) return null;
+
+    const date = new Date(record.created_at);
+
+    return isNaN(date.getTime()) ? null : date;
+}
+
 /* =========================================================
    AUTHENTICATION
    ========================================================= */
@@ -172,6 +206,17 @@ async function handleLogin(event) {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
+    if (!email || !password) {
+        if (message) {
+            message.textContent = "Enter your email and password.";
+        }
+        return;
+    }
+
+    const originalButtonText = loginButton
+        ? loginButton.textContent
+        : "Login";
+
     if (loginButton) {
         loginButton.disabled = true;
         loginButton.textContent = "Signing in...";
@@ -195,7 +240,7 @@ async function handleLogin(event) {
             await supabaseClient.auth.signOut();
 
             throw new Error(
-                "This account is not authorized to access THE PLUG Admin."
+                "This account is not authorized to access the TROVIA Admin."
             );
         }
 
@@ -212,7 +257,7 @@ async function handleLogin(event) {
 
         if (loginButton) {
             loginButton.disabled = false;
-            loginButton.textContent = "Login";
+            loginButton.textContent = originalButtonText;
         }
     }
 }
@@ -220,14 +265,11 @@ async function handleLogin(event) {
 function showDashboard(user) {
     const loginBox = document.getElementById("loginBox");
     const dashboard = document.getElementById("dashboard");
-    const adminEmail = document.getElementById("adminEmail");
 
     if (loginBox) loginBox.style.display = "none";
     if (dashboard) dashboard.style.display = "block";
 
-    if (adminEmail) {
-        adminEmail.textContent = user.email || "Admin";
-    }
+    updateText("adminEmail", user.email || "Admin");
 }
 
 async function handleLogout() {
@@ -242,7 +284,7 @@ async function handleLogout() {
 }
 
 /* =========================================================
-   LOAD DATABASE RECORDS
+   DATABASE LOADING
    ========================================================= */
 
 async function fetchTable(tableName) {
@@ -267,9 +309,11 @@ async function fetchTable(tableName) {
 async function loadAllAdminData() {
     adminState.errors = [];
 
-    showToast("Loading database records...");
-
     const refreshButton = document.getElementById("refreshAdmin");
+
+    const originalRefreshHTML = refreshButton
+        ? refreshButton.innerHTML
+        : "";
 
     if (refreshButton) {
         refreshButton.disabled = true;
@@ -301,11 +345,15 @@ async function loadAllAdminData() {
         renderTransactions();
         renderReports();
         renderDatabaseErrors();
+        renderCharts();
 
         if (adminState.errors.length === 0) {
-            showToast("Admin data refreshed successfully.", "success");
+            showToast("TROVIA data refreshed successfully.", "success");
         } else {
-            showToast("Some tables could not be loaded.", "error");
+            showToast(
+                "Some database tables could not be loaded. Check the dashboard.",
+                "error"
+            );
         }
 
     } catch (error) {
@@ -315,18 +363,36 @@ async function loadAllAdminData() {
     } finally {
         if (refreshButton) {
             refreshButton.disabled = false;
-            refreshButton.textContent = "Refresh Data";
+            refreshButton.innerHTML = originalRefreshHTML;
         }
     }
 }
 
 /* =========================================================
-   OVERVIEW
+   OVERVIEW STATISTICS
    ========================================================= */
 
 function renderOverview() {
+    const approvedListings = adminState.listings.filter(
+        listing => listing.status === "approved"
+    ).length;
+
+    const pendingListings = adminState.listings.filter(
+        listing => !listing.status || listing.status === "pending"
+    ).length;
+
+    const approvedProperties = adminState.properties.filter(
+        property => property.is_approved === true
+    ).length;
+
+    const pendingProperties = adminState.properties.filter(
+        property => property.is_approved !== true
+    ).length;
+
     const stats = {
         listings: adminState.listings.length,
+        approvedListings,
+        pendingListings,
         properties: adminState.properties.length,
         providers: adminState.providers.length,
         inquiries: adminState.inquiries.length,
@@ -336,6 +402,8 @@ function renderOverview() {
 
     const elements = {
         "stat-listings": stats.listings,
+        "stat-approved-listings": stats.approvedListings,
+        "stat-pending-listings": stats.pendingListings,
         "stat-properties": stats.properties,
         "stat-providers": stats.providers,
         "stat-inquiries": stats.inquiries,
@@ -344,10 +412,152 @@ function renderOverview() {
     };
 
     Object.entries(elements).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-
-        if (element) element.textContent = value;
+        updateText(id, value);
     });
+
+    renderPendingOverview(pendingProperties);
+    renderReportsOverview();
+}
+
+function renderPendingOverview(pendingProperties) {
+    const container = document.getElementById("pendingOverview");
+
+    if (!container) return;
+
+    const pendingListings = adminState.listings.filter(
+        listing => !listing.status || listing.status === "pending"
+    );
+
+    const pendingPropertyRecords = adminState.properties.filter(
+        property => property.is_approved !== true
+    );
+
+    const recentListings = pendingListings
+        .slice()
+        .sort((a, b) => {
+            return new Date(b.created_at || 0) -
+                new Date(a.created_at || 0);
+        })
+        .slice(0, 5);
+
+    const recentProperties = pendingPropertyRecords
+        .slice()
+        .sort((a, b) => {
+            return new Date(b.created_at || 0) -
+                new Date(a.created_at || 0);
+        })
+        .slice(0, 5);
+
+    const totalPending = pendingListings.length + pendingProperties;
+
+    if (totalPending === 0) {
+        container.innerHTML = `
+            <p class="empty-text">
+                There are no pending listings or properties requiring approval.
+            </p>
+        `;
+        return;
+    }
+
+    let html = "";
+
+    recentListings.forEach(listing => {
+        html += `
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:12px;
+                padding:12px 0;
+                border-bottom:1px solid #eeede6;
+            ">
+                <div>
+                    <strong style="font-size:12px;">
+                        ${escapeHTML(listing.title || "Untitled listing")}
+                    </strong>
+                    <div style="font-size:10px;color:#85877f;margin-top:4px;">
+                        Marketplace listing · ${formatDate(listing.created_at)}
+                    </div>
+                </div>
+                ${statusBadge("pending")}
+            </div>
+        `;
+    });
+
+    recentProperties.forEach(property => {
+        html += `
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:12px;
+                padding:12px 0;
+                border-bottom:1px solid #eeede6;
+            ">
+                <div>
+                    <strong style="font-size:12px;">
+                        ${escapeHTML(property.title || "Untitled property")}
+                    </strong>
+                    <div style="font-size:10px;color:#85877f;margin-top:4px;">
+                        Property · ${formatDate(property.created_at)}
+                    </div>
+                </div>
+                ${statusBadge("pending")}
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function renderReportsOverview() {
+    const container = document.getElementById("reportsOverview");
+
+    if (!container) return;
+
+    const openReports = adminState.reports.filter(report => {
+        return !["resolved", "dismissed"].includes(
+            String(report.status || "open").toLowerCase()
+        );
+    });
+
+    const recentReports = openReports
+        .slice()
+        .sort((a, b) => {
+            return new Date(b.created_at || 0) -
+                new Date(a.created_at || 0);
+        })
+        .slice(0, 5);
+
+    if (recentReports.length === 0) {
+        container.innerHTML = `
+            <p class="empty-text">
+                No outstanding reports at the moment.
+            </p>
+        `;
+        return;
+    }
+
+    container.innerHTML = recentReports.map(report => `
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            padding:12px 0;
+            border-bottom:1px solid #eeede6;
+        ">
+            <div>
+                <strong style="font-size:12px;">
+                    ${escapeHTML(report.reason || "User report")}
+                </strong>
+                <div style="font-size:10px;color:#85877f;margin-top:4px;">
+                    ${formatDate(report.created_at)}
+                </div>
+            </div>
+            ${statusBadge(report.status || "open")}
+        </div>
+    `).join("");
 }
 
 /* =========================================================
@@ -365,14 +575,18 @@ function renderMarketplace() {
             "No marketplace listings found.",
             6
         );
-
         return;
     }
 
-    table.innerHTML = adminState.listings.map(listing => {
-        const status = listing.status || "pending";
+    const sortedListings = adminState.listings.slice().sort((a, b) => {
+        return new Date(b.created_at || 0) -
+            new Date(a.created_at || 0);
+    });
 
-        let buttons = [];
+    table.innerHTML = sortedListings.map(listing => {
+        const status = String(listing.status || "pending").toLowerCase();
+
+        const buttons = [];
 
         if (status === "pending") {
             buttons.push(
@@ -396,7 +610,7 @@ function renderMarketplace() {
         return `
             <tr>
                 <td>
-                    <strong>${escapeHTML(listing.title)}</strong>
+                    <strong>${escapeHTML(listing.title || "Untitled listing")}</strong>
                 </td>
 
                 <td>
@@ -438,11 +652,15 @@ function renderProperties() {
             "No properties found.",
             6
         );
-
         return;
     }
 
-    table.innerHTML = adminState.properties.map(property => {
+    const sortedProperties = adminState.properties.slice().sort((a, b) => {
+        return new Date(b.created_at || 0) -
+            new Date(a.created_at || 0);
+    });
+
+    table.innerHTML = sortedProperties.map(property => {
         const approved = property.is_approved === true;
 
         const buttons = approved
@@ -455,15 +673,14 @@ function renderProperties() {
                 actionButton("Delete", "property-delete", property.id, "delete")
             ];
 
-        const price =
-            property.listing_type === "sale"
-                ? property.sale_price
-                : property.rent;
+        const price = property.listing_type === "sale"
+            ? property.sale_price
+            : property.rent;
 
         return `
             <tr>
                 <td>
-                    <strong>${escapeHTML(property.title)}</strong>
+                    <strong>${escapeHTML(property.title || "Untitled property")}</strong>
                 </td>
 
                 <td>
@@ -471,7 +688,11 @@ function renderProperties() {
                 </td>
 
                 <td>
-                    ${escapeHTML(property.property_category || property.house_type || "N/A")}
+                    ${escapeHTML(
+                        property.property_category ||
+                        property.house_type ||
+                        "N/A"
+                    )}
                 </td>
 
                 <td>
@@ -491,7 +712,7 @@ function renderProperties() {
 }
 
 /* =========================================================
-   PROVIDERS
+   SERVICE PROVIDERS
    ========================================================= */
 
 function renderProviders() {
@@ -505,7 +726,6 @@ function renderProviders() {
             "No service provider profiles found.",
             5
         );
-
         return;
     }
 
@@ -569,11 +789,15 @@ function renderInquiries() {
             "No inquiries found.",
             6
         );
-
         return;
     }
 
-    table.innerHTML = adminState.inquiries.map(inquiry => {
+    const sortedInquiries = adminState.inquiries.slice().sort((a, b) => {
+        return new Date(b.created_at || 0) -
+            new Date(a.created_at || 0);
+    });
+
+    table.innerHTML = sortedInquiries.map(inquiry => {
         const status = inquiry.status || "new";
 
         const buttons = [];
@@ -641,35 +865,18 @@ function renderTransactions() {
             "No transactions found.",
             5
         );
-
         return;
     }
 
-    table.innerHTML = adminState.transactions.map(transaction => {
-        return `
-            <tr>
-                <td>
-                    ${escapeHTML(transaction.id)}
-                </td>
-
-                <td>
-                    ${escapeHTML(transaction.listing_id || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(transaction.customer_id || "N/A")}
-                </td>
-
-                <td>
-                    ${statusBadge(transaction.status)}
-                </td>
-
-                <td>
-                    ${formatDate(transaction.created_at)}
-                </td>
-            </tr>
-        `;
-    }).join("");
+    table.innerHTML = adminState.transactions.map(transaction => `
+        <tr>
+            <td>${escapeHTML(transaction.id)}</td>
+            <td>${escapeHTML(transaction.listing_id || "N/A")}</td>
+            <td>${escapeHTML(transaction.customer_id || "N/A")}</td>
+            <td>${statusBadge(transaction.status)}</td>
+            <td>${formatDate(transaction.created_at)}</td>
+        </tr>
+    `).join("");
 }
 
 /* =========================================================
@@ -687,11 +894,15 @@ function renderReports() {
             "No reports found.",
             6
         );
-
         return;
     }
 
-    table.innerHTML = adminState.reports.map(report => {
+    const sortedReports = adminState.reports.slice().sort((a, b) => {
+        return new Date(b.created_at || 0) -
+            new Date(a.created_at || 0);
+    });
+
+    table.innerHTML = sortedReports.map(report => {
         const status = report.status || "open";
 
         const buttons = [];
@@ -716,32 +927,297 @@ function renderReports() {
 
         return `
             <tr>
-                <td>
-                    ${escapeHTML(report.id)}
-                </td>
-
-                <td>
-                    ${escapeHTML(report.reason || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(report.details || "No details")}
-                </td>
-
-                <td>
-                    ${statusBadge(status)}
-                </td>
-
-                <td>
-                    ${formatDate(report.created_at)}
-                </td>
-
+                <td>${escapeHTML(report.id)}</td>
+                <td>${escapeHTML(report.reason || "N/A")}</td>
+                <td>${escapeHTML(report.details || "No details")}</td>
+                <td>${statusBadge(status)}</td>
+                <td>${formatDate(report.created_at)}</td>
                 <td>
                     ${buttons.length ? actionButtons(...buttons) : "No actions"}
                 </td>
             </tr>
         `;
     }).join("");
+}
+
+/* =========================================================
+   DASHBOARD CHARTS
+   ========================================================= */
+
+function destroyChart(chartName) {
+    if (adminCharts[chartName]) {
+        adminCharts[chartName].destroy();
+        adminCharts[chartName] = null;
+    }
+}
+
+function renderCharts() {
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js is not available.");
+        return;
+    }
+
+    renderStatusChart();
+    renderCategoryChart();
+    renderActivityChart();
+}
+
+function renderStatusChart() {
+    const canvas = document.getElementById("statusChart");
+
+    if (!canvas) return;
+
+    destroyChart("status");
+
+    const statuses = {};
+
+    adminState.listings.forEach(listing => {
+        const status = String(listing.status || "pending").toLowerCase();
+
+        statuses[status] = (statuses[status] || 0) + 1;
+    });
+
+    const labels = Object.keys(statuses);
+    const values = Object.values(statuses);
+
+    adminCharts.status = new Chart(canvas, {
+        type: "doughnut",
+
+        data: {
+            labels: labels.length ? labels : ["No listings"],
+            datasets: [{
+                data: values.length ? values : [1],
+                backgroundColor: [
+                    "#66745a",
+                    "#a0a98f",
+                    "#d5b77c",
+                    "#c84b43",
+                    "#9a9b91"
+                ],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18,
+                        font: {
+                            family: "DM Sans",
+                            size: 11
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderCategoryChart() {
+    const canvas = document.getElementById("categoryChart");
+
+    if (!canvas) return;
+
+    destroyChart("categories");
+
+    const categories = {};
+
+    adminState.listings.forEach(listing => {
+        const category = listing.category_slug || "Uncategorized";
+
+        categories[category] = (categories[category] || 0) + 1;
+    });
+
+    const labels = Object.keys(categories);
+    const values = Object.values(categories);
+
+    adminCharts.categories = new Chart(canvas, {
+        type: "bar",
+
+        data: {
+            labels: labels.length ? labels : ["No listings"],
+
+            datasets: [{
+                label: "Listings",
+                data: values.length ? values : [0],
+                backgroundColor: "#879477",
+                borderRadius: 7,
+                maxBarThickness: 45
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    },
+                    grid: {
+                        color: "#eeede6"
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderActivityChart() {
+    const canvas = document.getElementById("activityChart");
+
+    if (!canvas) return;
+
+    destroyChart("activity");
+
+    const labels = [];
+    const listingCounts = [];
+    const propertyCounts = [];
+    const inquiryCounts = [];
+
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - i);
+
+        const nextDate = new Date(date);
+        nextDate.setDate(nextDate.getDate() + 1);
+
+        labels.push(
+            date.toLocaleDateString("en-KE", {
+                day: "numeric",
+                month: "short"
+            })
+        );
+
+        const countForDay = records => {
+            return records.filter(record => {
+                const recordDate = getRecordDate(record);
+
+                return recordDate &&
+                    recordDate >= date &&
+                    recordDate < nextDate;
+            }).length;
+        };
+
+        listingCounts.push(countForDay(adminState.listings));
+        propertyCounts.push(countForDay(adminState.properties));
+        inquiryCounts.push(countForDay(adminState.inquiries));
+    }
+
+    adminCharts.activity = new Chart(canvas, {
+        type: "line",
+
+        data: {
+            labels,
+
+            datasets: [
+                {
+                    label: "Marketplace listings",
+                    data: listingCounts,
+                    borderColor: "#66745a",
+                    backgroundColor: "rgba(102,116,90,.10)",
+                    fill: true,
+                    tension: .35
+                },
+                {
+                    label: "Properties",
+                    data: propertyCounts,
+                    borderColor: "#b28a50",
+                    backgroundColor: "rgba(178,138,80,.07)",
+                    fill: true,
+                    tension: .35
+                },
+                {
+                    label: "Inquiries",
+                    data: inquiryCounts,
+                    borderColor: "#7d928b",
+                    backgroundColor: "rgba(125,146,139,.07)",
+                    fill: true,
+                    tension: .35
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 16,
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    },
+                    grid: {
+                        color: "#eeede6"
+                    }
+                }
+            }
+        }
+    });
 }
 
 /* =========================================================
@@ -771,15 +1247,17 @@ function renderDatabaseErrors() {
 
     errorContainer.innerHTML = `
         <div style="
-            margin:15px;
-            padding:15px;
-            background:#fee2e2;
-            color:#991b1b;
+            margin:15px 0;
+            padding:16px;
+            background:#faecea;
+            color:#a9443d;
+            border:1px solid #efd2ce;
             border-radius:12px;
+            font-size:12px;
         ">
-            <strong>Database loading issues</strong>
+            <strong>Some database records could not be loaded.</strong>
 
-            <ul>
+            <ul style="padding-left:20px;line-height:1.8;">
                 ${adminState.errors.map(error => `
                     <li>
                         ${escapeHTML(error.table)}:
@@ -885,7 +1363,7 @@ async function performAdminAction(action, id) {
                 await deleteRecord("properties", id);
                 break;
 
-            /* PROVIDERS */
+            /* SERVICE PROVIDERS */
 
             case "provider-approve":
                 await updateRecord("provider_profiles", id, {
@@ -981,8 +1459,18 @@ document.addEventListener("click", async event => {
 
     button.disabled = true;
 
-    await performAdminAction(action, id);
+    try {
+        await performAdminAction(action, id);
+    } finally {
+        if (button.isConnected) {
+            button.disabled = false;
+        }
+    }
 });
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
     const loginForm = document.getElementById("loginForm");
@@ -1001,29 +1489,42 @@ document.addEventListener("DOMContentLoaded", async () => {
         refreshButton.addEventListener("click", loadAllAdminData);
     }
 
-    const { data: authData } = await supabaseClient.auth.getSession();
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
 
-    const session = authData.session;
+        if (error) throw error;
 
-    if (!session) return;
+        const session = data.session;
 
-    const authorized = await checkAdmin(session.user);
+        if (!session) return;
 
-    if (!authorized) {
-        await supabaseClient.auth.signOut();
-        return;
+        const authorized = await checkAdmin(session.user);
+
+        if (!authorized) {
+            await supabaseClient.auth.signOut();
+            showToast("Your account is not authorized for admin access.", "error");
+            return;
+        }
+
+        showDashboard(session.user);
+
+        await loadAllAdminData();
+
+    } catch (error) {
+        console.error("Admin initialization error:", error);
+        showToast("Unable to verify your admin session.", "error");
     }
-
-    showDashboard(session.user);
-
-    await loadAllAdminData();
 });
 
 /* =========================================================
    EXTERNAL ACCESS
    ========================================================= */
 
-window.PLUG_ADMIN = {
+window.TROVIA_ADMIN = {
     refresh: loadAllAdminData,
     state: adminState
 };
+
+/* Keep the previous access name working if another script uses it. */
+
+window.PLUG_ADMIN = window.TROVIA_ADMIN;
