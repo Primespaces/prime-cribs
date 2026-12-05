@@ -4,8 +4,6 @@
  * MAIN FRONTEND APPLICATION
  * =====================================================
  *
- * Main homepage and property functionality.
- *
  * Features:
  * - Supabase connection
  * - Approved properties
@@ -35,13 +33,22 @@ const PROPERTY_STORAGE_BUCKET = 'property-photos';
 
 let supabaseClient = null;
 
-if (window.supabase) {
-    supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY
+try {
+    if (window.supabase) {
+        supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY
+        );
+    } else {
+        console.error(
+            'TROVIA: Supabase library was not loaded.'
+        );
+    }
+} catch (error) {
+    console.error(
+        'TROVIA: Supabase initialization failed:',
+        error
     );
-} else {
-    console.error('TROVIA: Supabase library was not loaded.');
 }
 
 // =====================================================
@@ -57,7 +64,7 @@ const state = {
     loading: false,
 
     filters: {
-        listingType: 'Rent',
+        listingType: '',
         location: '',
         houseType: ''
     },
@@ -67,14 +74,17 @@ const state = {
 };
 
 // =====================================================
-// 3. LOAD AND MIGRATE FAVOURITES
+// 3. FAVOURITES STORAGE
 // =====================================================
 
-const FAVOURITES_KEY = 't rovia_favourites'.replace(' ', '');
+const FAVOURITES_KEY = 'trovia_favourites';
 
 try {
     const newSaved = localStorage.getItem(FAVOURITES_KEY);
-    const oldSaved = localStorage.getItem('prime_cribs_favourites');
+
+    const oldSaved = localStorage.getItem(
+        'prime_cribs_favourites'
+    );
 
     const savedFavourites = JSON.parse(
         newSaved || oldSaved || '[]'
@@ -84,14 +94,17 @@ try {
         ? [...new Set(savedFavourites.map(String))]
         : [];
 
-    // Save favourites using the new TROVIA key.
     localStorage.setItem(
         FAVOURITES_KEY,
         JSON.stringify(state.favourites)
     );
 
 } catch (error) {
-    console.error('TROVIA: Unable to load favourites:', error);
+    console.error(
+        'TROVIA: Unable to load favourites:',
+        error
+    );
+
     state.favourites = [];
 }
 
@@ -102,19 +115,27 @@ try {
 function getElements() {
     return {
         listingType: document.getElementById('listingType'),
+
         location: document.getElementById('location'),
+
         houseType: document.getElementById('houseType'),
 
         propertyGrid: document.getElementById('property-grid'),
+
         propertySection: document.getElementById('properties'),
 
         favouritesGrid: document.getElementById('favourites-grid'),
+
         sortSelect: document.getElementById('sort-select'),
 
+        searchButton: document.getElementById('searchHouses'),
+
         marketplaceGrid: document.getElementById('marketplace-grid'),
+
         marketplaceSubtitle: document.getElementById('marketplace-subtitle'),
 
         plugSearch: document.getElementById('plug-search'),
+
         plugSearchBtn: document.getElementById('plug-search-btn')
     };
 }
@@ -123,14 +144,27 @@ function getElements() {
 // 5. INITIALIZE APPLICATION
 // =====================================================
 
-document.addEventListener('DOMContentLoaded', function () {
+function initializeTrovia() {
     console.log('TROVIA application initialized.');
 
     setupSearchListeners();
+
     setupMarketplaceListeners();
 
     fetchApprovedProperties();
-});
+}
+
+// Handle both normal page loading and late script loading.
+
+if (document.readyState === 'loading') {
+    document.addEventListener(
+        'DOMContentLoaded',
+        initializeTrovia,
+        { once: true }
+    );
+} else {
+    initializeTrovia();
+}
 
 // =====================================================
 // 6. PROPERTY SEARCH LISTENERS
@@ -139,39 +173,73 @@ document.addEventListener('DOMContentLoaded', function () {
 function setupSearchListeners() {
     const el = getElements();
 
-    if (el.listingType) {
-        el.listingType.addEventListener('change', function () {
-            state.filters.listingType = el.listingType.value;
-            state.marketplaceSearch = '';
+    // FIX: Connect the homepage Search button.
 
-            applyFiltersAndSort();
-        });
+    if (el.searchButton) {
+        el.searchButton.addEventListener(
+            'click',
+            searchHouses
+        );
     }
+
+    // Listing type filter.
+
+    if (el.listingType) {
+        el.listingType.addEventListener(
+            'change',
+            function () {
+                state.filters.listingType =
+                    el.listingType.value;
+
+                state.marketplaceSearch = '';
+
+                applyFiltersAndSort();
+            }
+        );
+    }
+
+    // Search location using Enter.
 
     if (el.location) {
-        el.location.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                searchHouses();
+        el.location.addEventListener(
+            'keydown',
+            function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+
+                    searchHouses();
+                }
             }
-        });
+        );
     }
+
+    // Property type filter.
 
     if (el.houseType) {
-        el.houseType.addEventListener('change', function () {
-            state.filters.houseType = el.houseType.value;
-            state.marketplaceSearch = '';
+        el.houseType.addEventListener(
+            'change',
+            function () {
+                state.filters.houseType =
+                    el.houseType.value;
 
-            applyFiltersAndSort();
-        });
+                state.marketplaceSearch = '';
+
+                applyFiltersAndSort();
+            }
+        );
     }
 
-    if (el.sortSelect) {
-        el.sortSelect.addEventListener('change', function (event) {
-            state.currentSort = event.target.value;
+    // Sorting.
 
-            applyFiltersAndSort();
-        });
+    if (el.sortSelect) {
+        el.sortSelect.addEventListener(
+            'change',
+            function (event) {
+                state.currentSort = event.target.value || 'newest';
+
+                applyFiltersAndSort();
+            }
+        );
     }
 }
 
@@ -190,41 +258,51 @@ function setupMarketplaceListeners() {
     }
 
     if (el.plugSearch) {
-        el.plugSearch.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                performMarketplaceSearch();
+        el.plugSearch.addEventListener(
+            'keydown',
+            function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+
+                    performMarketplaceSearch();
+                }
             }
-        });
+        );
     }
 
-    document.querySelectorAll('.plug-category').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const category = button.dataset.category || 'All';
+    document.querySelectorAll('.plug-category').forEach(
+        function (button) {
+            button.addEventListener(
+                'click',
+                function () {
+                    const category =
+                        button.dataset.category || 'All';
 
-            setMarketplaceCategory(category);
+                    setMarketplaceCategory(category);
 
-            const elements = getElements();
+                    const elements = getElements();
 
-            if (category === 'property') {
-                if (elements.propertySection) {
-                    elements.propertySection.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+                    if (category.toLowerCase() === 'property') {
+                        if (elements.propertySection) {
+                            elements.propertySection.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+
+                        return;
+                    }
+
+                    if (elements.marketplaceGrid) {
+                        elements.marketplaceGrid.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
                 }
-
-                return;
-            }
-
-            if (elements.marketplaceGrid) {
-                elements.marketplaceGrid.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+            );
+        }
+    );
 }
 
 // =====================================================
@@ -237,26 +315,45 @@ function setMarketplaceCategory(category) {
     const el = getElements();
 
     const categoryNames = {
-        'All': 'Discover products, services, properties and opportunities.',
-        'property': 'Explore available rental and sale properties.',
-        'buy-sell': 'Buy and sell new and pre-owned items on TROVIA.',
-        'services': 'Discover service providers and professionals.',
-        'hire': 'Explore equipment, tools and other items available for hire.',
-        'taskers': 'Connect with people ready to get tasks done.'
+        'All':
+            'Discover products, services, properties and opportunities.',
+
+        'property':
+            'Explore available rental and sale properties.',
+
+        'buy-sell':
+            'Buy and sell new and pre-owned items on TROVIA.',
+
+        'services':
+            'Discover service providers and professionals.',
+
+        'hire':
+            'Explore equipment, tools and other items available for hire.',
+
+        'taskers':
+            'Connect with people ready to get tasks done.'
     };
 
     if (el.marketplaceSubtitle) {
         el.marketplaceSubtitle.textContent =
             categoryNames[category] ||
+            categoryNames[normalize(category)] ||
             'Discover more opportunities on TROVIA.';
     }
 
-    document.querySelectorAll('.plug-category').forEach(function (button) {
-        const isActive = button.dataset.category === category;
+    document.querySelectorAll('.plug-category').forEach(
+        function (button) {
+            const isActive =
+                normalize(button.dataset.category) === normalize(category);
 
-        button.classList.toggle('active', isActive);
-        button.setAttribute('aria-pressed', String(isActive));
-    });
+            button.classList.toggle('active', isActive);
+
+            button.setAttribute(
+                'aria-pressed',
+                String(isActive)
+            );
+        }
+    );
 }
 
 // =====================================================
@@ -281,23 +378,26 @@ function performMarketplaceSearch() {
         }
 
         showToast('Enter something to search for.');
+
         return;
     }
 
     if (state.loading) {
         showToast('Please wait while listings load.');
+
         return;
     }
 
     state.marketplaceSearch = query;
 
-    // A general search should search across all property types.
     state.filters.listingType = '';
     state.filters.location = '';
     state.filters.houseType = '';
 
     if (el.listingType) el.listingType.value = '';
+
     if (el.location) el.location.value = '';
+
     if (el.houseType) el.houseType.value = '';
 
     applyFiltersAndSort();
@@ -316,7 +416,9 @@ function performMarketplaceSearch() {
             matchCount + ' matching property listing(s) found.'
         );
     } else {
-        showToast('No matching properties found. Try another search.');
+        showToast(
+            'No matching properties found. Try another search.'
+        );
     }
 }
 
@@ -331,8 +433,11 @@ async function fetchApprovedProperties() {
         showMessage(
             'Database connection unavailable. Please refresh the page.'
         );
+
         return;
     }
+
+    if (state.loading) return;
 
     state.loading = true;
 
@@ -358,7 +463,9 @@ async function fetchApprovedProperties() {
 
         if (error) throw error;
 
-        state.properties = Array.isArray(data) ? data : [];
+        state.properties = Array.isArray(data)
+            ? data
+            : [];
 
         console.log(
             'TROVIA approved properties:',
@@ -368,12 +475,16 @@ async function fetchApprovedProperties() {
         state.loading = false;
 
         applyFiltersAndSort();
+
         renderFavouritesView();
 
     } catch (error) {
         state.loading = false;
 
-        console.error('TROVIA property loading error:', error);
+        console.error(
+            'TROVIA property loading error:',
+            error
+        );
 
         if (el.propertyGrid) {
             el.propertyGrid.innerHTML = `
@@ -392,7 +503,9 @@ async function fetchApprovedProperties() {
                     <button
                         type="button"
                         onclick="fetchApprovedProperties()">
+
                         Try Again
+
                     </button>
 
                 </div>
@@ -413,20 +526,34 @@ function searchHouses() {
     state.marketplaceSearch = '';
 
     state.filters.listingType =
-        el.listingType ? el.listingType.value.trim() : 'Rent';
+        el.listingType
+            ? el.listingType.value.trim()
+            : '';
 
     state.filters.location =
-        el.location ? el.location.value.trim() : '';
+        el.location
+            ? el.location.value.trim()
+            : '';
 
     state.filters.houseType =
-        el.houseType ? el.houseType.value.trim() : '';
+        el.houseType
+            ? el.houseType.value.trim()
+            : '';
 
     if (state.loading) {
         showToast('Loading properties. Please wait.');
+
         return;
     }
 
     applyFiltersAndSort();
+
+    if (el.propertySection) {
+        el.propertySection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
 }
 
 window.searchHouses = searchHouses;
@@ -485,6 +612,8 @@ function normalizeHouseType(value) {
         'three bedroom': 'three bedroom',
         '3 bedroom': 'three bedroom',
 
+        'single room': 'single room',
+
         'shop': 'shop',
         'shops': 'shop',
 
@@ -515,7 +644,10 @@ function getPropertyListingType(property) {
         ''
     );
 
-    if (savedType === 'rent' || savedType === 'sale') {
+    if (
+        savedType === 'rent' ||
+        savedType === 'sale'
+    ) {
         return savedType;
     }
 
@@ -546,7 +678,9 @@ function getPropertyPrice(property) {
 
     const price = Number(rawPrice);
 
-    return Number.isFinite(price) ? price : 0;
+    return Number.isFinite(price)
+        ? price
+        : 0;
 }
 
 // =====================================================
@@ -625,7 +759,9 @@ function applyFiltersAndSort() {
 
     state.filteredProperties = state.properties.filter(
         function (property) {
-            // Never display unapproved properties.
+
+            // Only show approved properties.
+
             if (property.is_approved !== true) {
                 return false;
             }
@@ -653,7 +789,8 @@ function applyFiltersAndSort() {
             const matchesHouseType =
                 !requestedHouseType ||
                 propertyTypes.some(function (type) {
-                    const normalizedType = normalizeHouseType(type);
+                    const normalizedType =
+                        normalizeHouseType(type);
 
                     return (
                         normalizedType === requestedHouseType ||
@@ -688,9 +825,9 @@ function applyFiltersAndSort() {
 
     state.filteredProperties.sort(function (a, b) {
         const priceA = getPropertyPrice(a);
+
         const priceB = getPropertyPrice(b);
 
-        // Support both current and older select values.
         if (
             state.currentSort === 'price-low' ||
             state.currentSort === 'lowest-price'
@@ -725,11 +862,17 @@ function applyFiltersAndSort() {
 function formatWhatsAppNumber(number) {
     let digits = String(number || '').replace(/\D/g, '');
 
-    if (digits.startsWith('0') && digits.length === 10) {
+    if (
+        digits.startsWith('0') &&
+        digits.length === 10
+    ) {
         digits = '254' + digits.substring(1);
 
     } else if (
-        (digits.startsWith('7') || digits.startsWith('1')) &&
+        (
+            digits.startsWith('7') ||
+            digits.startsWith('1')
+        ) &&
         digits.length === 9
     ) {
         digits = '254' + digits;
@@ -744,6 +887,7 @@ function formatWhatsAppNumber(number) {
 
 function createPropertyCard(property) {
     const card = document.createElement('div');
+
     card.className = 'property';
 
     const propertyId = String(property.id);
@@ -772,7 +916,9 @@ function createPropertyCard(property) {
         'Contact for more information.'
     );
 
-    const listingType = getPropertyListingType(property);
+    const listingType =
+        getPropertyListingType(property);
+
     const price = getPropertyPrice(property);
 
     const priceLabel = price > 0
@@ -780,7 +926,9 @@ function createPropertyCard(property) {
         : 'Contact for price';
 
     const priceSuffix =
-        listingType === 'sale' ? '' : ' / month';
+        listingType === 'sale'
+            ? ''
+            : ' / month';
 
     const bedrooms = property.bedrooms;
 
@@ -811,6 +959,7 @@ function createPropertyCard(property) {
                     photos.length > 1
                         ? `
                             <div style="display:flex;gap:5px;overflow-x:auto;padding:5px;">
+
                                 ${photos.slice(1).map(function (photo) {
                                     return `
                                         <img
@@ -822,6 +971,7 @@ function createPropertyCard(property) {
                                         >
                                     `;
                                 }).join('')}
+
                             </div>
                         `
                         : ''
@@ -831,10 +981,15 @@ function createPropertyCard(property) {
         `
         : `
             <div style="height:210px;background:#f1f0eb;display:flex;align-items:center;justify-content:center;color:#66745a;">
+
                 <div style="text-align:center;">
+
                     <div style="font-size:40px;">🏠</div>
+
                     <p>Photos unavailable</p>
+
                 </div>
+
             </div>
         `;
 
@@ -908,7 +1063,8 @@ function renderProperties() {
     el.propertyGrid.innerHTML = '';
 
     if (state.filteredProperties.length === 0) {
-        const isGeneralSearch = Boolean(state.marketplaceSearch);
+        const isGeneralSearch =
+            Boolean(state.marketplaceSearch);
 
         el.propertyGrid.innerHTML = `
             <div class="no-results-card"
@@ -956,7 +1112,7 @@ function resetSearch() {
     const el = getElements();
 
     if (el.listingType) {
-        el.listingType.value = 'Rent';
+        el.listingType.value = '';
     }
 
     if (el.location) {
@@ -975,15 +1131,19 @@ function resetSearch() {
         el.sortSelect.value = 'newest';
     }
 
-    state.filters.listingType = 'Rent';
+    state.filters.listingType = '';
+
     state.filters.location = '';
+
     state.filters.houseType = '';
 
     state.marketplaceSearch = '';
+
     state.currentSort = 'newest';
 
     if (state.loading) {
         showToast('Loading properties. Please wait.');
+
         return;
     }
 
@@ -999,14 +1159,17 @@ window.resetSearch = resetSearch;
 function toggleFavourite(propertyId) {
     propertyId = String(propertyId);
 
-    const index = state.favourites.indexOf(propertyId);
+    const index =
+        state.favourites.indexOf(propertyId);
 
     if (index === -1) {
         state.favourites.push(propertyId);
+
         showToast('Added to favourites!');
 
     } else {
         state.favourites.splice(index, 1);
+
         showToast('Removed from favourites.');
     }
 
@@ -1017,11 +1180,18 @@ function toggleFavourite(propertyId) {
         );
 
     } catch (error) {
-        console.error('TROVIA: Unable to save favourites:', error);
-        showToast('Unable to save favourites on this device.');
+        console.error(
+            'TROVIA: Unable to save favourites:',
+            error
+        );
+
+        showToast(
+            'Unable to save favourites on this device.'
+        );
     }
 
     renderProperties();
+
     renderFavouritesView();
 }
 
@@ -1040,14 +1210,13 @@ function renderFavouritesView() {
 
     el.favouritesGrid.innerHTML = '';
 
-    const favouriteProperties = state.properties.filter(
-        function (property) {
+    const favouriteProperties =
+        state.properties.filter(function (property) {
             return (
                 property.is_approved === true &&
                 state.favourites.includes(String(property.id))
             );
-        }
-    );
+        });
 
     if (favouriteProperties.length === 0) {
         el.favouritesGrid.innerHTML = `
@@ -1059,6 +1228,7 @@ function renderFavouritesView() {
 
     favouriteProperties.forEach(function (property) {
         const card = document.createElement('div');
+
         card.className = 'property';
 
         const photos = getPropertyPhotos(property);
@@ -1118,6 +1288,7 @@ function showToast(message) {
 
     if (!toast) {
         toast = document.createElement('div');
+
         toast.id = 'trovia-toast';
 
         toast.style.cssText = `
@@ -1141,6 +1312,7 @@ function showToast(message) {
     }
 
     toast.textContent = message;
+
     toast.style.display = 'block';
 
     if (toast.hideTimer) {
@@ -1162,7 +1334,9 @@ function showMessage(message) {
     if (el.propertyGrid) {
         el.propertyGrid.innerHTML = `
             <div style="grid-column:1/-1;text-align:center;padding:35px 20px;">
+
                 <p>${escapeHTML(message)}</p>
+
             </div>
         `;
     }
