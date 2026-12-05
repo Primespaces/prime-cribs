@@ -3,112 +3,252 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Post a Listing | TROVIA</title>
-<meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA.">
+<meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA. Find it. Connect. Get it done.">
+<meta name="theme-color" content="#FF6B35">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
-  --olive:#66745A;
-  --olive-dark:#536247;
-  --olive-light:#E9EDE5;
-  --ivory:#F5F4EF;
+  --orange:#FF6B35;
+  --orange-dark:#E95424;
+  --orange-soft:#FFF0E8;
+  --gold:#FFC857;
+  --cream:#FFF9F5;
   --white:#FFFFFF;
   --ink:#252525;
-  --muted:#77796F;
-  --border:#E6E7E1;
+  --muted:#777777;
+  --border:#F0E2DA;
   --green:#267044;
   --red:#A33D3D;
-  --shadow:0 8px 28px rgba(37,37,37,.045);
+  --shadow:0 12px 35px rgba(233,84,36,.07);
+  --shadow-hover:0 18px 40px rgba(233,84,36,.12);
+  --radius:16px;
 }
-*{box-sizing:border-box}
+
+*{
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
 body{
   margin:0;
-  background:var(--ivory);
+  background:var(--cream);
   color:var(--ink);
   font-family:"DM Sans",sans-serif;
   line-height:1.6;
 }
-button,input,select,textarea{font-family:inherit}
-button{font-weight:700;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
+
+button,input,select,textarea{
+  font-family:inherit;
+}
+
+button{
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+a{
+  color:inherit;
+}
+
+/* HEADER */
+
 header{
-  background:var(--white);
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(14px);
   border-bottom:1px solid var(--border);
-  padding:15px max(4%,calc((100% - 1120px)/2));
+  padding:14px max(4%,calc((100% - 1120px)/2));
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:15px;
 }
+
 .logo{
   font-family:Manrope,sans-serif;
   font-weight:800;
-  font-size:25px;
-  letter-spacing:-1px;
+  font-size:27px;
+  letter-spacing:-1.3px;
   color:var(--ink);
   text-decoration:none;
 }
-.logo span{color:var(--olive)}
-.header-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+
+.logo span{
+  color:var(--orange);
+}
+
+.header-links{
+  display:flex;
+  gap:22px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
 .header-links a{
   color:var(--ink);
   text-decoration:none;
   font-size:13px;
   font-weight:700;
+  transition:.2s;
 }
-.header-links a:hover{color:var(--olive)}
-.container{width:min(92%,1050px);margin:30px auto}
+
+.header-links a:hover{
+  color:var(--orange-dark);
+}
+
+.header-links .header-cta{
+  background:var(--orange);
+  color:white;
+  padding:10px 16px;
+  border-radius:9px;
+}
+
+.header-links .header-cta:hover{
+  background:var(--orange-dark);
+  color:white;
+}
+
+/* MAIN LAYOUT */
+
+.container{
+  width:min(92%,1050px);
+  margin:32px auto;
+}
+
+/* HERO */
+
 .hero{
-  background:var(--white);
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(125deg,#FFFFFF 0%,#FFF3EA 100%);
   border:1px solid var(--border);
-  border-radius:18px;
-  padding:36px;
-  margin-bottom:23px;
+  border-radius:22px;
+  padding:42px;
+  margin-bottom:24px;
 }
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:240px;
+  height:240px;
+  border-radius:50%;
+  background:rgba(255,107,53,.09);
+  right:-75px;
+  top:-100px;
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+  max-width:720px;
+}
+
 .hero-label{
-  display:inline-block;
-  background:var(--olive-light);
-  color:var(--olive-dark);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:var(--orange-soft);
+  color:var(--orange-dark);
   font-size:11px;
   font-weight:800;
   letter-spacing:1px;
   text-transform:uppercase;
-  padding:6px 11px;
+  padding:7px 12px;
   border-radius:30px;
-  margin-bottom:13px;
+  margin-bottom:15px;
 }
+
 .hero h1{
   font-family:Manrope,sans-serif;
-  font-size:clamp(27px,4vw,39px);
-  line-height:1.2;
-  letter-spacing:-1.2px;
-  margin:0 0 12px;
+  font-size:clamp(30px,5vw,45px);
+  line-height:1.15;
+  letter-spacing:-1.5px;
+  margin:0 0 14px;
 }
-.hero h1 strong{color:var(--olive)}
-.hero p{color:var(--muted);max-width:650px;margin:0;font-size:15px}
+
+.hero h1 strong{
+  color:var(--orange);
+}
+
+.hero p{
+  color:var(--muted);
+  max-width:650px;
+  margin:0;
+  font-size:15px;
+}
+
+.hero-points{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-top:23px;
+}
+
+.hero-point{
+  font-size:12px;
+  font-weight:700;
+  color:#555;
+}
+
+.hero-point span{
+  color:var(--orange);
+  margin-right:5px;
+}
+
+/* PANELS */
+
 .panel{
   background:var(--white);
   border:1px solid var(--border);
-  border-radius:16px;
-  padding:26px;
-  margin-bottom:22px;
+  border-radius:var(--radius);
+  padding:27px;
+  margin-bottom:23px;
   box-shadow:var(--shadow);
 }
-h2{font-family:Manrope,sans-serif;font-size:22px;letter-spacing:-.4px;margin:0 0 7px}
-.intro{color:var(--muted);font-size:14px;margin:0 0 21px}
+
+h2{
+  font-family:Manrope,sans-serif;
+  font-size:23px;
+  letter-spacing:-.6px;
+  margin:0 0 7px;
+}
+
+.intro{
+  color:var(--muted);
+  font-size:14px;
+  margin:0 0 22px;
+}
+
+/* AUTH TABS */
+
 .tabs{
   display:flex;
-  gap:9px;
-  margin-bottom:20px;
-  background:var(--ivory);
+  gap:8px;
+  margin-bottom:21px;
+  background:#FFF6F0;
   padding:5px;
   border-radius:11px;
 }
+
 .tab{
   flex:1;
   padding:12px;
@@ -117,79 +257,211 @@ h2{font-family:Manrope,sans-serif;font-size:22px;letter-spacing:-.4px;margin:0 0
   color:var(--muted);
   border-radius:8px;
   font-weight:800;
+  transition:.2s;
 }
+
 .tab.active{
   background:var(--white);
-  color:var(--olive-dark);
+  color:var(--orange-dark);
   border-color:var(--border);
-  box-shadow:0 2px 7px rgba(0,0,0,.04);
+  box-shadow:0 3px 9px rgba(0,0,0,.04);
 }
-.field{margin-bottom:16px;min-width:0}
-label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
+
+/* FORM FIELDS */
+
+.field{
+  margin-bottom:17px;
+  min-width:0;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  margin-bottom:7px;
+}
+
 input,select,textarea{
   width:100%;
   padding:13px 14px;
   border:1px solid var(--border);
-  border-radius:9px;
+  border-radius:10px;
   font-size:14px;
   background:var(--white);
   color:var(--ink);
+  transition:border .2s,box-shadow .2s;
 }
+
 input:focus,select:focus,textarea:focus{
   outline:none;
-  border-color:var(--olive);
-  box-shadow:0 0 0 3px rgba(102,116,90,.12);
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(255,107,53,.12);
 }
-input::placeholder,textarea::placeholder{color:#A2A39B}
-textarea{min-height:120px;resize:vertical}
-input[type=file]{padding:11px}
+
+input::placeholder,textarea::placeholder{
+  color:#A2A2A2;
+}
+
+textarea{
+  min-height:120px;
+  resize:vertical;
+}
+
+input[type=file]{
+  padding:11px;
+  background:#FFFCFA;
+}
+
 .form-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:14px;
 }
-.full{grid-column:1/-1}
+
+.full{
+  grid-column:1/-1;
+}
+
+/* PASSWORD VISIBILITY */
+
+.password-wrap{
+  position:relative;
+  width:100%;
+}
+
+.password-wrap input{
+  padding-right:53px;
+}
+
+.password-toggle{
+  position:absolute;
+  top:50%;
+  right:12px;
+  transform:translateY(-50%);
+  width:35px;
+  height:35px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#777;
+  padding:6px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.password-toggle:hover{
+  background:var(--orange-soft);
+  color:var(--orange-dark);
+}
+
+.password-toggle svg{
+  width:20px;
+  height:20px;
+  stroke:currentColor;
+  stroke-width:2;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.password-toggle:focus-visible{
+  outline:2px solid var(--orange);
+  outline-offset:2px;
+}
+
+/* BUTTONS */
+
 .primary{
   width:100%;
   padding:14px 18px;
-  background:var(--olive);
+  background:var(--orange);
   color:white;
-  border:1px solid var(--olive);
-  border-radius:9px;
+  border:1px solid var(--orange);
+  border-radius:10px;
   font-size:15px;
+  font-weight:800;
   transition:.2s;
+  box-shadow:0 5px 14px rgba(255,107,53,.16);
 }
-.primary:hover{background:var(--olive-dark);border-color:var(--olive-dark)}
+
+.primary:hover{
+  background:var(--orange-dark);
+  border-color:var(--orange-dark);
+  transform:translateY(-1px);
+}
+
 .logout{
-  padding:10px 16px;
-  background:var(--white);
-  color:var(--olive-dark);
+  padding:10px 17px;
+  background:white;
+  color:var(--orange-dark);
   border:1px solid var(--border);
   border-radius:9px;
+  transition:.2s;
 }
+
+.logout:hover{
+  background:var(--orange-soft);
+  border-color:#FFD2BD;
+}
+
 .text-button{
   border:0;
   background:none;
-  color:var(--olive);
+  color:var(--orange-dark);
   font-size:13px;
   font-weight:700;
-  padding:10px 0;
+  padding:11px 0 0;
 }
-.text-button:hover{text-decoration:underline}
+
+.text-button:hover{
+  text-decoration:underline;
+}
+
+/* MESSAGES */
+
 .message{
   display:none;
   padding:13px 15px;
-  border-radius:9px;
+  border-radius:10px;
   margin:0 0 17px;
   font-size:13px;
   overflow-wrap:anywhere;
 }
-.message.success,.message.error,.message.info{display:block}
-.message.success{background:#E8F3EA;color:#267044}
-.message.error{background:#F8E9E7;color:#A33D3D}
-.message.info{background:var(--olive-light);color:var(--olive-dark)}
-.hidden{display:none!important}
-.small-note{font-size:12px;color:var(--muted);margin-top:7px}
+
+.message.success,.message.error,.message.info{
+  display:block;
+}
+
+.message.success{
+  background:#E8F3EA;
+  color:#267044;
+}
+
+.message.error{
+  background:#F8E9E7;
+  color:#A33D3D;
+}
+
+.message.info{
+  background:var(--orange-soft);
+  color:var(--orange-dark);
+}
+
+.hidden{
+  display:none!important;
+}
+
+.small-note{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+}
+
+/* DASHBOARD */
+
 .dashboard-top{
   display:flex;
   justify-content:space-between;
@@ -198,28 +470,57 @@ input[type=file]{padding:11px}
   flex-wrap:wrap;
   margin-bottom:20px;
 }
+
+.dashboard-top h2{
+  margin-bottom:2px;
+}
+
 .stats{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:14px;
-  margin-bottom:22px;
+  margin-bottom:23px;
 }
+
 .stat{
+  position:relative;
+  overflow:hidden;
   background:var(--white);
   border:1px solid var(--border);
-  border-radius:13px;
-  padding:19px;
+  border-radius:14px;
+  padding:20px;
 }
+
+.stat:after{
+  content:"";
+  position:absolute;
+  width:65px;
+  height:65px;
+  right:-25px;
+  bottom:-25px;
+  border-radius:50%;
+  background:var(--orange-soft);
+}
+
 .stat strong{
   display:block;
-  color:var(--olive);
-  font-size:28px;
+  color:var(--orange-dark);
+  font-size:30px;
   font-family:Manrope,sans-serif;
+  line-height:1.3;
 }
-.stat span{font-size:13px;color:var(--muted)}
+
+.stat span{
+  font-size:13px;
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* LISTINGS */
+
 .listing{
   border:1px solid var(--border);
-  border-radius:12px;
+  border-radius:13px;
   padding:15px;
   margin-top:13px;
   display:grid;
@@ -227,84 +528,226 @@ input[type=file]{padding:11px}
   gap:15px;
   background:var(--white);
   min-width:0;
+  transition:.2s;
 }
+
+.listing:hover{
+  border-color:#FFD1BD;
+  box-shadow:0 7px 20px rgba(233,84,36,.06);
+}
+
 .listing img{
   width:110px;
   height:100px;
   object-fit:cover;
   border-radius:9px;
-  background:var(--ivory);
+  background:var(--cream);
 }
-.listing h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
-.listing p{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0}
+
+.listing h3{
+  font-size:16px;
+  margin:0 0 5px;
+  overflow-wrap:anywhere;
+}
+
+.listing p{
+  font-size:13px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  margin:4px 0;
+}
+
 .status{
   display:inline-block;
   padding:5px 10px;
   border-radius:20px;
-  background:#F2EBDD;
-  color:#80652D;
+  background:#FFF3DF;
+  color:#856322;
   font-size:11px;
   font-weight:800;
   margin:7px 0;
 }
-.status.approved{background:#E8F3EA;color:#267044}
-.status.rejected{background:#F8E9E7;color:#A33D3D}
+
+.status.approved{
+  background:#E8F3EA;
+  color:#267044;
+}
+
+.status.rejected{
+  background:#F8E9E7;
+  color:#A33D3D;
+}
+
 .type-tag{
   display:inline-block;
-  background:var(--olive-light);
-  color:var(--olive-dark);
-  padding:4px 8px;
+  background:var(--orange-soft);
+  color:var(--orange-dark);
+  padding:4px 9px;
   border-radius:20px;
   font-size:11px;
   font-weight:800;
-  margin:5px 0;
+  margin:5px 4px 5px 0;
 }
-.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+
+.empty{
+  text-align:center;
+  padding:27px 18px;
+  color:var(--muted);
+  font-size:13px;
+  background:#FFFCFA;
+  border:1px dashed var(--border);
+  border-radius:11px;
+}
+
+/* PHOTOS */
+
 .photo-preview{
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   gap:9px;
   margin-top:12px;
 }
+
 .photo-preview img{
   width:100%;
   aspect-ratio:1;
   object-fit:cover;
   border-radius:9px;
   border:1px solid var(--border);
-  background:var(--ivory);
+  background:var(--cream);
 }
+
+/* NOTES */
+
 .section-note{
-  padding:13px 15px;
-  background:var(--olive-light);
+  padding:14px 16px;
+  background:var(--orange-soft);
   border-radius:10px;
-  color:var(--olive-dark);
+  color:var(--orange-dark);
   font-size:13px;
   margin-bottom:17px;
+  border:1px solid #FFE1D2;
 }
+
+/* FOOTER */
+
 footer{
   text-align:center;
-  padding:27px 15px;
+  padding:30px 15px;
   color:var(--muted);
   font-size:12px;
   border-top:1px solid var(--border);
   background:var(--white);
+  margin-top:35px;
 }
-footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
+
+footer strong{
+  color:var(--orange);
+  font-family:Manrope,sans-serif;
+  font-size:19px;
+  letter-spacing:-.7px;
+}
+
+/* RESPONSIVE */
+
 @media(max-width:650px){
-  header{padding:13px 4%}
-  .logo{font-size:22px}
-  .header-links{gap:11px}
-  .header-links a{font-size:11px}
-  .container{width:94%;margin:19px auto}
-  .panel{padding:18px}
-  .hero{padding:24px 20px}
-  .form-grid{grid-template-columns:1fr;gap:0}
-  .full{grid-column:auto}
-  .stats{grid-template-columns:1fr}
-  .listing{grid-template-columns:1fr}
-  .listing img{width:100%;height:180px}
-  .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
+  header{
+    padding:12px 4%;
+  }
+
+  .logo{
+    font-size:23px;
+  }
+
+  .header-links{
+    gap:11px;
+  }
+
+  .header-links a{
+    font-size:11px;
+  }
+
+  .header-links .header-cta{
+    padding:8px 10px;
+  }
+
+  .container{
+    width:94%;
+    margin:19px auto;
+  }
+
+  .panel{
+    padding:19px;
+  }
+
+  .hero{
+    padding:28px 21px;
+    border-radius:17px;
+  }
+
+  .hero h1{
+    font-size:31px;
+  }
+
+  .hero-points{
+    gap:10px 15px;
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .full{
+    grid-column:auto;
+  }
+
+  .stats{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .stat{
+    padding:15px 18px;
+  }
+
+  .stat strong{
+    font-size:25px;
+  }
+
+  .listing{
+    grid-template-columns:1fr;
+  }
+
+  .listing img{
+    width:100%;
+    height:190px;
+  }
+
+  .photo-preview{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:380px){
+  .header-links{
+    gap:8px;
+  }
+
+  .header-links a{
+    font-size:10px;
+  }
+
+  .hero h1{
+    font-size:27px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
 }
 </style>
 </head>
@@ -313,74 +756,201 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 
 <header>
   <a href="index.html" class="logo">TROVIA<span>.</span></a>
+
   <nav class="header-links">
     <a href="marketplace.html">Explore Marketplace</a>
     <a href="index.html">Home</a>
+    <a href="marketplace.html" class="header-cta">Explore Listings</a>
   </nav>
 </header>
 
 <main class="container">
 
   <section class="hero">
-    <span class="hero-label">TROVIA MARKETPLACE</span>
-    <h1>Post It. <strong>Find Your People.</strong></h1>
-    <p>List property, sell products, advertise services, offer items for hire or find people to help with tasks. Manage everything from one account.</p>
+    <div class="hero-content">
+      <span class="hero-label">TROVIA MARKETPLACE</span>
+
+      <h1>Post It. <strong>Find Your People.</strong></h1>
+
+      <p>
+        List property, sell products, advertise services, offer items for hire
+        or find people to help with tasks. Manage everything from one account.
+      </p>
+
+      <div class="hero-points">
+        <span class="hero-point"><span>✓</span> One account</span>
+        <span class="hero-point"><span>✓</span> Five categories</span>
+        <span class="hero-point"><span>✓</span> Manage your listings</span>
+      </div>
+    </div>
   </section>
 
   <!-- ACCOUNT SECTION -->
+
   <section id="authSection" class="panel">
+
     <h2>Your TROVIA Account</h2>
-    <p class="intro">Sign in or create an account to post and manage your listings.</p>
+
+    <p class="intro">
+      Sign in or create an account to post and manage your listings.
+    </p>
 
     <div class="tabs">
       <button class="tab active" id="loginTab" type="button">Login</button>
       <button class="tab" id="registerTab" type="button">Create Account</button>
     </div>
 
-    <div id="authMessage" class="message" role="status"></div>
+    <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+
+    <!-- LOGIN -->
 
     <form id="loginForm">
+
       <div class="field">
         <label for="loginEmail">Email Address</label>
-        <input id="loginEmail" type="email" required autocomplete="email">
+        <input
+          id="loginEmail"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="Enter your email address"
+        >
       </div>
 
       <div class="field">
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password">
+
+        <div class="password-wrap">
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter your password"
+          >
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-password-target="loginPassword"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <button class="primary" id="loginButton" type="submit">Login</button>
-      <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
+      <button class="primary" id="loginButton" type="submit">Login to TROVIA</button>
+
+      <button class="text-button" id="forgotPassword" type="button">
+        Forgot password?
+      </button>
+
     </form>
 
+    <!-- REGISTRATION -->
+
     <form id="registerForm" class="hidden">
+
       <div class="field">
         <label for="fullName">Full Name</label>
-        <input id="fullName" type="text" maxlength="120" required autocomplete="name">
+        <input
+          id="fullName"
+          type="text"
+          maxlength="120"
+          required
+          autocomplete="name"
+          placeholder="Enter your full name"
+        >
       </div>
 
       <div class="field">
         <label for="registerEmail">Email Address</label>
-        <input id="registerEmail" type="email" required autocomplete="email">
+        <input
+          id="registerEmail"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="Enter your email address"
+        >
       </div>
 
       <div class="field">
         <label for="registerPassword">Create Password</label>
-        <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password">
+
+        <div class="password-wrap">
+          <input
+            id="registerPassword"
+            type="password"
+            minlength="6"
+            required
+            autocomplete="new-password"
+            placeholder="Create a password"
+          >
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-password-target="registerPassword"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="small-note">Your password must contain at least 6 characters.</p>
       </div>
 
       <div class="field">
         <label for="confirmPassword">Confirm Password</label>
-        <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
+
+        <div class="password-wrap">
+          <input
+            id="confirmPassword"
+            type="password"
+            minlength="6"
+            required
+            autocomplete="new-password"
+            placeholder="Enter your password again"
+          >
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-password-target="confirmPassword"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <button class="primary" id="registerButton" type="submit">Create Account</button>
-      <p class="small-note">If email confirmation is enabled, check your inbox after registration.</p>
+      <button class="primary" id="registerButton" type="submit">
+        Create My Account
+      </button>
+
+      <p class="small-note">
+        If email confirmation is enabled, check your inbox after registration.
+      </p>
+
     </form>
+
   </section>
 
   <!-- DASHBOARD -->
+
   <section id="dashboard" class="hidden">
 
     <div class="dashboard-top">
@@ -388,30 +958,42 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
         <h2>My TROVIA Dashboard</h2>
         <p id="welcomeText" class="small-note"></p>
       </div>
-      <button class="logout" id="logoutButton" type="button">Sign Out</button>
+
+      <button class="logout" id="logoutButton" type="button">
+        Sign Out
+      </button>
     </div>
 
-    <div id="dashboardMessage" class="message" role="status"></div>
+    <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
 
     <div class="stats">
+
       <div class="stat">
         <strong id="totalListings">0</strong>
         <span>My Listings</span>
       </div>
+
       <div class="stat">
         <strong id="pendingListings">0</strong>
         <span>Awaiting Approval</span>
       </div>
+
       <div class="stat">
         <strong id="approvedListings">0</strong>
         <span>Approved Listings</span>
       </div>
+
     </div>
 
     <!-- CREATE LISTING -->
+
     <section class="panel">
+
       <h2>Create a Listing</h2>
-      <p class="intro">Choose what you want to post. The form will automatically show the relevant fields.</p>
+
+      <p class="intro">
+        Choose what you want to post. The form will automatically show the relevant fields.
+      </p>
 
       <form id="listingForm">
 
@@ -419,6 +1001,7 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 
           <div class="field full">
             <label for="mainCategory">What are you posting? *</label>
+
             <select id="mainCategory" required>
               <option value="">Choose a category</option>
               <option value="property">Property</option>
@@ -430,6 +1013,7 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
           </div>
 
           <!-- PROPERTY FIELDS -->
+
           <div id="propertyFields" class="full hidden">
 
             <div class="section-note">
@@ -459,44 +1043,83 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 
               <div class="field">
                 <label for="houseType">Property Type *</label>
-                <input id="houseType" type="text" maxlength="100" placeholder="e.g. Bedsitter, apartment, office, plot">
+                <input
+                  id="houseType"
+                  type="text"
+                  maxlength="100"
+                  placeholder="e.g. Bedsitter, apartment, office, plot"
+                >
               </div>
 
               <div class="field" id="bedroomsField">
                 <label for="bedrooms">Bedrooms</label>
-                <input id="bedrooms" type="number" min="0" max="100" step="1" placeholder="Number of bedrooms">
+                <input
+                  id="bedrooms"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  placeholder="Number of bedrooms"
+                >
               </div>
 
               <div class="field">
                 <label for="propertyPrice">Rent / Selling Price (KSh) *</label>
-                <input id="propertyPrice" type="number" min="0" step="1" placeholder="Enter amount">
+                <input
+                  id="propertyPrice"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Enter amount"
+                >
               </div>
 
               <div class="field">
                 <label for="whatsappNumber">WhatsApp Number *</label>
-                <input id="whatsappNumber" type="tel" maxlength="25" placeholder="e.g. 07XXXXXXXX">
+                <input
+                  id="whatsappNumber"
+                  type="tel"
+                  maxlength="25"
+                  placeholder="e.g. 07XXXXXXXX"
+                >
               </div>
 
               <div class="field full">
                 <label for="propertyTitle">Property Title *</label>
-                <input id="propertyTitle" type="text" maxlength="150" placeholder="e.g. Modern 2-bedroom apartment">
+                <input
+                  id="propertyTitle"
+                  type="text"
+                  maxlength="150"
+                  placeholder="e.g. Modern 2-bedroom apartment"
+                >
               </div>
 
               <div class="field full">
                 <label for="propertyLocation">Property Location *</label>
-                <input id="propertyLocation" type="text" maxlength="150" placeholder="e.g. Kahawa Wendani, Ruiru">
+                <input
+                  id="propertyLocation"
+                  type="text"
+                  maxlength="150"
+                  placeholder="e.g. Kahawa Wendani, Ruiru"
+                >
               </div>
 
               <div class="field full">
                 <label for="propertyDescription">Property Description *</label>
-                <textarea id="propertyDescription" maxlength="3000" placeholder="Describe the property, amenities and important details..."></textarea>
+                <textarea
+                  id="propertyDescription"
+                  maxlength="3000"
+                  placeholder="Describe the property, amenities and important details..."
+                ></textarea>
               </div>
 
             </div>
           </div>
 
           <!-- MARKETPLACE FIELDS -->
+
           <div id="marketplaceFields" class="full hidden">
+
             <div class="form-grid">
 
               <div class="field">
@@ -508,7 +1131,13 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 
               <div class="field">
                 <label for="listingPrice">Price / Budget (KSh)</label>
-                <input id="listingPrice" type="number" min="0" step="1" placeholder="Enter amount if applicable">
+                <input
+                  id="listingPrice"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Enter amount if applicable"
+                >
               </div>
 
               <div class="field">
@@ -527,29 +1156,57 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 
               <div class="field full">
                 <label for="listingTitle">Title *</label>
-                <input id="listingTitle" type="text" maxlength="150" placeholder="Give your listing a clear title">
+                <input
+                  id="listingTitle"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Give your listing a clear title"
+                >
               </div>
 
               <div class="field full">
                 <label for="listingLocation">Location / Area *</label>
-                <input id="listingLocation" type="text" maxlength="150" placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru">
+                <input
+                  id="listingLocation"
+                  type="text"
+                  maxlength="150"
+                  placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru"
+                >
               </div>
 
               <div class="field full">
                 <label for="listingDescription">Description *</label>
-                <textarea id="listingDescription" maxlength="3000" placeholder="Give clear details about your listing..."></textarea>
+                <textarea
+                  id="listingDescription"
+                  maxlength="3000"
+                  placeholder="Give clear details about your listing..."
+                ></textarea>
               </div>
 
             </div>
           </div>
 
           <!-- PHOTOS -->
+
           <div id="photoFields" class="field full hidden">
+
             <label for="listingPhotos">Upload Photos (Maximum 5)</label>
-            <input type="file" id="listingPhotos" accept="image/jpeg,image/png,image/webp" multiple>
-            <p class="small-note">JPG, PNG or WebP. Maximum 5 images, 5 MB each.</p>
+
+            <input
+              type="file"
+              id="listingPhotos"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+            >
+
+            <p class="small-note">
+              JPG, PNG or WebP. Maximum 5 images, 5 MB each.
+            </p>
+
             <p id="photoCount" class="small-note"></p>
+
             <div id="photoPreview" class="photo-preview"></div>
+
           </div>
 
         </div>
@@ -559,18 +1216,27 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
         </button>
 
       </form>
+
     </section>
 
     <!-- USER LISTINGS -->
+
     <section class="panel">
+
       <h2>My Listings</h2>
-      <p class="intro">Your property and marketplace listings will appear together here.</p>
+
+      <p class="intro">
+        Your property and marketplace listings will appear together here.
+      </p>
+
       <div id="myListings">
         <div class="empty">Your listings will appear here.</div>
       </div>
+
     </section>
 
   </section>
+
 </main>
 
 <footer>
@@ -595,6 +1261,7 @@ const STORAGE_BUCKET_CANDIDATES = [
 
 const MAX_PHOTOS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
@@ -658,6 +1325,10 @@ function friendlyError(error){
     return "Your email has not been verified. Check your inbox and click the verification link.";
   }
 
+  if(/invalid login credentials/i.test(message)){
+    return "The email or password is incorrect. Check your details and try again.";
+  }
+
   return message;
 }
 
@@ -687,6 +1358,45 @@ function formatPrice(value){
 function cleanPhone(value){
   return String(value||"").trim();
 }
+
+/* =====================================================
+   PASSWORD VISIBILITY
+===================================================== */
+
+const eyeOpen = `
+<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+  <circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+const eyeClosed = `
+<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M3 3l18 18"/>
+  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+  <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"/>
+  <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+</svg>`;
+
+document.querySelectorAll(".password-toggle").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const targetId = button.dataset.passwordTarget;
+    const passwordInput = $(targetId);
+
+    if(!passwordInput) return;
+
+    const shouldShow = passwordInput.type === "password";
+
+    passwordInput.type = shouldShow ? "text" : "password";
+    button.innerHTML = shouldShow ? eyeClosed : eyeOpen;
+
+    button.setAttribute(
+      "aria-label",
+      shouldShow ? "Hide password" : "Show password"
+    );
+
+    button.setAttribute("aria-pressed",String(shouldShow));
+  });
+});
 
 /* =====================================================
    AUTHENTICATION TABS
@@ -728,13 +1438,26 @@ $("registerForm").addEventListener("submit",async event=>{
   const password = $("registerPassword").value;
   const confirmation = $("confirmPassword").value;
 
+  if(password.length<6){
+    showMessage(
+      $("authMessage"),
+      "Your password must contain at least 6 characters.",
+      "error"
+    );
+    return;
+  }
+
   if(password!==confirmation){
-    showMessage($("authMessage"),"Your passwords do not match.","error");
+    showMessage(
+      $("authMessage"),
+      "Your passwords do not match. Please check them.",
+      "error"
+    );
     return;
   }
 
   const button = $("registerButton");
-  setLoading(button,true,"Create Account");
+  setLoading(button,true,"Create My Account");
 
   try{
     const {data,error} = await client.auth.signUp({
@@ -753,16 +1476,18 @@ $("registerForm").addEventListener("submit",async event=>{
     }else{
       showMessage(
         $("authMessage"),
-        "Account created. Check your email if verification is required, then sign in.",
+        "Account created successfully. Check your email if verification is required, then sign in.",
         "success"
       );
+
+      $("registerForm").reset();
       showLogin();
     }
 
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
-    setLoading(button,false,"Create Account");
+    setLoading(button,false,"Create My Account");
   }
 });
 
@@ -775,7 +1500,7 @@ $("loginForm").addEventListener("submit",async event=>{
   clearMessage($("authMessage"));
 
   const button = $("loginButton");
-  setLoading(button,true,"Login");
+  setLoading(button,true,"Login to TROVIA");
 
   try{
     const {data,error} = await client.auth.signInWithPassword({
@@ -791,7 +1516,7 @@ $("loginForm").addEventListener("submit",async event=>{
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
-    setLoading(button,false,"Login");
+    setLoading(button,false,"Login to TROVIA");
   }
 });
 
@@ -808,6 +1533,7 @@ $("forgotPassword").addEventListener("click",async()=>{
       "Enter your email address first.",
       "error"
     );
+    $("loginEmail").focus();
     return;
   }
 
@@ -1289,12 +2015,13 @@ async function loadMyListings(){
     );
 
     const total = allListings.length;
+
     const approved = allListings.filter(item=>item.approved).length;
+
     const pending = allListings.filter(item=>
-      !item.approved &&
-      item.status!=="rejected" &&
-      item.is_approved!==false ? true :
-      (!item.approved && item.recordType==="property")
+      item.recordType==="property"
+        ? item.is_approved!==true
+        : item.status==="pending"
     ).length;
 
     $("totalListings").textContent = total;
@@ -1303,7 +2030,7 @@ async function loadMyListings(){
 
     if(!allListings.length){
       container.innerHTML =
-        '<div class="empty">You have not posted any listings yet.</div>';
+        '<div class="empty">You have not posted any listings yet. Create your first listing above.</div>';
       return;
     }
 
@@ -1376,6 +2103,7 @@ function renderListing(item){
 
   return `
     <article class="listing">
+
       ${
         imageUrl
         ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(title)}" loading="lazy">`
@@ -1383,6 +2111,7 @@ function renderListing(item){
       }
 
       <div>
+
         <h3>${escapeHTML(title)}</h3>
 
         <span class="type-tag">${escapeHTML(typeLabel)}</span>
@@ -1394,9 +2123,15 @@ function renderListing(item){
         }
 
         <p>${escapeHTML(location)}</p>
+
         <p><strong>${escapeHTML(price)}</strong></p>
-        <span class="status ${statusClass}">${escapeHTML(status)}</span>
+
+        <span class="status ${statusClass}">
+          ${escapeHTML(status)}
+        </span>
+
       </div>
+
     </article>
   `;
 }
@@ -1485,5 +2220,6 @@ updateCategoryForm();
 initialise();
 
 </script>
+
 </body>
 </html>
