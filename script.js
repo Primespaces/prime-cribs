@@ -1,6 +1,6 @@
 /**
  * =====================================================
- * THE PLUG
+ * TROVIA
  * MAIN FRONTEND APPLICATION
  * =====================================================
  *
@@ -31,6 +31,8 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
     'sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi';
 
+const PROPERTY_STORAGE_BUCKET = 'property-photos';
+
 let supabaseClient = null;
 
 if (window.supabase) {
@@ -39,7 +41,7 @@ if (window.supabase) {
         SUPABASE_ANON_KEY
     );
 } else {
-    console.error('THE PLUG: Supabase library was not loaded.');
+    console.error('TROVIA: Supabase library was not loaded.');
 }
 
 // =====================================================
@@ -65,20 +67,31 @@ const state = {
 };
 
 // =====================================================
-// 3. LOAD FAVOURITES
+// 3. LOAD AND MIGRATE FAVOURITES
 // =====================================================
 
+const FAVOURITES_KEY = 't rovia_favourites'.replace(' ', '');
+
 try {
+    const newSaved = localStorage.getItem(FAVOURITES_KEY);
+    const oldSaved = localStorage.getItem('prime_cribs_favourites');
+
     const savedFavourites = JSON.parse(
-        localStorage.getItem('prime_cribs_favourites') || '[]'
+        newSaved || oldSaved || '[]'
     );
 
     state.favourites = Array.isArray(savedFavourites)
-        ? savedFavourites.map(String)
+        ? [...new Set(savedFavourites.map(String))]
         : [];
 
+    // Save favourites using the new TROVIA key.
+    localStorage.setItem(
+        FAVOURITES_KEY,
+        JSON.stringify(state.favourites)
+    );
+
 } catch (error) {
-    console.error('Unable to load favourites:', error);
+    console.error('TROVIA: Unable to load favourites:', error);
     state.favourites = [];
 }
 
@@ -107,11 +120,11 @@ function getElements() {
 }
 
 // =====================================================
-// 5. INITIALIZE
+// 5. INITIALIZE APPLICATION
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', function () {
-    console.log('THE PLUG application initialized.');
+    console.log('TROVIA application initialized.');
 
     setupSearchListeners();
     setupMarketplaceListeners();
@@ -130,6 +143,7 @@ function setupSearchListeners() {
         el.listingType.addEventListener('change', function () {
             state.filters.listingType = el.listingType.value;
             state.marketplaceSearch = '';
+
             applyFiltersAndSort();
         });
     }
@@ -147,6 +161,7 @@ function setupSearchListeners() {
         el.houseType.addEventListener('change', function () {
             state.filters.houseType = el.houseType.value;
             state.marketplaceSearch = '';
+
             applyFiltersAndSort();
         });
     }
@@ -154,6 +169,7 @@ function setupSearchListeners() {
     if (el.sortSelect) {
         el.sortSelect.addEventListener('change', function (event) {
             state.currentSort = event.target.value;
+
             applyFiltersAndSort();
         });
     }
@@ -190,13 +206,6 @@ function setupMarketplaceListeners() {
 
             const elements = getElements();
 
-            if (elements.marketplaceGrid) {
-                elements.marketplaceGrid.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-
             if (category === 'property') {
                 if (elements.propertySection) {
                     elements.propertySection.scrollIntoView({
@@ -204,6 +213,15 @@ function setupMarketplaceListeners() {
                         block: 'start'
                     });
                 }
+
+                return;
+            }
+
+            if (elements.marketplaceGrid) {
+                elements.marketplaceGrid.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
             }
         });
     });
@@ -221,8 +239,8 @@ function setMarketplaceCategory(category) {
     const categoryNames = {
         'All': 'Discover products, services, properties and opportunities.',
         'property': 'Explore available rental and sale properties.',
-        'buy-sell': 'Buy and sell new and pre-owned items on THE PLUG.',
-        'services': 'Discover trusted service providers.',
+        'buy-sell': 'Buy and sell new and pre-owned items on TROVIA.',
+        'services': 'Discover service providers and professionals.',
         'hire': 'Explore equipment, tools and other items available for hire.',
         'taskers': 'Connect with people ready to get tasks done.'
     };
@@ -230,8 +248,15 @@ function setMarketplaceCategory(category) {
     if (el.marketplaceSubtitle) {
         el.marketplaceSubtitle.textContent =
             categoryNames[category] ||
-            'Discover more opportunities on THE PLUG.';
+            'Discover more opportunities on TROVIA.';
     }
+
+    document.querySelectorAll('.plug-category').forEach(function (button) {
+        const isActive = button.dataset.category === category;
+
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+    });
 }
 
 // =====================================================
@@ -247,6 +272,7 @@ function performMarketplaceSearch() {
 
     if (!query) {
         state.marketplaceSearch = '';
+
         applyFiltersAndSort();
 
         if (el.marketplaceSubtitle) {
@@ -258,93 +284,39 @@ function performMarketplaceSearch() {
         return;
     }
 
-    state.marketplaceSearch = query;
-
     if (state.loading) {
         showToast('Please wait while listings load.');
         return;
     }
 
-    const normalizedQuery = normalize(query);
+    state.marketplaceSearch = query;
 
-    const matchingProperties = state.properties.filter(function (property) {
-        const searchableText = normalize([
-            property.title,
-            property.location,
-            property.house_type,
-            property.property_category,
-            property.description,
-            property.listing_type
-        ].join(' '));
+    // A general search should search across all property types.
+    state.filters.listingType = '';
+    state.filters.location = '';
+    state.filters.houseType = '';
 
-        return searchableText.includes(normalizedQuery);
-    });
+    if (el.listingType) el.listingType.value = '';
+    if (el.location) el.location.value = '';
+    if (el.houseType) el.houseType.value = '';
 
-    if (matchingProperties.length > 0) {
-        state.filters.location = '';
-        state.filters.houseType = '';
+    applyFiltersAndSort();
 
-        if (el.location) el.location.value = '';
-        if (el.houseType) el.houseType.value = '';
-
-        // General search searches both Rent and Sale.
-        state.filters.listingType = '';
-
-        applyFiltersAndSort();
-
-        if (el.propertySection) {
-            el.propertySection.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-
-        showToast(
-            matchingProperties.length +
-            ' matching property listing(s) found.'
-        );
-
-        return;
-    }
-
-    if (el.marketplaceSubtitle) {
-        el.marketplaceSubtitle.textContent =
-            'No matching property listings were found for "' +
-            query +
-            '". More marketplace categories are coming soon.';
-    }
-
-    if (el.marketplaceGrid) {
-        el.marketplaceGrid.scrollIntoView({
+    if (el.propertySection) {
+        el.propertySection.scrollIntoView({
             behavior: 'smooth',
             block: 'start'
         });
     }
 
-    if (el.propertyGrid) {
-        el.propertyGrid.innerHTML = `
-            <div class="no-results-card"
-                 style="grid-column:1/-1;text-align:center;padding:40px 20px;">
+    const matchCount = state.filteredProperties.length;
 
-                <h3>No matching property listings</h3>
-
-                <p style="margin-top:10px;line-height:1.7;">
-                    We couldn't find an approved property matching
-                    "${escapeHTML(query)}".
-                    Try another search or explore the marketplace categories.
-                </p>
-
-                <button
-                    type="button"
-                    onclick="resetSearch()"
-                    style="margin-top:20px;padding:12px 22px;border:0;border-radius:7px;background:#FF7139;color:#172554;font-weight:bold;cursor:pointer;">
-
-                    Clear Search
-
-                </button>
-
-            </div>
-        `;
+    if (matchCount > 0) {
+        showToast(
+            matchCount + ' matching property listing(s) found.'
+        );
+    } else {
+        showToast('No matching properties found. Try another search.');
     }
 }
 
@@ -388,12 +360,12 @@ async function fetchApprovedProperties() {
 
         state.properties = Array.isArray(data) ? data : [];
 
-        state.loading = false;
-
         console.log(
-            'THE PLUG approved properties:',
+            'TROVIA approved properties:',
             state.properties.length
         );
+
+        state.loading = false;
 
         applyFiltersAndSort();
         renderFavouritesView();
@@ -401,7 +373,7 @@ async function fetchApprovedProperties() {
     } catch (error) {
         state.loading = false;
 
-        console.error('Property loading error:', error);
+        console.error('TROVIA property loading error:', error);
 
         if (el.propertyGrid) {
             el.propertyGrid.innerHTML = `
@@ -417,11 +389,19 @@ async function fetchApprovedProperties() {
                         )}
                     </p>
 
+                    <button
+                        type="button"
+                        onclick="fetchApprovedProperties()">
+                        Try Again
+                    </button>
+
                 </div>
             `;
         }
     }
 }
+
+window.fetchApprovedProperties = fetchApprovedProperties;
 
 // =====================================================
 // 11. PROPERTY SEARCH
@@ -442,7 +422,7 @@ function searchHouses() {
         el.houseType ? el.houseType.value.trim() : '';
 
     if (state.loading) {
-        showMessage('Loading properties. Please wait.');
+        showToast('Loading properties. Please wait.');
         return;
     }
 
@@ -615,7 +595,7 @@ function getPropertyPhotos(property) {
             const cleanPath = photo.replace(/^\/+/, '');
 
             const { data } = supabaseClient.storage
-                .from('property-photos')
+                .from(PROPERTY_STORAGE_BUCKET)
                 .getPublicUrl(cleanPath);
 
             return data.publicUrl || '';
@@ -645,6 +625,7 @@ function applyFiltersAndSort() {
 
     state.filteredProperties = state.properties.filter(
         function (property) {
+            // Never display unapproved properties.
             if (property.is_approved !== true) {
                 return false;
             }
@@ -653,7 +634,6 @@ function applyFiltersAndSort() {
                 getPropertyListingType(property);
 
             const matchesListingType =
-                generalQuery ||
                 !requestedListingType ||
                 propertyListingType === requestedListingType;
 
@@ -710,17 +690,26 @@ function applyFiltersAndSort() {
         const priceA = getPropertyPrice(a);
         const priceB = getPropertyPrice(b);
 
-        if (state.currentSort === 'lowest-price') {
+        // Support both current and older select values.
+        if (
+            state.currentSort === 'price-low' ||
+            state.currentSort === 'lowest-price'
+        ) {
             return priceA - priceB;
         }
 
-        if (state.currentSort === 'highest-price') {
+        if (
+            state.currentSort === 'price-high' ||
+            state.currentSort === 'highest-price'
+        ) {
             return priceB - priceA;
         }
 
         if (state.currentSort === 'newest') {
-            return new Date(b.created_at || 0) -
-                   new Date(a.created_at || 0);
+            return (
+                new Date(b.created_at || 0) -
+                new Date(a.created_at || 0)
+            );
         }
 
         return 0;
@@ -750,14 +739,169 @@ function formatWhatsAppNumber(number) {
 }
 
 // =====================================================
-// 19. DISPLAY PROPERTY LISTINGS
+// 19. PROPERTY CARD TEMPLATE
+// =====================================================
+
+function createPropertyCard(property) {
+    const card = document.createElement('div');
+    card.className = 'property';
+
+    const propertyId = String(property.id);
+
+    const isFavourite =
+        state.favourites.includes(propertyId);
+
+    const photos = getPropertyPhotos(property);
+
+    const title = escapeHTML(
+        property.title || 'Available Property'
+    );
+
+    const location = escapeHTML(
+        property.location || 'Location not specified'
+    );
+
+    const houseType = escapeHTML(
+        property.house_type ||
+        property.property_category ||
+        'Property'
+    );
+
+    const description = escapeHTML(
+        property.description ||
+        'Contact for more information.'
+    );
+
+    const listingType = getPropertyListingType(property);
+    const price = getPropertyPrice(property);
+
+    const priceLabel = price > 0
+        ? 'KSh ' + price.toLocaleString('en-KE')
+        : 'Contact for price';
+
+    const priceSuffix =
+        listingType === 'sale' ? '' : ' / month';
+
+    const bedrooms = property.bedrooms;
+
+    const bedroomDetails =
+        bedrooms !== null &&
+        bedrooms !== undefined &&
+        bedrooms !== ''
+            ? `<p>🛏️ ${escapeHTML(bedrooms)} Bedrooms</p>`
+            : '';
+
+    const whatsapp = formatWhatsAppNumber(
+        property.whatsapp_number
+    );
+
+    const photoGallery = photos.length > 0
+        ? `
+            <div class="prime-photo-gallery" style="width:100%;">
+
+                <img
+                    src="${escapeHTML(photos[0])}"
+                    alt="${title}"
+                    loading="lazy"
+                    style="width:100%;height:210px;object-fit:cover;"
+                    onerror="this.style.display='none';"
+                >
+
+                ${
+                    photos.length > 1
+                        ? `
+                            <div style="display:flex;gap:5px;overflow-x:auto;padding:5px;">
+                                ${photos.slice(1).map(function (photo) {
+                                    return `
+                                        <img
+                                            src="${escapeHTML(photo)}"
+                                            alt="${title}"
+                                            loading="lazy"
+                                            style="width:75px;height:60px;object-fit:cover;border-radius:5px;flex-shrink:0;"
+                                            onerror="this.style.display='none';"
+                                        >
+                                    `;
+                                }).join('')}
+                            </div>
+                        `
+                        : ''
+                }
+
+            </div>
+        `
+        : `
+            <div style="height:210px;background:#f1f0eb;display:flex;align-items:center;justify-content:center;color:#66745a;">
+                <div style="text-align:center;">
+                    <div style="font-size:40px;">🏠</div>
+                    <p>Photos unavailable</p>
+                </div>
+            </div>
+        `;
+
+    card.innerHTML = `
+        ${photoGallery}
+
+        <div class="property-info">
+
+            <span class="property-tag">
+                ${listingType === 'sale' ? 'FOR SALE' : 'FOR RENT'}
+            </span>
+
+            <button
+                type="button"
+                onclick="toggleFavourite('${escapeHTML(propertyId)}')"
+                aria-label="${isFavourite ? 'Remove from' : 'Add to'} favourites"
+                aria-pressed="${isFavourite}"
+                style="float:right;border:none;background:transparent;font-size:21px;cursor:pointer;">
+
+                ${isFavourite ? '❤️' : '🤍'}
+
+            </button>
+
+            <h3>${title}</h3>
+
+            <p>📍 ${location}</p>
+
+            <p class="price">
+                ${priceLabel}${priceSuffix}
+            </p>
+
+            <p>🏠 ${houseType}</p>
+
+            ${bedroomDetails}
+
+            <p>${description}</p>
+
+            ${
+                whatsapp
+                    ? `
+                        <a
+                            href="https://wa.me/${escapeHTML(whatsapp)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="whatsapp-btn">
+
+                            Contact Landlord on WhatsApp
+
+                        </a>
+                    `
+                    : ''
+            }
+
+        </div>
+    `;
+
+    return card;
+}
+
+// =====================================================
+// 20. DISPLAY PROPERTY LISTINGS
 // =====================================================
 
 function renderProperties() {
     const el = getElements();
 
     if (!el.propertyGrid) {
-        console.error('THE PLUG: Property grid not found.');
         return;
     }
 
@@ -785,7 +929,7 @@ function renderProperties() {
                 <button
                     type="button"
                     onclick="resetSearch()"
-                    style="margin-top:20px;padding:13px 25px;border:none;border-radius:7px;background:#FF7139;color:#172554;font-weight:bold;cursor:pointer;">
+                    style="margin-top:20px;padding:13px 25px;border:none;border-radius:7px;background:#66745a;color:#ffffff;font-weight:600;cursor:pointer;">
 
                     Clear Search
 
@@ -798,162 +942,14 @@ function renderProperties() {
     }
 
     state.filteredProperties.forEach(function (property) {
-        const card = document.createElement('div');
-        card.className = 'property';
-
-        const propertyId = String(property.id);
-
-        const isFavourite =
-            state.favourites.includes(propertyId);
-
-        const photos = getPropertyPhotos(property);
-
-        const title = escapeHTML(
-            property.title || 'Available Property'
+        el.propertyGrid.appendChild(
+            createPropertyCard(property)
         );
-
-        const location = escapeHTML(
-            property.location || 'Location not specified'
-        );
-
-        const houseType = escapeHTML(
-            property.house_type ||
-            property.property_category ||
-            'Property'
-        );
-
-        const description = escapeHTML(
-            property.description ||
-            'Contact the landlord for more information.'
-        );
-
-        const listingType =
-            getPropertyListingType(property);
-
-        const price = getPropertyPrice(property);
-
-        const priceLabel = price > 0
-            ? 'KSh ' + price.toLocaleString('en-KE')
-            : 'Contact for price';
-
-        const priceSuffix =
-            listingType === 'sale' ? '' : ' / month';
-
-        const bedrooms = property.bedrooms;
-
-        const bedroomDetails =
-            bedrooms !== null &&
-            bedrooms !== undefined &&
-            bedrooms !== ''
-                ? `<p>🛏️ ${escapeHTML(bedrooms)} Bedrooms</p>`
-                : '';
-
-        const whatsapp = formatWhatsAppNumber(
-            property.whatsapp_number
-        );
-
-        const photoGallery = photos.length > 0
-            ? `
-                <div class="prime-photo-gallery"
-                     style="width:100%;">
-
-                    <img
-                        src="${escapeHTML(photos[0])}"
-                        alt="${title}"
-                        loading="lazy"
-                        style="width:100%;height:210px;object-fit:cover;"
-                        onerror="this.style.display='none';"
-                    >
-
-                    ${
-                        photos.length > 1
-                            ? `
-                                <div style="display:flex;gap:5px;overflow-x:auto;padding:5px;">
-                                    ${photos.slice(1).map(function (photo) {
-                                        return `
-                                            <img
-                                                src="${escapeHTML(photo)}"
-                                                alt="${title}"
-                                                loading="lazy"
-                                                style="width:75px;height:60px;object-fit:cover;border-radius:5px;flex-shrink:0;"
-                                                onerror="this.style.display='none';"
-                                            >
-                                        `;
-                                    }).join('')}
-                                </div>
-                            `
-                            : ''
-                    }
-
-                </div>
-            `
-            : `
-                <div style="height:210px;background:#e9eef5;display:flex;align-items:center;justify-content:center;color:#52647c;">
-                    <div style="text-align:center;">
-                        <div style="font-size:40px;">🏠</div>
-                        <p>Photos unavailable</p>
-                    </div>
-                </div>
-            `;
-
-        card.innerHTML = `
-            ${photoGallery}
-
-            <div class="property-info">
-
-                <span class="property-tag">
-                    ${listingType === 'sale' ? 'FOR SALE' : 'FOR RENT'}
-                </span>
-
-                <button
-                    type="button"
-                    onclick="toggleFavourite('${escapeHTML(propertyId)}')"
-                    aria-label="Save favourite"
-                    style="float:right;border:none;background:transparent;font-size:21px;cursor:pointer;">
-
-                    ${isFavourite ? '❤️' : '🤍'}
-
-                </button>
-
-                <h3>${title}</h3>
-
-                <p>📍 ${location}</p>
-
-                <p class="price">
-                    ${priceLabel}${priceSuffix}
-                </p>
-
-                <p>🏠 ${houseType}</p>
-
-                ${bedroomDetails}
-
-                <p>${description}</p>
-
-                ${
-                    whatsapp
-                        ? `
-                            <a
-                                href="https://wa.me/${escapeHTML(whatsapp)}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="whatsapp-btn">
-
-                                Contact Landlord on WhatsApp
-
-                            </a>
-                        `
-                        : ''
-                }
-
-            </div>
-        `;
-
-        el.propertyGrid.appendChild(card);
     });
 }
 
 // =====================================================
-// 20. RESET SEARCH
+// 21. RESET SEARCH
 // =====================================================
 
 function resetSearch() {
@@ -987,7 +983,7 @@ function resetSearch() {
     state.currentSort = 'newest';
 
     if (state.loading) {
-        showMessage('Loading properties. Please wait.');
+        showToast('Loading properties. Please wait.');
         return;
     }
 
@@ -997,7 +993,7 @@ function resetSearch() {
 window.resetSearch = resetSearch;
 
 // =====================================================
-// 21. FAVOURITES
+// 22. FAVOURITES
 // =====================================================
 
 function toggleFavourite(propertyId) {
@@ -1016,12 +1012,12 @@ function toggleFavourite(propertyId) {
 
     try {
         localStorage.setItem(
-            'prime_cribs_favourites',
+            FAVOURITES_KEY,
             JSON.stringify(state.favourites)
         );
 
     } catch (error) {
-        console.error('Unable to save favourites:', error);
+        console.error('TROVIA: Unable to save favourites:', error);
         showToast('Unable to save favourites on this device.');
     }
 
@@ -1032,7 +1028,7 @@ function toggleFavourite(propertyId) {
 window.toggleFavourite = toggleFavourite;
 
 // =====================================================
-// 22. DISPLAY FAVOURITES
+// 23. DISPLAY FAVOURITES
 // =====================================================
 
 function renderFavouritesView() {
@@ -1114,30 +1110,31 @@ function renderFavouritesView() {
 }
 
 // =====================================================
-// 23. TOAST NOTIFICATIONS
+// 24. TOAST NOTIFICATIONS
 // =====================================================
 
 function showToast(message) {
-    let toast = document.getElementById('prime-toast');
+    let toast = document.getElementById('trovia-toast');
 
     if (!toast) {
         toast = document.createElement('div');
-        toast.id = 'prime-toast';
+        toast.id = 'trovia-toast';
 
         toast.style.cssText = `
             position:fixed;
             bottom:25px;
             left:50%;
             transform:translateX(-50%);
-            background:#172554;
-            color:#F7F5EF;
+            background:#252525;
+            color:#ffffff;
             padding:14px 22px;
-            border-radius:8px;
+            border-radius:10px;
             z-index:9999;
             font-size:14px;
-            box-shadow:0 4px 15px rgba(0,0,0,0.2);
+            box-shadow:0 5px 20px rgba(0,0,0,0.14);
             max-width:90%;
             text-align:center;
+            font-family:inherit;
         `;
 
         document.body.appendChild(toast);
@@ -1156,7 +1153,7 @@ function showToast(message) {
 }
 
 // =====================================================
-// 24. GENERAL MESSAGE
+// 25. GENERAL MESSAGE
 // =====================================================
 
 function showMessage(message) {
@@ -1172,7 +1169,7 @@ function showMessage(message) {
 }
 
 // =====================================================
-// 25. HTML SECURITY
+// 26. HTML SECURITY
 // =====================================================
 
 function escapeHTML(value) {
@@ -1191,7 +1188,7 @@ function escapeHTML(value) {
 }
 
 // =====================================================
-// 26. APPLICATION READY
+// 27. APPLICATION READY
 // =====================================================
 
-console.log('THE PLUG application ready.');
+console.log('TROVIA application ready.');
