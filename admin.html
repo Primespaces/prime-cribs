@@ -3,182 +3,346 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE PLUG | Admin</title>
+
+    <title>TROVIA | Administration</title>
+
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="TROVIA administration and marketplace management dashboard.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="admin.css">
 </head>
+
 <body>
 
 <div class="admin-layout">
 
+    <!-- SIDEBAR -->
+
     <aside class="sidebar" id="sidebar">
+
         <div class="brand">
-            <div class="brand-icon">P</div>
-            <div>
-                <h2>THE PLUG</h2>
-                <small>ADMIN CONTROL</small>
+            <div class="brand-icon">T</div>
+
+            <div class="brand-text">
+                <h2>TROVIA</h2>
+                <small>ADMINISTRATION</small>
             </div>
+
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+                &times;
+            </button>
         </div>
 
-        <div class="nav-label">MAIN MENU</div>
+        <div class="nav-label">WORKSPACE</div>
 
-        <button class="nav-btn active" data-section="overview">
-            <span>▦</span> Overview
-        </button>
+        <nav class="sidebar-navigation">
 
-        <button class="nav-btn" data-section="marketplace">
-            <span>◈</span> Marketplace
-        </button>
+            <button class="nav-btn active" data-section="overview" type="button">
+                <span class="nav-icon">▦</span>
+                <span>Overview</span>
+            </button>
 
-        <button class="nav-btn" data-section="properties">
-            <span>⌂</span> Properties
-        </button>
+            <button class="nav-btn" data-section="marketplace" type="button">
+                <span class="nav-icon">◈</span>
+                <span>Marketplace</span>
+            </button>
 
-        <button class="nav-btn" data-section="providers">
-            <span>♙</span> Providers
-        </button>
+            <button class="nav-btn" data-section="properties" type="button">
+                <span class="nav-icon">⌂</span>
+                <span>Properties</span>
+            </button>
 
-        <button class="nav-btn" data-section="inquiries">
-            <span>✉</span> Inquiries
-        </button>
+            <button class="nav-btn" data-section="providers" type="button">
+                <span class="nav-icon">♙</span>
+                <span>Providers</span>
+            </button>
 
-        <button class="nav-btn" data-section="transactions">
-            <span>⇄</span> Transactions
-        </button>
+            <div class="nav-label secondary-label">MANAGEMENT</div>
 
-        <button class="nav-btn" data-section="reports">
-            <span>⚑</span> Reports
-        </button>
+            <button class="nav-btn" data-section="inquiries" type="button">
+                <span class="nav-icon">✉</span>
+                <span>Inquiries</span>
+            </button>
+
+            <button class="nav-btn" data-section="transactions" type="button">
+                <span class="nav-icon">⇄</span>
+                <span>Transactions</span>
+            </button>
+
+            <button class="nav-btn" data-section="reports" type="button">
+                <span class="nav-icon">⚑</span>
+                <span>Reports</span>
+            </button>
+
+        </nav>
 
         <div class="sidebar-bottom">
-            <div class="sidebar-tagline">
-                Find It.<br>
-                Connect.<br>
-                Get It Done.
+
+            <div class="sidebar-promo">
+                <div class="promo-symbol">✦</div>
+
+                <p>Every connection creates an opportunity.</p>
+
+                <small>Find It. Connect. Get It Done.</small>
             </div>
-            <button id="logoutButton" class="logout-btn">↪ Logout</button>
+
+            <button id="logoutButton" class="logout-btn" type="button">
+                <span>↪</span>
+                Logout
+            </button>
+
         </div>
+
     </aside>
+
+    <!-- MAIN CONTENT -->
 
     <main class="main-content">
 
+        <!-- TOP BAR -->
+
         <header class="topbar">
+
             <div class="topbar-left">
-                <button class="mobile-menu" id="mobileMenu">☰</button>
+
+                <button
+                    class="mobile-menu"
+                    id="mobileMenu"
+                    type="button"
+                    aria-label="Open navigation">
+                    ☰
+                </button>
+
                 <div>
+                    <div class="breadcrumb">TROVIA / ADMIN</div>
+
                     <h1 id="pageTitle">Overview</h1>
+
                     <p>Welcome to your marketplace control centre.</p>
                 </div>
+
             </div>
 
             <div class="topbar-right">
+
                 <span class="admin-pill">
                     <span class="online-dot"></span>
                     Administrator
                 </span>
-                <div class="admin-avatar">P</div>
+
+                <div class="admin-avatar">T</div>
+
             </div>
+
         </header>
 
+        <!-- LOGIN -->
+
         <section id="loginBox" class="login-container">
+
             <div class="login-card">
-                <div class="login-logo">P</div>
-                <h2>THE PLUG</h2>
-                <p>Administrator access</p>
+
+                <div class="login-logo">T</div>
+
+                <span class="login-overline">SECURE ACCESS</span>
+
+                <h2>Welcome back.</h2>
+
+                <p>Sign in to manage your TROVIA marketplace.</p>
 
                 <form id="loginForm">
+
                     <label for="email">Email address</label>
-                    <input type="email" id="email" required
-                           placeholder="Admin email">
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="username"
+                        required
+                        placeholder="Enter your admin email">
 
                     <label for="password">Password</label>
-                    <input type="password" id="password" required
-                           placeholder="Enter password">
+
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Enter your password">
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-password-target="password"
+                            aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+
+                    </div>
 
                     <button id="loginButton" type="submit">
                         Sign in to Dashboard
+                        <span>→</span>
                     </button>
 
-                    <div id="message"></div>
+                    <div id="message" role="status" aria-live="polite"></div>
+
                 </form>
+
+                <div class="login-footer">
+                    <span>✦</span>
+                    TROVIA ADMINISTRATION PORTAL
+                </div>
+
             </div>
+
         </section>
+
+        <!-- DASHBOARD -->
 
         <section id="dashboard" style="display:none;">
 
+            <!-- WELCOME PANEL -->
+
             <div class="welcome-panel">
-                <div>
-                    <span class="welcome-label">CONTROL CENTRE</span>
+
+                <div class="welcome-content">
+
+                    <span class="welcome-label">
+                        <span class="welcome-dot"></span>
+                        CONTROL CENTRE
+                    </span>
+
                     <h2>Manage your marketplace.</h2>
-                    <p>Monitor listings, customers, providers and activity.</p>
+
+                    <p>
+                        Monitor listings, customers, providers and marketplace activity.
+                    </p>
+
                 </div>
 
-                <button id="refreshAdmin" class="refresh-btn">
-                    ↻ Refresh Data
+                <button id="refreshAdmin" class="refresh-btn" type="button">
+                    <span>↻</span>
+                    Refresh Data
                 </button>
+
+                <div class="welcome-decoration">T</div>
+
             </div>
+
+            <!-- OVERVIEW -->
 
             <section id="overview" class="admin-section active-section">
 
                 <div class="section-heading">
+
                     <div>
+                        <span class="section-overline">DASHBOARD</span>
                         <h2>Marketplace Overview</h2>
                         <p>Your marketplace performance at a glance.</p>
                     </div>
+
                 </div>
+
+                <!-- STATISTICS -->
 
                 <div class="stats-grid">
 
                     <div class="stat-card">
-                        <div class="stat-icon orange">◈</div>
+                        <div class="stat-top">
+                            <div class="stat-icon olive">◈</div>
+                            <span class="stat-category">INVENTORY</span>
+                        </div>
+
                         <div class="stat-label">Total Listings</div>
                         <div class="stat-number" id="stat-listings">0</div>
                         <div class="stat-foot">Marketplace inventory</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon green">✓</div>
+                        <div class="stat-top">
+                            <div class="stat-icon green">✓</div>
+                            <span class="stat-category">LIVE</span>
+                        </div>
+
                         <div class="stat-label">Approved Listings</div>
                         <div class="stat-number" id="stat-approved-listings">0</div>
                         <div class="stat-foot">Live marketplace listings</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon amber">◷</div>
+                        <div class="stat-top">
+                            <div class="stat-icon amber">◷</div>
+                            <span class="stat-category">REVIEW</span>
+                        </div>
+
                         <div class="stat-label">Pending Listings</div>
                         <div class="stat-number" id="stat-pending-listings">0</div>
                         <div class="stat-foot">Awaiting review</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon blue">⌂</div>
+                        <div class="stat-top">
+                            <div class="stat-icon charcoal">⌂</div>
+                            <span class="stat-category">PROPERTY</span>
+                        </div>
+
                         <div class="stat-label">Properties</div>
                         <div class="stat-number" id="stat-properties">0</div>
                         <div class="stat-foot">Property inventory</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon purple">♙</div>
+                        <div class="stat-top">
+                            <div class="stat-icon purple">♙</div>
+                            <span class="stat-category">NETWORK</span>
+                        </div>
+
                         <div class="stat-label">Providers</div>
                         <div class="stat-number" id="stat-providers">0</div>
                         <div class="stat-foot">Service provider profiles</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon cyan">✉</div>
+                        <div class="stat-top">
+                            <div class="stat-icon blue">✉</div>
+                            <span class="stat-category">CUSTOMERS</span>
+                        </div>
+
                         <div class="stat-label">Inquiries</div>
                         <div class="stat-number" id="stat-inquiries">0</div>
                         <div class="stat-foot">Customer interest</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon pink">⇄</div>
+                        <div class="stat-top">
+                            <div class="stat-icon pink">⇄</div>
+                            <span class="stat-category">ACTIVITY</span>
+                        </div>
+
                         <div class="stat-label">Transactions</div>
                         <div class="stat-number" id="stat-transactions">0</div>
                         <div class="stat-foot">Transaction records</div>
                     </div>
 
                     <div class="stat-card">
-                        <div class="stat-icon red">⚑</div>
+                        <div class="stat-top">
+                            <div class="stat-icon red">⚑</div>
+                            <span class="stat-category">ATTENTION</span>
+                        </div>
+
                         <div class="stat-label">Reports</div>
                         <div class="stat-number" id="stat-reports">0</div>
                         <div class="stat-foot">User reports</div>
@@ -186,52 +350,70 @@
 
                 </div>
 
+                <!-- CHARTS -->
+
                 <div class="charts-grid">
 
                     <div class="chart-card">
+
                         <div class="chart-heading">
                             <div>
                                 <h3>Listing Status</h3>
                                 <p>Moderation breakdown</p>
                             </div>
                         </div>
+
                         <div class="chart-container">
                             <canvas id="statusChart"></canvas>
                         </div>
+
                     </div>
 
                     <div class="chart-card">
+
                         <div class="chart-heading">
                             <div>
                                 <h3>Marketplace Categories</h3>
                                 <p>Listings by category</p>
                             </div>
                         </div>
+
                         <div class="chart-container">
                             <canvas id="categoryChart"></canvas>
                         </div>
+
                     </div>
 
                     <div class="chart-card wide-chart">
+
                         <div class="chart-heading">
                             <div>
                                 <h3>Marketplace Activity</h3>
                                 <p>New listings and inquiries over the last 7 days</p>
                             </div>
                         </div>
+
                         <div class="chart-container activity-chart">
                             <canvas id="activityChart"></canvas>
                         </div>
+
                     </div>
 
                 </div>
 
+                <!-- OVERVIEW PANELS -->
+
                 <div class="overview-bottom-grid">
 
                     <div class="panel-card">
+
                         <div class="panel-heading">
-                            <h3>Pending Approvals</h3>
-                            <button class="text-btn" data-go="marketplace">
+                            <div>
+                                <h3>Pending Approvals</h3>
+                                <p>Listings awaiting your attention</p>
+                            </div>
+
+                            <button class="text-btn" data-go="marketplace" type="button">
                                 View listings →
                             </button>
                         </div>
@@ -239,12 +421,18 @@
                         <div id="pendingOverview">
                             <p class="empty-text">Loading...</p>
                         </div>
+
                     </div>
 
                     <div class="panel-card">
+
                         <div class="panel-heading">
-                            <h3>Reports Overview</h3>
-                            <button class="text-btn" data-go="reports">
+                            <div>
+                                <h3>Reports Overview</h3>
+                                <p>Reported marketplace activity</p>
+                            </div>
+
+                            <button class="text-btn" data-go="reports" type="button">
                                 View reports →
                             </button>
                         </div>
@@ -252,22 +440,36 @@
                         <div id="reportsOverview">
                             <p class="empty-text">Loading...</p>
                         </div>
+
                     </div>
 
                 </div>
 
             </section>
 
+            <!-- MARKETPLACE -->
+
             <section id="marketplace" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">LISTING MANAGEMENT</span>
                         <h2>Marketplace Listings</h2>
-                        <p>Review, approve, suspend or remove listings.</p>
+                        <p>Review, approve, suspend or remove marketplace listings.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>All Listings</h3>
+                            <p>Review submitted marketplace content.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -279,24 +481,43 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="marketplace-table">
-                                <tr><td colspan="6">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- PROPERTIES -->
+
             <section id="properties" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">PROPERTY MANAGEMENT</span>
                         <h2>Properties</h2>
-                        <p>Manage property listings.</p>
+                        <p>Manage rental and sale property listings.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>Property Inventory</h3>
+                            <p>Review property information and approval status.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -308,24 +529,43 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="properties-table">
-                                <tr><td colspan="6">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- PROVIDERS -->
+
             <section id="providers" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">PROVIDER NETWORK</span>
                         <h2>Service Providers</h2>
-                        <p>Review service provider applications.</p>
+                        <p>Review service provider applications and profiles.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>Provider Applications</h3>
+                            <p>Manage service providers on TROVIA.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -336,24 +576,43 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="providers-table">
-                                <tr><td colspan="5">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="5">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- INQUIRIES -->
+
             <section id="inquiries" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">CUSTOMER RELATIONS</span>
                         <h2>Customer Inquiries</h2>
                         <p>Track customer interest and enquiries.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>Customer Messages</h3>
+                            <p>Monitor customer inquiries and responses.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -365,24 +624,43 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="inquiries-table">
-                                <tr><td colspan="6">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- TRANSACTIONS -->
+
             <section id="transactions" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">BUSINESS ACTIVITY</span>
                         <h2>Transactions</h2>
                         <p>Monitor transaction records and status.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>Transaction Records</h3>
+                            <p>Review marketplace transaction information.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -393,24 +671,43 @@
                                     <th>Date</th>
                                 </tr>
                             </thead>
+
                             <tbody id="transactions-table">
-                                <tr><td colspan="5">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="5">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- REPORTS -->
+
             <section id="reports" class="admin-section">
+
                 <div class="section-heading">
                     <div>
+                        <span class="section-overline">TRUST & SAFETY</span>
                         <h2>Reports & Moderation</h2>
-                        <p>Investigate and resolve reported content.</p>
+                        <p>Investigate and resolve reported marketplace content.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
+
+                    <div class="table-heading">
+                        <div>
+                            <h3>Submitted Reports</h3>
+                            <p>Review reports submitted by marketplace users.</p>
+                        </div>
+                    </div>
+
                     <div class="table-wrapper">
+
                         <table>
                             <thead>
                                 <tr>
@@ -422,74 +719,161 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
+
                             <tbody id="reports-table">
-                                <tr><td colspan="6">Loading...</td></tr>
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
                             </tbody>
                         </table>
+
                     </div>
+
                 </div>
+
             </section>
 
         </section>
 
+        <!-- FOOTER -->
+
         <footer class="admin-footer">
-            <p>THE PLUG ADMIN · <span id="adminYear"></span></p>
+
+            <p>
+                <strong>TROVIA</strong>
+                ADMINISTRATION
+                ·
+                <span id="adminYear"></span>
+            </p>
+
             <p>Find It. Connect. Get It Done.</p>
+
         </footer>
 
     </main>
+
 </div>
 
+<!-- MOBILE SIDEBAR OVERLAY -->
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- LIBRARIES -->
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ADMIN APPLICATION -->
+
 <script src="admin.js"></script>
 
+<!-- PAGE NAVIGATION -->
+
 <script>
-    const navButtons = document.querySelectorAll(".nav-btn");
-    const sections = document.querySelectorAll(".admin-section");
-    const pageTitle = document.getElementById("pageTitle");
+document.addEventListener('DOMContentLoaded', function () {
 
-    navButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            const target = button.dataset.section;
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.admin-section');
 
-            navButtons.forEach(btn => btn.classList.remove("active"));
-            button.classList.add("active");
+    const pageTitle = document.getElementById('pageTitle');
+    const sidebar = document.getElementById('sidebar');
 
-            sections.forEach(section => {
-                section.classList.remove("active-section");
-            });
+    const mobileMenu = document.getElementById('mobileMenu');
+    const sidebarClose = document.getElementById('sidebarClose');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-            const targetSection = document.getElementById(target);
+    function closeSidebar() {
+        if (sidebar) sidebar.classList.remove('sidebar-open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('overlay-visible');
+    }
 
-            if (targetSection) {
-                targetSection.classList.add("active-section");
-            }
+    function openSidebar() {
+        if (sidebar) sidebar.classList.add('sidebar-open');
+        if (sidebarOverlay) sidebarOverlay.classList.add('overlay-visible');
+    }
 
-            if (pageTitle) {
-                pageTitle.textContent =
-                    target.charAt(0).toUpperCase() + target.slice(1);
-            }
+    function navigateToSection(target) {
 
-            document.getElementById("sidebar").classList.remove("sidebar-open");
+        const targetSection = document.getElementById(target);
+
+        if (!targetSection) return;
+
+        navButtons.forEach(function (button) {
+            button.classList.toggle(
+                'active',
+                button.dataset.section === target
+            );
+        });
+
+        sections.forEach(function (section) {
+            section.classList.toggle(
+                'active-section',
+                section.id === target
+            );
+        });
+
+        if (pageTitle) {
+            pageTitle.textContent =
+                target.charAt(0).toUpperCase() + target.slice(1);
+        }
+
+        closeSidebar();
+    }
+
+    navButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            navigateToSection(button.dataset.section);
         });
     });
 
-    document.querySelectorAll("[data-go]").forEach(button => {
-        button.addEventListener("click", () => {
-            const target = button.dataset.go;
-            const nav = document.querySelector(`[data-section="${target}"]`);
-
-            if (nav) nav.click();
+    document.querySelectorAll('[data-go]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            navigateToSection(button.dataset.go);
         });
     });
 
-    document.getElementById("mobileMenu").addEventListener("click", () => {
-        document.getElementById("sidebar").classList.toggle("sidebar-open");
+    if (mobileMenu) {
+        mobileMenu.addEventListener('click', openSidebar);
+    }
+
+    if (sidebarClose) {
+        sidebarClose.addEventListener('click', closeSidebar);
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    }
+
+    document.querySelectorAll('[data-password-target]').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const targetId = button.dataset.passwordTarget;
+            const input = document.getElementById(targetId);
+
+            if (!input) return;
+
+            const showing = input.type === 'text';
+
+            input.type = showing ? 'password' : 'text';
+
+            button.setAttribute(
+                'aria-label',
+                showing ? 'Show password' : 'Hide password'
+            );
+
+        });
+
     });
 
-    document.getElementById("adminYear").textContent =
-        new Date().getFullYear();
+    const adminYear = document.getElementById('adminYear');
+
+    if (adminYear) {
+        adminYear.textContent = new Date().getFullYear();
+    }
+
+});
 </script>
 
 </body>
