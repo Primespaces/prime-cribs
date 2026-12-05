@@ -132,8 +132,7 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
   margin-bottom:19px;
 }
 .hero-label span{
-  width:7px;
-  height:7px;
+  width:7px;height:7px;
   background:var(--olive);
   border-radius:50%;
 }
@@ -146,7 +145,6 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
   font-weight:800;
 }
 .hero h1 span{color:var(--olive)}
-.hero-description{display:none}
 .search-box{
   display:flex;
   align-items:center;
@@ -217,7 +215,7 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
 .trust-item span{color:var(--olive);font-size:17px}
 
 /* CATEGORIES */
-.categories-section{padding:55px 0 55px}
+.categories-section{padding:55px 0}
 .section-heading{margin-bottom:22px}
 .section-heading h2,.results-heading h2{
   font-family:Manrope,sans-serif;
@@ -278,7 +276,6 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
 .category-copy h3{
   font-family:Manrope,sans-serif;
   font-size:17px;
-  margin-bottom:0;
 }
 .category-copy p{display:none}
 .category-arrow{
@@ -377,10 +374,6 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
   object-fit:cover;
   background:#EEF0EA;
 }
-.image-placeholder{
-  object-fit:cover;
-  background:#E9EDE5;
-}
 .listing-content{padding:16px}
 .listing-category{
   display:inline-block;
@@ -451,8 +444,7 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
   border-radius:15px;
 }
 .market-empty-icon{
-  width:55px;
-  height:55px;
+  width:55px;height:55px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -537,8 +529,6 @@ nav a.nav-post:hover{background:var(--olive-dark);color:white}
 
 /* JOIN */
 .join-section{
-  position:relative;
-  overflow:hidden;
   padding:60px 20px;
   background:linear-gradient(120deg,#EEF0E8,#F7F6F0);
   text-align:center;
@@ -627,8 +617,7 @@ footer{
   position:absolute;
   top:12px;
   right:15px;
-  width:35px;
-  height:35px;
+  width:35px;height:35px;
   border:0;
   border-radius:50%;
   background:var(--olive-light);
@@ -751,7 +740,7 @@ footer{
   .market-category{min-height:170px}
   .category-copy{left:12px;right:10px;bottom:12px}
   .market-listing-grid{grid-template-columns:1fr}
-  .listing-image,.image-placeholder{height:210px}
+  .listing-image{height:210px}
   .listing-modal{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -814,7 +803,7 @@ footer{
 
     <div class="category-grid">
 
-      <button class="market-category active" data-category="property" aria-pressed="true" type="button">
+      <button class="market-category" data-category="property" aria-pressed="false" type="button">
         <img class="category-photo" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=85" alt="Modern residential property" loading="lazy">
         <span class="category-arrow">↗</span>
         <div class="category-copy"><h3>Property</h3></div>
@@ -977,7 +966,10 @@ function emptyState(title,message){
 
 function formatPrice(item){
   const raw = item.price ?? item.rent ?? item.sale_price;
-  if(raw === null || raw === undefined || raw === "") return "Price on request";
+
+  if(raw === null || raw === undefined || raw === ""){
+    return "Price on request";
+  }
 
   const number = Number(raw);
   const amount = Number.isFinite(number)
@@ -994,7 +986,10 @@ function formatPrice(item){
 function numericPrice(item){
   const raw = item.price ?? item.rent ?? item.sale_price;
   const number = Number(raw);
-  return Number.isFinite(number) && raw !== null && raw !== "" ? number : null;
+
+  return Number.isFinite(number) && raw !== null && raw !== ""
+    ? number
+    : null;
 }
 
 function categoryLabel(slug){
@@ -1005,19 +1000,31 @@ function categoryLabel(slug){
     "hire":"Hire",
     "taskers":"Taskers"
   };
+
   const key = normalize(slug).replace(/\s/g,"-");
   return labels[key] || String(slug || "Marketplace listing").replace(/[-_]/g," ");
 }
 
+/* CATEGORY ALIASES */
 function categoryMatches(value,category){
   const name = normalize(value);
+
   const aliases = {
-    "property":["property","properties","real estate","property listing"],
-    "buy-sell":["buy sell","buy and sell","buy sell products","products","product"],
+    "property":[
+      "property","properties","real estate","property listing"
+    ],
+    "buy-sell":[
+      "buy sell","buy and sell","buy sell products",
+      "products","product"
+    ],
     "services":["services","service"],
-    "hire":["hire","rentals","rental equipment","equipment hire"],
+    "hire":[
+      "hire","rentals","rental equipment",
+      "equipment hire","equipment"
+    ],
     "taskers":["taskers","tasker","tasks","task"]
   };
+
   return (aliases[category] || []).includes(name);
 }
 
@@ -1030,7 +1037,10 @@ if(!window.supabase){
   return;
 }
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 /* PAGE ELEMENTS */
 const menuToggle = $("menu-toggle");
@@ -1055,6 +1065,50 @@ const modalContent = $("modal-content");
 
 $("market-year").textContent = new Date().getFullYear();
 
+/* CATEGORY SETTINGS */
+const categories = {
+  property:{
+    title:"Properties",
+    subtitle:"Find your next space.",
+    options:[
+      "Houses","Apartments","Bedsitters","Single Rooms",
+      "Land","Commercial Spaces","For Rent","For Sale"
+    ]
+  },
+  "buy-sell":{
+    title:"Buy & Sell",
+    subtitle:"Shop available items.",
+    options:[
+      "Electronics","Phones","Fashion","Home & Living",
+      "Furniture","Other Products"
+    ]
+  },
+  services:{
+    title:"Services",
+    subtitle:"Find trusted professionals.",
+    options:[
+      "Beauty & Personal Care","Repairs","Cleaning",
+      "Design","Professional Services","Other Services"
+    ]
+  },
+  hire:{
+    title:"Hire",
+    subtitle:"Find items to hire.",
+    options:[
+      "Tools","Construction Equipment","Electronics",
+      "Event Equipment","Vehicles","Other Items"
+    ]
+  },
+  taskers:{
+    title:"Taskers",
+    subtitle:"Get help with everyday tasks.",
+    options:[
+      "Errands","Deliveries","Cleaning","Moving",
+      "Shopping Assistance","Other Tasks"
+    ]
+  }
+};
+
 /* PAGE STATE */
 let selectedCategory = "property";
 let marketplaceListings = [];
@@ -1068,44 +1122,46 @@ let markerLayer = null;
 const baseMapCenter = [-1.286389,36.817223];
 const baseMapZoom = 7;
 
-/* CATEGORY SETTINGS */
-const categories = {
-  property:{
-    title:"Properties",
-    subtitle:"Find your next space.",
-    options:["Houses","Apartments","Bedsitters","Single Rooms","Land","Commercial Spaces","For Rent","For Sale"]
-  },
-  "buy-sell":{
-    title:"Buy & Sell",
-    subtitle:"Shop available items.",
-    options:["Electronics","Phones","Fashion","Home & Living","Furniture","Other Products"]
-  },
-  services:{
-    title:"Services",
-    subtitle:"Find trusted professionals.",
-    options:["Beauty & Personal Care","Repairs","Cleaning","Design","Professional Services","Other Services"]
-  },
-  hire:{
-    title:"Hire",
-    subtitle:"Find items to hire.",
-    options:["Tools","Construction Equipment","Electronics","Event Equipment","Vehicles","Other Items"]
-  },
-  taskers:{
-    title:"Taskers",
-    subtitle:"Get help with everyday tasks.",
-    options:["Errands","Deliveries","Cleaning","Moving","Shopping Assistance","Other Tasks"]
-  }
-};
+/* READ CATEGORY FROM URL */
+function getRequestedCategory(){
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("category");
+
+  if(!requested) return "property";
+
+  const normalized = normalize(requested).replace(/\s/g,"-");
+
+  return categories[normalized] ? normalized : "property";
+}
+
+/* UPDATE CATEGORY URL */
+function updateCategoryURL(category){
+  const url = new URL(window.location.href);
+
+  url.searchParams.set("category",category);
+
+  window.history.replaceState(
+    {category},
+    "",
+    url.pathname + url.search + url.hash
+  );
+}
 
 /* IDENTIFY PROPERTY LISTINGS */
 function isPropertyListing(item){
-  return propertyListings.some(property => String(property.id) === String(item.id));
+  return propertyListings.some(property =>
+    String(property.id) === String(item.id)
+  );
 }
 
 function listingCategory(item){
   if(isPropertyListing(item)) return "property";
-  return item.category_slug || item.category || item.listing_type ||
-    item.property_category || "property";
+
+  return item.category_slug ||
+    item.category ||
+    item.listing_type ||
+    item.property_category ||
+    "property";
 }
 
 /* PHOTO HANDLING */
@@ -1121,8 +1177,13 @@ function getPhotoPaths(item,isProperty){
   let paths = [];
 
   if(isProperty){
-    if(Array.isArray(item.photo_urls)) paths = paths.concat(item.photo_urls);
-    if(item.photo_url) paths.unshift(item.photo_url);
+    if(Array.isArray(item.photo_urls)){
+      paths = paths.concat(item.photo_urls);
+    }
+
+    if(item.photo_url){
+      paths.unshift(item.photo_url);
+    }
   }else{
     if(Array.isArray(item.photos)){
       paths = paths.concat(item.photos);
@@ -1146,17 +1207,35 @@ function getPhotoPaths(item,isProperty){
 
 function resolvePhoto(path,isProperty){
   if(!path) return "";
-  if(/^https?:\/\//i.test(path)) return path;
+
+  if(/^https?:\/\//i.test(path)){
+    return path;
+  }
 
   const clean = String(path).replace(/^\/+/,"");
 
   const buckets = isProperty
-    ? ["Property-photos","Property -photos","property-photos","Property Photos","marketplace-photos"]
-    : ["marketplace-photos","Property-photos","Property -photos","property-photos","Property Photos"];
+    ? [
+        "Property-photos",
+        "Property -photos",
+        "property-photos",
+        "Property Photos",
+        "marketplace-photos"
+      ]
+    : [
+        "marketplace-photos",
+        "Property-photos",
+        "Property -photos",
+        "property-photos",
+        "Property Photos"
+      ];
 
   for(const bucket of buckets){
     const {data} = db.storage.from(bucket).getPublicUrl(clean);
-    if(data && data.publicUrl) return data.publicUrl;
+
+    if(data && data.publicUrl){
+      return data.publicUrl;
+    }
   }
 
   return "";
@@ -1164,16 +1243,23 @@ function resolvePhoto(path,isProperty){
 
 function getPhoto(item,isProperty){
   const paths = getPhotoPaths(item,isProperty);
+
   for(const path of paths){
     const url = resolvePhoto(path,isProperty);
+
     if(url) return url;
   }
+
   return "";
 }
 
 function getFallbackPhoto(item){
-  const category = normalize(listingCategory(item)).replace(/\s/g,"-");
-  return fallbackPhotos[category] || fallbackPhotos[selectedCategory] || fallbackPhotos.property;
+  const category = normalize(listingCategory(item))
+    .replace(/\s/g,"-");
+
+  return fallbackPhotos[category] ||
+    fallbackPhotos[selectedCategory] ||
+    fallbackPhotos.property;
 }
 
 /* MAP COORDINATES */
@@ -1181,17 +1267,23 @@ function getCoordinates(item){
   const lat = Number(item.latitude ?? item.lat);
   const lng = Number(item.longitude ?? item.lng ?? item.long);
 
-  if(Number.isFinite(lat) && Number.isFinite(lng) &&
-     lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 &&
-     (lat !== 0 || lng !== 0)){
+  if(
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 && lat <= 90 &&
+    lng >= -180 && lng <= 180 &&
+    (lat !== 0 || lng !== 0)
+  ){
     return [lat,lng];
   }
+
   return null;
 }
 
 /* APPROXIMATE PROPERTY COORDINATES */
 function getPublicCoordinates(item){
   const coords = getCoordinates(item);
+
   if(!coords) return null;
 
   if(isPropertyListing(item)){
@@ -1200,6 +1292,7 @@ function getPublicCoordinates(item){
       Math.round(coords[1] * 100) / 100
     ];
   }
+
   return coords;
 }
 
@@ -1207,27 +1300,43 @@ function distanceKm(a,b){
   const toRad = degrees => degrees * Math.PI / 180;
   const [lat1,lon1] = a;
   const [lat2,lon2] = b;
+
   const dLat = toRad(lat2-lat1);
   const dLon = toRad(lon2-lon1);
-  const value = Math.sin(dLat/2)**2 +
-    Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(value),Math.sqrt(1-value));
+
+  const value =
+    Math.sin(dLat/2)**2 +
+    Math.cos(toRad(lat1)) *
+    Math.cos(toRad(lat2)) *
+    Math.sin(dLon/2)**2;
+
+  return 6371 * 2 *
+    Math.atan2(Math.sqrt(value),Math.sqrt(1-value));
 }
 
 /* MAP SETUP */
 function setupMap(){
   if(!window.L){
-    mapStatus.textContent = "Map unavailable. Listings are still below.";
+    mapStatus.textContent =
+      "Map unavailable. Listings are still below.";
+
     $("plug-market-map").style.display = "none";
     return;
   }
 
-  map = L.map("plug-market-map").setView(baseMapCenter,baseMapZoom);
+  map = L.map("plug-market-map").setView(
+    baseMapCenter,
+    baseMapZoom
+  );
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    maxZoom:19,
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom:19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }
+  ).addTo(map);
 
   markerLayer = L.layerGroup().addTo(map);
 }
@@ -1236,14 +1345,20 @@ function updateMap(items){
   if(!map || !markerLayer) return;
 
   markerLayer.clearLayers();
+
   let markerCount = 0;
 
   items.forEach(item => {
     const coords = getPublicCoordinates(item);
+
     if(!coords) return;
 
-    const title = escapeHTML(item.title || "Marketplace listing");
+    const title = escapeHTML(
+      item.title || "Marketplace listing"
+    );
+
     const price = escapeHTML(formatPrice(item));
+
     const marker = L.marker(coords);
 
     marker.bindPopup(`
@@ -1256,22 +1371,30 @@ function updateMap(items){
   });
 
   if(markerCount === 0){
-    mapStatus.textContent = "No mapped listings in this category yet.";
+    mapStatus.textContent =
+      "No mapped listings in this category yet.";
   }else if(userCoords){
-    mapStatus.textContent = `${markerCount} listing${markerCount===1?"":"s"} shown on the map.`;
+    mapStatus.textContent =
+      `${markerCount} listing${markerCount===1?"":"s"} shown on the map.`;
   }else{
-    mapStatus.textContent = `${markerCount} mapped listing${markerCount===1?"":"s"}.`;
+    mapStatus.textContent =
+      `${markerCount} mapped listing${markerCount===1?"":"s"}.`;
   }
 }
 
 /* CATEGORY SELECTION */
-function setCategory(category){
+function setCategory(category,changeURL = true){
   if(!categories[category]) return;
 
   selectedCategory = category;
 
+  if(changeURL){
+    updateCategoryURL(category);
+  }
+
   categoryCards.forEach(card => {
     const active = card.dataset.category === category;
+
     card.classList.toggle("active",active);
     card.setAttribute("aria-pressed",String(active));
   });
@@ -1286,7 +1409,9 @@ function setCategory(category){
     ).join("");
 
   sortNearby = false;
+
   nearbySortButton.textContent = "Sort nearest first";
+
   renderListings();
 }
 
@@ -1295,32 +1420,47 @@ function allListingsForCategory(){
   if(selectedCategory === "property"){
     return propertyListings.concat(
       marketplaceListings.filter(item =>
-        categoryMatches(item.category_slug || item.category,"property")
+        categoryMatches(
+          item.category_slug || item.category,
+          "property"
+        )
       )
     );
   }
 
   return marketplaceListings.filter(item =>
-    categoryMatches(item.category_slug || item.category,selectedCategory)
+    categoryMatches(
+      item.category_slug || item.category,
+      selectedCategory
+    )
   );
 }
 
 /* SEARCH AND FILTERS */
 function listingSearchText(item){
   return normalize([
-    item.title,item.description,item.location,item.category_slug,
-    item.category,item.house_type,item.property_category,
-    item.listing_type,item.price_type
+    item.title,
+    item.description,
+    item.location,
+    item.category_slug,
+    item.category,
+    item.house_type,
+    item.property_category,
+    item.listing_type,
+    item.price_type
   ].join(" "));
 }
 
 function locationMatches(item,selected){
   if(!selected) return true;
+
   const location = normalize(item.location);
 
   if(selected === "other"){
-    return !["nairobi","kiambu","ruiru","kahawa","thika","meru"]
-      .some(place => location.includes(place));
+    return ![
+      "nairobi","kiambu","ruiru",
+      "kahawa","thika","meru"
+    ].some(place => location.includes(place));
   }
 
   return location.includes(normalize(selected));
@@ -1328,7 +1468,10 @@ function locationMatches(item,selected){
 
 function subcategoryMatches(item,selected){
   if(!selected) return true;
-  return listingSearchText(item).includes(normalize(selected));
+
+  return listingSearchText(item).includes(
+    normalize(selected)
+  );
 }
 
 /* SORTING */
@@ -1339,8 +1482,10 @@ function sortListings(items){
     return items.sort((a,b) => {
       const priceA = numericPrice(a);
       const priceB = numericPrice(b);
+
       if(priceA === null) return 1;
       if(priceB === null) return -1;
+
       return priceA-priceB;
     });
   }
@@ -1349,14 +1494,17 @@ function sortListings(items){
     return items.sort((a,b) => {
       const priceA = numericPrice(a);
       const priceB = numericPrice(b);
+
       if(priceA === null) return 1;
       if(priceB === null) return -1;
+
       return priceB-priceA;
     });
   }
 
   return items.sort((a,b) =>
-    new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    new Date(b.created_at || 0) -
+    new Date(a.created_at || 0)
   );
 }
 
@@ -1376,9 +1524,12 @@ function renderListings(){
   if(userCoords){
     items = items.map(item => {
       const coords = getPublicCoordinates(item);
+
       return {
         ...item,
-        _distance:coords ? distanceKm(userCoords,coords) : null
+        _distance:coords
+          ? distanceKm(userCoords,coords)
+          : null
       };
     });
   }
@@ -1387,13 +1538,16 @@ function renderListings(){
     items.sort((a,b) => {
       if(a._distance === null) return 1;
       if(b._distance === null) return -1;
+
       return a._distance-b._distance;
     });
   }else{
     items = sortListings(items);
   }
 
-  resultsCount.textContent = `${items.length} listing${items.length===1?"":"s"} found`;
+  resultsCount.textContent =
+    `${items.length} listing${items.length===1?"":"s"} found`;
+
   updateMap(items);
 
   if(items.length === 0){
@@ -1401,6 +1555,7 @@ function renderListings(){
       "No listings found",
       "Try another search or change your filters."
     );
+
     return;
   }
 
@@ -1410,17 +1565,33 @@ function renderListings(){
         const isProperty = isPropertyListing(item);
         const uploadedPhoto = getPhoto(item,isProperty);
         const photo = uploadedPhoto || getFallbackPhoto(item);
-        const title = escapeHTML(item.title || "Untitled listing");
-        const location = escapeHTML(item.location || "Location not provided");
-        const category = escapeHTML(categoryLabel(listingCategory(item)));
-        const price = escapeHTML(formatPrice(item));
-        const description = escapeHTML(
-          item.description || "Contact the listing owner for more information."
+
+        const title = escapeHTML(
+          item.title || "Untitled listing"
         );
 
-        const distance = item._distance === null || item._distance === undefined
-          ? ""
-          : `<div class="distance-label">${item._distance.toFixed(1)} km away</div>`;
+        const location = escapeHTML(
+          item.location || "Location not provided"
+        );
+
+        const category = escapeHTML(
+          categoryLabel(listingCategory(item))
+        );
+
+        const price = escapeHTML(formatPrice(item));
+
+        const description = escapeHTML(
+          item.description ||
+          "Contact the listing owner for more information."
+        );
+
+        const fallback = escapeHTML(getFallbackPhoto(item));
+
+        const distance =
+          item._distance === null ||
+          item._distance === undefined
+            ? ""
+            : `<div class="distance-label">${item._distance.toFixed(1)} km away</div>`;
 
         return `
           <article class="listing-card">
@@ -1429,21 +1600,33 @@ function renderListings(){
               src="${escapeHTML(photo)}"
               alt="${title}"
               loading="lazy"
-              onerror="this.onerror=null;this.src='${fallbackPhotos.property}'">
+              onerror="this.onerror=null;this.src='${fallback}'">
 
             <div class="listing-content">
               <div class="listing-category">${category}</div>
+
               <h3>${title}</h3>
-              <div class="listing-location">📍 ${location}</div>
+
+              <div class="listing-location">
+                📍 ${location}
+              </div>
+
               ${distance}
+
               <div class="listing-price">${price}</div>
+
               <p class="listing-description">
-                ${description.length > 95 ? description.slice(0,95) + "…" : description}
+                ${description.length > 95
+                  ? description.slice(0,95) + "…"
+                  : description}
               </p>
             </div>
 
             <div class="listing-footer">
-              <button class="details-button" type="button" data-listing-index="${index}">
+              <button
+                class="details-button"
+                type="button"
+                data-listing-index="${index}">
                 View details →
               </button>
             </div>
@@ -1455,11 +1638,17 @@ function renderListings(){
 
   const visibleItems = items;
 
-  resultsContainer.querySelectorAll(".details-button").forEach(button => {
-    button.addEventListener("click",() => {
-      openDetails(visibleItems[Number(button.dataset.listingIndex)]);
+  resultsContainer
+    .querySelectorAll(".details-button")
+    .forEach(button => {
+      button.addEventListener("click",() => {
+        openDetails(
+          visibleItems[
+            Number(button.dataset.listingIndex)
+          ]
+        );
+      });
     });
-  });
 }
 
 /* LISTING DETAILS */
@@ -1467,18 +1656,30 @@ function openDetails(item){
   const isProperty = isPropertyListing(item);
   const uploadedPhoto = getPhoto(item,isProperty);
   const photo = uploadedPhoto || getFallbackPhoto(item);
+  const fallback = escapeHTML(getFallbackPhoto(item));
 
   modalContent.innerHTML = `
-    <div class="modal-category">${escapeHTML(categoryLabel(listingCategory(item)))}</div>
-    <h2 id="modal-title">${escapeHTML(item.title || "Untitled listing")}</h2>
+    <div class="modal-category">
+      ${escapeHTML(categoryLabel(listingCategory(item)))}
+    </div>
+
+    <h2 id="modal-title">
+      ${escapeHTML(item.title || "Untitled listing")}
+    </h2>
 
     <img
       src="${escapeHTML(photo)}"
       alt="${escapeHTML(item.title || "Listing photo")}"
-      onerror="this.onerror=null;this.src='${fallbackPhotos.property}'">
+      onerror="this.onerror=null;this.src='${fallback}'">
 
-    <div class="modal-price">${escapeHTML(formatPrice(item))}</div>
-    <div class="modal-location">📍 ${escapeHTML(item.location || "Location not provided")}</div>
+    <div class="modal-price">
+      ${escapeHTML(formatPrice(item))}
+    </div>
+
+    <div class="modal-location">
+      📍 ${escapeHTML(item.location || "Location not provided")}
+    </div>
+
     <p class="modal-description">${escapeHTML(
       item.description || "No additional description provided."
     )}</p>
@@ -1501,40 +1702,66 @@ async function loadListings(){
     "Connecting to TROVIA."
   );
 
-  const [marketResult,propertyResult] = await Promise.all([
-    db.from("marketplace_listings")
-      .select("*")
-      .eq("status","approved")
-      .order("created_at",{ascending:false}),
+  try{
+    const [marketResult,propertyResult] = await Promise.all([
+      db.from("marketplace_listings")
+        .select("*")
+        .eq("status","approved")
+        .order("created_at",{ascending:false}),
 
-    db.from("properties")
-      .select("*")
-      .eq("is_approved",true)
-      .order("created_at",{ascending:false})
-  ]);
+      db.from("properties")
+        .select("*")
+        .eq("is_approved",true)
+        .order("created_at",{ascending:false})
+    ]);
 
-  if(marketResult.error) console.error("Marketplace listings error:",marketResult.error);
-  if(propertyResult.error) console.error("Property listings error:",propertyResult.error);
+    if(marketResult.error){
+      console.error(
+        "Marketplace listings error:",
+        marketResult.error
+      );
+    }
 
-  marketplaceListings = marketResult.data || [];
-  propertyListings = propertyResult.data || [];
+    if(propertyResult.error){
+      console.error(
+        "Property listings error:",
+        propertyResult.error
+      );
+    }
 
-  if(marketResult.error && propertyResult.error){
+    marketplaceListings = marketResult.data || [];
+    propertyListings = propertyResult.data || [];
+
+    if(marketResult.error && propertyResult.error){
+      resultsContainer.innerHTML = emptyState(
+        "Could not load listings",
+        "Please refresh the page. If the problem continues, check your Supabase access policies."
+      );
+
+      resultsCount.textContent = "Listings unavailable";
+      return;
+    }
+
+    renderListings();
+
+  }catch(error){
+    console.error("TROVIA loading error:",error);
+
     resultsContainer.innerHTML = emptyState(
-      "Could not load listings",
-      "Please refresh the page. If the problem continues, check your Supabase access policies."
+      "Something went wrong",
+      "Please check your internet connection and refresh."
     );
-    resultsCount.textContent = "Listings unavailable";
-    return;
-  }
 
-  renderListings();
+    resultsCount.textContent = "Listings unavailable";
+  }
 }
 
 /* USER LOCATION */
 function requestUserLocation(){
   if(!navigator.geolocation){
-    mapStatus.textContent = "Location sharing is not supported by this browser.";
+    mapStatus.textContent =
+      "Location sharing is not supported by this browser.";
+
     return;
   }
 
@@ -1542,19 +1769,32 @@ function requestUserLocation(){
   locationButton.disabled = true;
 
   navigator.geolocation.getCurrentPosition(position => {
-    userCoords = [position.coords.latitude,position.coords.longitude];
+    userCoords = [
+      position.coords.latitude,
+      position.coords.longitude
+    ];
+
     sortNearby = true;
     nearbySortButton.disabled = false;
-    nearbySortButton.textContent = "Nearest listings first ✓";
+    nearbySortButton.textContent =
+      "Nearest listings first ✓";
 
-    if(map) map.setView(userCoords,12);
+    if(map){
+      map.setView(userCoords,12);
+    }
 
-    mapStatus.textContent = "Location active. Nearby listings are ready.";
+    mapStatus.textContent =
+      "Location active. Nearby listings are ready.";
+
     locationButton.disabled = false;
+
     renderListings();
 
   },error => {
-    console.warn("Location permission or retrieval issue:",error);
+    console.warn(
+      "Location permission or retrieval issue:",
+      error
+    );
 
     const messages = {
       1:"Location permission was denied. Enable it in your browser settings.",
@@ -1562,7 +1802,10 @@ function requestUserLocation(){
       3:"Location request timed out. Please try again."
     };
 
-    mapStatus.textContent = messages[error.code] || "Could not access your location.";
+    mapStatus.textContent =
+      messages[error.code] ||
+      "Could not access your location.";
+
     locationButton.disabled = false;
 
   },{
@@ -1575,14 +1818,24 @@ function requestUserLocation(){
 /* MOBILE NAVIGATION */
 menuToggle.addEventListener("click",() => {
   const open = mainNav.classList.toggle("menu-open");
-  menuToggle.setAttribute("aria-expanded",String(open));
-  menuToggle.setAttribute("aria-label",open ? "Close navigation" : "Open navigation");
+
+  menuToggle.setAttribute(
+    "aria-expanded",
+    String(open)
+  );
+
+  menuToggle.setAttribute(
+    "aria-label",
+    open ? "Close navigation" : "Open navigation"
+  );
+
   menuToggle.textContent = open ? "✕" : "☰";
 });
 
 mainNav.querySelectorAll("a").forEach(link => {
   link.addEventListener("click",() => {
     mainNav.classList.remove("menu-open");
+
     menuToggle.setAttribute("aria-expanded","false");
     menuToggle.setAttribute("aria-label","Open navigation");
     menuToggle.textContent = "☰";
@@ -1593,21 +1846,32 @@ mainNav.querySelectorAll("a").forEach(link => {
 categoryCards.forEach(card => {
   card.addEventListener("click",() => {
     setCategory(card.dataset.category);
-    resultsSection.scrollIntoView({behavior:"smooth",block:"start"});
+
+    resultsSection.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
   });
 });
 
 /* SEARCH */
 function runSearch(){
   searchTerm = searchInput.value.trim();
+
   renderListings();
-  resultsSection.scrollIntoView({behavior:"smooth",block:"start"});
+
+  resultsSection.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
 searchButton.addEventListener("click",runSearch);
 
 searchInput.addEventListener("keydown",event => {
-  if(event.key === "Enter") runSearch();
+  if(event.key === "Enter"){
+    runSearch();
+  }
 });
 
 /* FILTERS */
@@ -1622,46 +1886,72 @@ sortFilter.addEventListener("change",() => {
 
 nearbySortButton.addEventListener("click",() => {
   if(!userCoords) return;
+
   sortNearby = !sortNearby;
+
   nearbySortButton.textContent = sortNearby
     ? "Nearest listings first ✓"
     : "Sort nearest first";
+
   renderListings();
 });
 
 clearFiltersButton.addEventListener("click",() => {
   searchInput.value = "";
   searchTerm = "";
+
   locationFilter.value = "";
   subcategoryFilter.value = "";
   sortFilter.value = "newest";
+
   sortNearby = false;
+
   nearbySortButton.textContent = "Sort nearest first";
+
   renderListings();
 });
 
 /* MAP CONTROLS */
-locationButton.addEventListener("click",requestUserLocation);
+locationButton.addEventListener(
+  "click",
+  requestUserLocation
+);
 
 mapResetButton.addEventListener("click",() => {
-  if(map) map.setView(baseMapCenter,baseMapZoom);
+  if(map){
+    map.setView(baseMapCenter,baseMapZoom);
+  }
 });
 
 /* MODAL CONTROLS */
-$("modal-close").addEventListener("click",closeDetails);
+$("modal-close").addEventListener(
+  "click",
+  closeDetails
+);
 
 modalBackdrop.addEventListener("click",event => {
-  if(event.target === modalBackdrop) closeDetails();
+  if(event.target === modalBackdrop){
+    closeDetails();
+  }
 });
 
 document.addEventListener("keydown",event => {
-  if(event.key === "Escape") closeDetails();
+  if(event.key === "Escape"){
+    closeDetails();
+  }
 });
 
 /* START PAGE */
+const initialCategory = getRequestedCategory();
+
+// Set the correct category before loading listings
+setCategory(initialCategory,false);
+
+// Initialise map
 setupMap();
+
+// Load approved listings
 await loadListings();
-setCategory("property");
 
 });
 </script>
