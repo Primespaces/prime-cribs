@@ -7,7 +7,6 @@
 <title>TROVIA | Find It. Connect. Get It Done.</title>
 
 <meta name="description" content="Discover properties, products, services, equipment and taskers across Kenya with TROVIA.">
-
 <meta name="theme-color" content="#687653">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,6 +245,18 @@ button {
     align-items: flex-end;
     color: white;
     isolation: isolate;
+    cursor: pointer;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.category-card:focus-visible {
+    outline: 3px solid var(--olive);
+    outline-offset: 4px;
 }
 
 .category-card img {
@@ -297,12 +308,18 @@ button {
     gap: 22px;
 }
 
+/* WHOLE DISCOVER CARD IS CLICKABLE */
+
 .discovery-card {
+    display: block;
     background: white;
+    color: inherit;
+    text-decoration: none;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--border);
-    transition: .3s;
+    transition: transform .3s ease, box-shadow .3s ease;
+    cursor: pointer;
 }
 
 .discovery-card:hover {
@@ -310,11 +327,21 @@ button {
     box-shadow: var(--shadow);
 }
 
+.discovery-card:focus-visible {
+    outline: 3px solid var(--olive);
+    outline-offset: 4px;
+}
+
 .discovery-card img {
     width: 100%;
     height: 210px;
     object-fit: cover;
     display: block;
+    transition: transform .4s ease;
+}
+
+.discovery-card:hover img {
+    transform: scale(1.035);
 }
 
 .discovery-content {
@@ -340,7 +367,7 @@ button {
     font-size: 14px;
 }
 
-.text-link:hover {
+.discovery-card:hover .text-link {
     color: var(--olive-dark);
 }
 
@@ -759,7 +786,7 @@ footer {
 
 <header class="navbar">
 
-    <a href="index.html" class="logo">
+    <a href="index.html" class="logo" aria-label="TROVIA homepage">
         TROVIA<span>.</span>
     </a>
 
@@ -768,7 +795,8 @@ footer {
         id="menu-toggle"
         type="button"
         aria-label="Open navigation"
-        aria-expanded="false">
+        aria-expanded="false"
+        aria-controls="nav-links">
         ☰
     </button>
 
@@ -831,7 +859,7 @@ footer {
 
 <!-- CATEGORIES -->
 
-<section class="section">
+<section class="section" id="categories">
 
     <div class="container">
 
@@ -847,11 +875,14 @@ footer {
 
         <div class="category-grid">
 
-            <a href="marketplace.html?category=property" class="category-card">
+            <a href="marketplace.html?category=property"
+               class="category-card"
+               aria-label="Explore properties">
 
                 <img
                     src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=700&q=85"
-                    alt="Modern residential property">
+                    alt="Modern residential property"
+                    loading="lazy">
 
                 <div class="category-info">
                     <h3>Property</h3>
@@ -860,11 +891,14 @@ footer {
 
             </a>
 
-            <a href="marketplace.html?category=buy-sell" class="category-card">
+            <a href="marketplace.html?category=buy-sell"
+               class="category-card"
+               aria-label="Explore products for sale">
 
                 <img
                     src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85"
-                    alt="Fashion products for sale">
+                    alt="Fashion products for sale"
+                    loading="lazy">
 
                 <div class="category-info">
                     <h3>Buy &amp; Sell</h3>
@@ -873,11 +907,14 @@ footer {
 
             </a>
 
-            <a href="marketplace.html?category=services" class="category-card">
+            <a href="marketplace.html?category=services"
+               class="category-card"
+               aria-label="Explore services">
 
                 <img
                     src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=700&q=85"
-                    alt="Beauty and personal care services">
+                    alt="Beauty and personal care services"
+                    loading="lazy">
 
                 <div class="category-info">
                     <h3>Services</h3>
@@ -886,11 +923,14 @@ footer {
 
             </a>
 
-            <a href="marketplace.html?category=hire" class="category-card">
+            <a href="marketplace.html?category=hire"
+               class="category-card"
+               aria-label="Explore equipment for hire">
 
                 <img
                     src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&q=85"
-                    alt="Professional equipment">
+                    alt="Professional equipment"
+                    loading="lazy">
 
                 <div class="category-info">
                     <h3>Hire</h3>
@@ -899,11 +939,14 @@ footer {
 
             </a>
 
-            <a href="marketplace.html?category=taskers" class="category-card">
+            <a href="marketplace.html?category=taskers"
+               class="category-card"
+               aria-label="Find taskers">
 
                 <img
                     src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=85"
-                    alt="Home maintenance professional">
+                    alt="Home maintenance professional"
+                    loading="lazy">
 
                 <div class="category-info">
                     <h3>Taskers</h3>
@@ -920,7 +963,7 @@ footer {
 
 <!-- DISCOVER -->
 
-<section class="section discover-section">
+<section class="section discover-section" id="discover">
 
     <div class="container">
 
@@ -934,11 +977,16 @@ footer {
 
         <div class="discovery-grid">
 
-            <div class="discovery-card">
+            <!-- PROPERTY DISCOVERY CARD -->
+
+            <a href="marketplace.html?category=property"
+               class="discovery-card"
+               aria-label="Explore properties on TROVIA">
 
                 <img
                     src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85"
-                    alt="Beautiful modern home">
+                    alt="Beautiful modern home"
+                    loading="lazy">
 
                 <div class="discovery-content">
 
@@ -949,19 +997,24 @@ footer {
                         properties that match your needs.
                     </p>
 
-                    <a href="marketplace.html?category=property" class="text-link">
+                    <span class="text-link">
                         Explore properties →
-                    </a>
+                    </span>
 
                 </div>
 
-            </div>
+            </a>
 
-            <div class="discovery-card">
+            <!-- BUY AND SELL DISCOVERY CARD -->
+
+            <a href="marketplace.html?category=buy-sell"
+               class="discovery-card"
+               aria-label="Explore products on TROVIA">
 
                 <img
                     src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85"
-                    alt="Retail shopping">
+                    alt="Retail shopping"
+                    loading="lazy">
 
                 <div class="discovery-content">
 
@@ -972,19 +1025,24 @@ footer {
                         with sellers across Kenya.
                     </p>
 
-                    <a href="marketplace.html?category=buy-sell" class="text-link">
+                    <span class="text-link">
                         Explore products →
-                    </a>
+                    </span>
 
                 </div>
 
-            </div>
+            </a>
 
-            <div class="discovery-card">
+            <!-- SERVICES DISCOVERY CARD -->
+
+            <a href="marketplace.html?category=services"
+               class="discovery-card"
+               aria-label="Find service providers on TROVIA">
 
                 <img
                     src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85"
-                    alt="Professionals working together">
+                    alt="Professionals working together"
+                    loading="lazy">
 
                 <div class="discovery-content">
 
@@ -995,13 +1053,13 @@ footer {
                         ready to help you.
                     </p>
 
-                    <a href="marketplace.html?category=services" class="text-link">
+                    <span class="text-link">
                         Find services →
-                    </a>
+                    </span>
 
                 </div>
 
-            </div>
+            </a>
 
         </div>
 
@@ -1030,9 +1088,10 @@ footer {
             <input
                 type="text"
                 id="location"
-                placeholder="Enter location">
+                placeholder="Enter location"
+                aria-label="Property location">
 
-            <select id="listingType">
+            <select id="listingType" aria-label="Rent or buy">
 
                 <option value="">Rent or Buy</option>
                 <option value="rent">For Rent</option>
@@ -1040,7 +1099,7 @@ footer {
 
             </select>
 
-            <select id="houseType">
+            <select id="houseType" aria-label="Property type">
 
                 <option value="">Property type</option>
                 <option value="bedsitter">Bedsitter</option>
@@ -1051,7 +1110,7 @@ footer {
 
             </select>
 
-            <select id="sort-select">
+            <select id="sort-select" aria-label="Sort properties">
 
                 <option value="">Sort properties</option>
                 <option value="newest">Newest first</option>
@@ -1076,7 +1135,7 @@ footer {
 
 <!-- FAVOURITES -->
 
-<section class="section favourites-section">
+<section class="section favourites-section" id="favourites">
 
     <div class="container">
 
@@ -1161,7 +1220,7 @@ footer {
 
 <!-- LOCATIONS -->
 
-<section class="section">
+<section class="section" id="locations">
 
     <div class="container">
 
@@ -1181,7 +1240,8 @@ footer {
 
                 <img
                     src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=600&q=85"
-                    alt="Nairobi city">
+                    alt="Nairobi city"
+                    loading="lazy">
 
                 <h3>Nairobi</h3>
 
@@ -1191,7 +1251,8 @@ footer {
 
                 <img
                     src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=600&q=85"
-                    alt="Modern urban architecture">
+                    alt="Modern urban architecture"
+                    loading="lazy">
 
                 <h3>Kiambu</h3>
 
@@ -1201,7 +1262,8 @@ footer {
 
                 <img
                     src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=600&q=85"
-                    alt="Urban buildings">
+                    alt="Urban buildings"
+                    loading="lazy">
 
                 <h3>Thika</h3>
 
@@ -1211,7 +1273,8 @@ footer {
 
                 <img
                     src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=600&q=85"
-                    alt="City streets">
+                    alt="City streets"
+                    loading="lazy">
 
                 <h3>Across Kenya</h3>
 
@@ -1307,6 +1370,10 @@ footer {
 
                 <a href="marketplace.html?category=services">Services</a>
 
+                <a href="marketplace.html?category=hire">Hire</a>
+
+                <a href="marketplace.html?category=taskers">Taskers</a>
+
                 <a href="post.html">List an item</a>
 
             </div>
@@ -1349,6 +1416,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const menuToggle = document.getElementById('menu-toggle');
     const navLinks = document.getElementById('nav-links');
 
+    // MOBILE MENU
+
     if (menuToggle && navLinks) {
 
         menuToggle.addEventListener('click', function () {
@@ -1357,11 +1426,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
             menuToggle.textContent = isOpen ? '×' : '☰';
 
-            menuToggle.setAttribute('aria-expanded', isOpen);
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+
+            menuToggle.setAttribute(
+                'aria-label',
+                isOpen ? 'Close navigation' : 'Open navigation'
+            );
 
         });
 
-        document.querySelectorAll('.nav-links a').forEach(function (link) {
+        // Close menu after selecting a navigation link
+
+        navLinks.querySelectorAll('a').forEach(function (link) {
 
             link.addEventListener('click', function () {
 
@@ -1371,11 +1447,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 menuToggle.setAttribute('aria-expanded', 'false');
 
+                menuToggle.setAttribute('aria-label', 'Open navigation');
+
             });
 
         });
 
+        // Close menu using Escape key
+
+        document.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape') {
+
+                navLinks.classList.remove('active');
+
+                menuToggle.textContent = '☰';
+
+                menuToggle.setAttribute('aria-expanded', 'false');
+
+                menuToggle.setAttribute('aria-label', 'Open navigation');
+
+            }
+
+        });
+
     }
+
+    // AUTOMATIC COPYRIGHT YEAR
 
     const yearElement = document.getElementById('year');
 
