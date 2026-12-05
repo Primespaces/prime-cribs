@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
+:root{
   --olive:#66745A;
   --olive-dark:#536247;
   --olive-light:#E9EDE5;
@@ -26,88 +26,291 @@
   --shadow:0 8px 28px rgba(37,37,37,.045);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--ivory);color:var(--ink);font-family:"DM Sans",sans-serif;line-height:1.6}
+body{
+  margin:0;
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:"DM Sans",sans-serif;
+  line-height:1.6;
+}
 button,input,select,textarea{font-family:inherit}
 button{font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
-header{background:var(--white);border-bottom:1px solid var(--border);padding:15px max(4%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
-.logo{font-family:Manrope,sans-serif;font-weight:800;font-size:25px;letter-spacing:-1px;color:var(--ink);text-decoration:none}
+header{
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:15px max(4%,calc((100% - 1120px)/2));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.logo{
+  font-family:Manrope,sans-serif;
+  font-weight:800;
+  font-size:25px;
+  letter-spacing:-1px;
+  color:var(--ink);
+  text-decoration:none;
+}
 .logo span{color:var(--olive)}
 .header-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.header-links a{color:var(--ink);text-decoration:none;font-size:13px;font-weight:700}
+.header-links a{
+  color:var(--ink);
+  text-decoration:none;
+  font-size:13px;
+  font-weight:700;
+}
 .header-links a:hover{color:var(--olive)}
 .container{width:min(92%,1050px);margin:30px auto}
-.hero{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:36px;margin-bottom:23px}
-.hero-label{display:inline-block;background:var(--olive-light);color:var(--olive-dark);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:6px 11px;border-radius:30px;margin-bottom:13px}
-.hero h1{font-family:Manrope,sans-serif;font-size:clamp(27px,4vw,39px);line-height:1.2;letter-spacing:-1.2px;margin:0 0 12px}
+.hero{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:36px;
+  margin-bottom:23px;
+}
+.hero-label{
+  display:inline-block;
+  background:var(--olive-light);
+  color:var(--olive-dark);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  padding:6px 11px;
+  border-radius:30px;
+  margin-bottom:13px;
+}
+.hero h1{
+  font-family:Manrope,sans-serif;
+  font-size:clamp(27px,4vw,39px);
+  line-height:1.2;
+  letter-spacing:-1.2px;
+  margin:0 0 12px;
+}
 .hero h1 strong{color:var(--olive)}
 .hero p{color:var(--muted);max-width:650px;margin:0;font-size:15px}
-.panel{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.panel{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:26px;
+  margin-bottom:22px;
+  box-shadow:var(--shadow);
+}
 h2{font-family:Manrope,sans-serif;font-size:22px;letter-spacing:-.4px;margin:0 0 7px}
-h3{font-family:Manrope,sans-serif}
 .intro{color:var(--muted);font-size:14px;margin:0 0 21px}
-.tabs{display:flex;gap:9px;margin-bottom:20px;background:var(--ivory);padding:5px;border-radius:11px}
-.tab{flex:1;padding:12px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:8px;font-weight:800}
-.tab.active{background:var(--white);color:var(--olive-dark);border-color:var(--border);box-shadow:0 2px 7px rgba(0,0,0,.04)}
+.tabs{
+  display:flex;
+  gap:9px;
+  margin-bottom:20px;
+  background:var(--ivory);
+  padding:5px;
+  border-radius:11px;
+}
+.tab{
+  flex:1;
+  padding:12px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  border-radius:8px;
+  font-weight:800;
+}
+.tab.active{
+  background:var(--white);
+  color:var(--olive-dark);
+  border-color:var(--border);
+  box-shadow:0 2px 7px rgba(0,0,0,.04);
+}
 .field{margin-bottom:16px;min-width:0}
 label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:9px;font-size:14px;background:var(--white);color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(102,116,90,.12)}
+input,select,textarea{
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  font-size:14px;
+  background:var(--white);
+  color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--olive);
+  box-shadow:0 0 0 3px rgba(102,116,90,.12);
+}
 input::placeholder,textarea::placeholder{color:#A2A39B}
 textarea{min-height:120px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+input[type=file]{padding:11px}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
 .full{grid-column:1/-1}
-.primary{width:100%;padding:14px 18px;background:var(--olive);color:white;border:1px solid var(--olive);border-radius:9px;font-size:15px;transition:.2s}
-.primary:hover{background:var(--olive-dark);border-color:var(--olive-dark);transform:translateY(-1px)}
-.logout{padding:10px 16px;background:var(--white);color:var(--olive-dark);border:1px solid var(--border);border-radius:9px}
-.logout:hover{background:var(--olive-light)}
-.text-button{border:0;background:none;color:var(--olive);font-size:13px;font-weight:700;padding:10px 0}
+.primary{
+  width:100%;
+  padding:14px 18px;
+  background:var(--olive);
+  color:white;
+  border:1px solid var(--olive);
+  border-radius:9px;
+  font-size:15px;
+  transition:.2s;
+}
+.primary:hover{background:var(--olive-dark);border-color:var(--olive-dark)}
+.logout{
+  padding:10px 16px;
+  background:var(--white);
+  color:var(--olive-dark);
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+.text-button{
+  border:0;
+  background:none;
+  color:var(--olive);
+  font-size:13px;
+  font-weight:700;
+  padding:10px 0;
+}
 .text-button:hover{text-decoration:underline}
-.message{display:none;padding:13px 15px;border-radius:9px;margin:0 0 17px;font-size:13px;overflow-wrap:anywhere}
+.message{
+  display:none;
+  padding:13px 15px;
+  border-radius:9px;
+  margin:0 0 17px;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
 .message.success,.message.error,.message.info{display:block}
 .message.success{background:#E8F3EA;color:#267044}
 .message.error{background:#F8E9E7;color:#A33D3D}
 .message.info{background:var(--olive-light);color:var(--olive-dark)}
 .hidden{display:none!important}
 .small-note{font-size:12px;color:var(--muted);margin-top:7px}
-.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-.stat{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:19px}
-.stat strong{display:block;color:var(--olive);font-size:28px;font-family:Manrope,sans-serif}
+.dashboard-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-bottom:22px;
+}
+.stat{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:19px;
+}
+.stat strong{
+  display:block;
+  color:var(--olive);
+  font-size:28px;
+  font-family:Manrope,sans-serif;
+}
 .stat span{font-size:13px;color:var(--muted)}
-.listing{border:1px solid var(--border);border-radius:12px;padding:15px;margin-top:13px;display:grid;grid-template-columns:110px 1fr;gap:15px;background:var(--white);min-width:0}
-.listing img{width:110px;height:100px;object-fit:cover;border-radius:9px;background:var(--ivory)}
+.listing{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  margin-top:13px;
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:15px;
+  background:var(--white);
+  min-width:0;
+}
+.listing img{
+  width:110px;
+  height:100px;
+  object-fit:cover;
+  border-radius:9px;
+  background:var(--ivory);
+}
 .listing h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
 .listing p{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0}
-.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#F2EBDD;color:#80652D;font-size:11px;font-weight:800;margin:7px 0}
+.status{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#F2EBDD;
+  color:#80652D;
+  font-size:11px;
+  font-weight:800;
+  margin:7px 0;
+}
 .status.approved{background:#E8F3EA;color:#267044}
 .status.rejected{background:#F8E9E7;color:#A33D3D}
-.type-tag{display:inline-block;background:var(--olive-light);color:var(--olive-dark);padding:4px 8px;border-radius:20px;font-size:11px;font-weight:800;margin:5px 0}
+.type-tag{
+  display:inline-block;
+  background:var(--olive-light);
+  color:var(--olive-dark);
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:800;
+  margin:5px 0;
+}
 .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
-.photo-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
-.photo-preview img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:1px solid var(--border);background:var(--ivory)}
-.section-note{padding:13px 15px;background:var(--olive-light);border-radius:10px;color:var(--olive-dark);font-size:13px;margin-bottom:17px}
-footer{text-align:center;padding:27px 15px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);background:var(--white)}
+.photo-preview{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;
+  margin-top:12px;
+}
+.photo-preview img{
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--ivory);
+}
+.section-note{
+  padding:13px 15px;
+  background:var(--olive-light);
+  border-radius:10px;
+  color:var(--olive-dark);
+  font-size:13px;
+  margin-bottom:17px;
+}
+footer{
+  text-align:center;
+  padding:27px 15px;
+  color:var(--muted);
+  font-size:12px;
+  border-top:1px solid var(--border);
+  background:var(--white);
+}
 footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 @media(max-width:650px){
- header{padding:13px 4%}
- .logo{font-size:22px}
- .header-links{gap:11px}
- .header-links a{font-size:11px}
- .container{width:94%;margin:19px auto}
- .panel{padding:18px}
- .hero{padding:24px 20px}
- .form-grid{grid-template-columns:1fr;gap:0}
- .full{grid-column:auto}
- .stats{grid-template-columns:1fr}
- .listing{grid-template-columns:1fr}
- .listing img{width:100%;height:180px}
- .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
+  header{padding:13px 4%}
+  .logo{font-size:22px}
+  .header-links{gap:11px}
+  .header-links a{font-size:11px}
+  .container{width:94%;margin:19px auto}
+  .panel{padding:18px}
+  .hero{padding:24px 20px}
+  .form-grid{grid-template-columns:1fr;gap:0}
+  .full{grid-column:auto}
+  .stats{grid-template-columns:1fr}
+  .listing{grid-template-columns:1fr}
+  .listing img{width:100%;height:180px}
+  .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <a href="index.html" class="logo">TROVIA<span>.</span></a>
   <nav class="header-links">
@@ -117,19 +320,23 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 </header>
 
 <main class="container">
+
   <section class="hero">
     <span class="hero-label">TROVIA MARKETPLACE</span>
     <h1>Post It. <strong>Find Your People.</strong></h1>
     <p>List property, sell products, advertise services, offer items for hire or find people to help with tasks. Manage everything from one account.</p>
   </section>
 
+  <!-- ACCOUNT SECTION -->
   <section id="authSection" class="panel">
     <h2>Your TROVIA Account</h2>
     <p class="intro">Sign in or create an account to post and manage your listings.</p>
+
     <div class="tabs">
       <button class="tab active" id="loginTab" type="button">Login</button>
       <button class="tab" id="registerTab" type="button">Create Account</button>
     </div>
+
     <div id="authMessage" class="message" role="status"></div>
 
     <form id="loginForm">
@@ -137,10 +344,12 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
         <label for="loginEmail">Email Address</label>
         <input id="loginEmail" type="email" required autocomplete="email">
       </div>
+
       <div class="field">
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" required autocomplete="current-password">
       </div>
+
       <button class="primary" id="loginButton" type="submit">Login</button>
       <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
     </form>
@@ -150,24 +359,30 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
         <label for="fullName">Full Name</label>
         <input id="fullName" type="text" maxlength="120" required autocomplete="name">
       </div>
+
       <div class="field">
         <label for="registerEmail">Email Address</label>
         <input id="registerEmail" type="email" required autocomplete="email">
       </div>
+
       <div class="field">
         <label for="registerPassword">Create Password</label>
         <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password">
       </div>
+
       <div class="field">
         <label for="confirmPassword">Confirm Password</label>
         <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
       </div>
+
       <button class="primary" id="registerButton" type="submit">Create Account</button>
       <p class="small-note">If email confirmation is enabled, check your inbox after registration.</p>
     </form>
   </section>
 
+  <!-- DASHBOARD -->
   <section id="dashboard" class="hidden">
+
     <div class="dashboard-top">
       <div>
         <h2>My TROVIA Dashboard</h2>
@@ -179,17 +394,29 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
     <div id="dashboardMessage" class="message" role="status"></div>
 
     <div class="stats">
-      <div class="stat"><strong id="totalListings">0</strong><span>My Listings</span></div>
-      <div class="stat"><strong id="pendingListings">0</strong><span>Awaiting Approval</span></div>
-      <div class="stat"><strong id="approvedListings">0</strong><span>Approved Listings</span></div>
+      <div class="stat">
+        <strong id="totalListings">0</strong>
+        <span>My Listings</span>
+      </div>
+      <div class="stat">
+        <strong id="pendingListings">0</strong>
+        <span>Awaiting Approval</span>
+      </div>
+      <div class="stat">
+        <strong id="approvedListings">0</strong>
+        <span>Approved Listings</span>
+      </div>
     </div>
 
+    <!-- CREATE LISTING -->
     <section class="panel">
       <h2>Create a Listing</h2>
       <p class="intro">Choose what you want to post. The form will automatically show the relevant fields.</p>
 
       <form id="listingForm">
+
         <div class="form-grid">
+
           <div class="field full">
             <label for="mainCategory">What are you posting? *</label>
             <select id="mainCategory" required>
@@ -202,9 +429,15 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
             </select>
           </div>
 
+          <!-- PROPERTY FIELDS -->
           <div id="propertyFields" class="full hidden">
-            <div class="section-note">Property listings include houses, apartments, commercial spaces and land.</div>
+
+            <div class="section-note">
+              Property listings include houses, apartments, commercial spaces and land.
+            </div>
+
             <div class="form-grid">
+
               <div class="field">
                 <label for="propertyListingType">Property Listing Type *</label>
                 <select id="propertyListingType">
@@ -213,6 +446,7 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
                   <option value="sale">For Sale</option>
                 </select>
               </div>
+
               <div class="field">
                 <label for="propertyCategory">Property Category *</label>
                 <select id="propertyCategory">
@@ -222,49 +456,61 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
                   <option value="land">Land</option>
                 </select>
               </div>
+
               <div class="field">
                 <label for="houseType">Property Type *</label>
                 <input id="houseType" type="text" maxlength="100" placeholder="e.g. Bedsitter, apartment, office, plot">
               </div>
+
               <div class="field" id="bedroomsField">
                 <label for="bedrooms">Bedrooms</label>
                 <input id="bedrooms" type="number" min="0" max="100" step="1" placeholder="Number of bedrooms">
               </div>
+
               <div class="field">
                 <label for="propertyPrice">Rent / Selling Price (KSh) *</label>
                 <input id="propertyPrice" type="number" min="0" step="1" placeholder="Enter amount">
               </div>
+
               <div class="field">
                 <label for="whatsappNumber">WhatsApp Number *</label>
                 <input id="whatsappNumber" type="tel" maxlength="25" placeholder="e.g. 07XXXXXXXX">
               </div>
+
               <div class="field full">
                 <label for="propertyTitle">Property Title *</label>
-                <input id="propertyTitle" type="text" maxlength="150" placeholder="e.g. Modern 2-bedroom apartment in Ruiru">
+                <input id="propertyTitle" type="text" maxlength="150" placeholder="e.g. Modern 2-bedroom apartment">
               </div>
+
               <div class="field full">
                 <label for="propertyLocation">Property Location *</label>
                 <input id="propertyLocation" type="text" maxlength="150" placeholder="e.g. Kahawa Wendani, Ruiru">
               </div>
+
               <div class="field full">
                 <label for="propertyDescription">Property Description *</label>
                 <textarea id="propertyDescription" maxlength="3000" placeholder="Describe the property, amenities and important details..."></textarea>
               </div>
+
             </div>
           </div>
 
+          <!-- MARKETPLACE FIELDS -->
           <div id="marketplaceFields" class="full hidden">
             <div class="form-grid">
+
               <div class="field">
                 <label for="listingType">Listing Type *</label>
                 <select id="listingType" disabled>
                   <option value="">Choose listing type</option>
                 </select>
               </div>
+
               <div class="field">
                 <label for="listingPrice">Price / Budget (KSh)</label>
                 <input id="listingPrice" type="number" min="0" step="1" placeholder="Enter amount if applicable">
               </div>
+
               <div class="field">
                 <label for="priceType">Price Type</label>
                 <select id="priceType">
@@ -278,21 +524,26 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
                   <option value="contact">Contact for price</option>
                 </select>
               </div>
+
               <div class="field full">
                 <label for="listingTitle">Title *</label>
                 <input id="listingTitle" type="text" maxlength="150" placeholder="Give your listing a clear title">
               </div>
+
               <div class="field full">
                 <label for="listingLocation">Location / Area *</label>
                 <input id="listingLocation" type="text" maxlength="150" placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru">
               </div>
+
               <div class="field full">
                 <label for="listingDescription">Description *</label>
                 <textarea id="listingDescription" maxlength="3000" placeholder="Give clear details about your listing..."></textarea>
               </div>
+
             </div>
           </div>
 
+          <!-- PHOTOS -->
           <div id="photoFields" class="field full hidden">
             <label for="listingPhotos">Upload Photos (Maximum 5)</label>
             <input type="file" id="listingPhotos" accept="image/jpeg,image/png,image/webp" multiple>
@@ -300,17 +551,25 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
             <p id="photoCount" class="small-note"></p>
             <div id="photoPreview" class="photo-preview"></div>
           </div>
+
         </div>
 
-        <button class="primary" id="submitListingButton" type="submit">Submit Listing for Approval</button>
+        <button class="primary" id="submitListingButton" type="submit">
+          Submit Listing for Approval
+        </button>
+
       </form>
     </section>
 
+    <!-- USER LISTINGS -->
     <section class="panel">
       <h2>My Listings</h2>
       <p class="intro">Your property and marketplace listings will appear together here.</p>
-      <div id="myListings"><div class="empty">Your listings will appear here.</div></div>
+      <div id="myListings">
+        <div class="empty">Your listings will appear here.</div>
+      </div>
     </section>
+
   </section>
 </main>
 
@@ -321,6 +580,10 @@ footer strong{color:var(--olive);font-family:Manrope,sans-serif;font-size:16px}
 </footer>
 
 <script>
+/* =====================================================
+   TROVIA CONFIGURATION
+===================================================== */
+
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 
@@ -332,108 +595,170 @@ const STORAGE_BUCKET_CANDIDATES = [
 
 const MAX_PHOTOS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg","image/png","image/webp"];
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp"
+];
 
-if (!window.supabase?.createClient) {
+if(!window.supabase?.createClient){
   alert("Could not load Supabase. Check your internet connection and reload.");
   throw new Error("Supabase library did not load.");
 }
 
-const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
+  }
+);
 
 let currentUser = null;
 let previewUrls = [];
-let authEventBusy = false;
 
 const $ = id => document.getElementById(id);
+
 $("currentYear").textContent = new Date().getFullYear();
+
+/* =====================================================
+   GENERAL HELPERS
+===================================================== */
 
 function showMessage(element,message,type="info"){
   element.textContent = message;
   element.className = "message " + type;
 }
+
 function clearMessage(element){
   element.textContent = "";
   element.className = "message";
 }
+
 function friendlyError(error){
   const message = error?.message || "An unexpected error occurred.";
-  if(/bucket.*not found|bucket.*does not exist/i.test(message))
+
+  if(/bucket.*not found|bucket.*does not exist/i.test(message)){
     return "The photo storage bucket could not be found. Check the exact bucket ID in Supabase Storage.";
-  if(/row-level security|permission denied|not allowed/i.test(message))
+  }
+
+  if(/row-level security|permission denied|not allowed/i.test(message)){
     return "Supabase denied this action. Check the table or storage permissions.";
-  if(/does not exist|schema cache|could not find/i.test(message))
+  }
+
+  if(/does not exist|schema cache|could not find/i.test(message)){
     return "A database table or column could not be found. Check the table structure and column names.";
-  if(/email not confirmed/i.test(message))
+  }
+
+  if(/email not confirmed/i.test(message)){
     return "Your email has not been verified. Check your inbox and click the verification link.";
+  }
+
   return message;
 }
+
 function setLoading(button,loading,originalText){
   button.disabled = loading;
   button.textContent = loading ? "Please wait..." : originalText;
 }
+
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
-/* AUTH TABS */
+function formatPrice(value){
+  if(value===null || value===undefined || value===""){
+    return "Price not provided";
+  }
+
+  return "KSh " + Number(value).toLocaleString("en-KE");
+}
+
+function cleanPhone(value){
+  return String(value||"").trim();
+}
+
+/* =====================================================
+   AUTHENTICATION TABS
+===================================================== */
+
 function showLogin(){
   $("loginForm").classList.remove("hidden");
   $("registerForm").classList.add("hidden");
+
   $("loginTab").classList.add("active");
   $("registerTab").classList.remove("active");
+
   clearMessage($("authMessage"));
 }
+
 function showRegister(){
   $("registerForm").classList.remove("hidden");
   $("loginForm").classList.add("hidden");
+
   $("registerTab").classList.add("active");
   $("loginTab").classList.remove("active");
+
   clearMessage($("authMessage"));
 }
+
 $("loginTab").addEventListener("click",showLogin);
 $("registerTab").addEventListener("click",showRegister);
 
-/* REGISTER */
+/* =====================================================
+   REGISTRATION
+===================================================== */
+
 $("registerForm").addEventListener("submit",async event=>{
   event.preventDefault();
   clearMessage($("authMessage"));
 
-  const name=$("fullName").value.trim();
-  const email=$("registerEmail").value.trim();
-  const password=$("registerPassword").value;
-  const confirmation=$("confirmPassword").value;
-  const button=$("registerButton");
+  const name = $("fullName").value.trim();
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+  const confirmation = $("confirmPassword").value;
 
   if(password!==confirmation){
     showMessage($("authMessage"),"Your passwords do not match.","error");
     return;
   }
 
+  const button = $("registerButton");
   setLoading(button,true,"Create Account");
+
   try{
-    const redirectUrl=new URL("post.html",window.location.href).href;
-    const {data,error}=await client.auth.signUp({
-      email,password,
-      options:{emailRedirectTo:redirectUrl,data:{full_name:name}}
+    const {data,error} = await client.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{full_name:name}
+      }
     });
+
     if(error) throw error;
 
-    $("registerForm").reset();
-
     if(data.session && data.user){
-      currentUser=data.user;
-      showDashboard();
-      await loadListings();
-      showMessage($("dashboardMessage"),"Your account is ready.","success");
+      currentUser = data.user;
+      await showDashboard(currentUser);
     }else{
+      showMessage(
+        $("authMessage"),
+        "Account created. Check your email if verification is required, then sign in.",
+        "success"
+      );
       showLogin();
-      showMessage($("authMessage"),"Registration received. Check "+email+" for the verification link, then sign in.","success");
     }
+
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
@@ -441,21 +766,28 @@ $("registerForm").addEventListener("submit",async event=>{
   }
 });
 
-/* LOGIN */
+/* =====================================================
+   LOGIN
+===================================================== */
+
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
   clearMessage($("authMessage"));
-  const button=$("loginButton");
+
+  const button = $("loginButton");
   setLoading(button,true,"Login");
+
   try{
-    const {data,error}=await client.auth.signInWithPassword({
+    const {data,error} = await client.auth.signInWithPassword({
       email:$("loginEmail").value.trim(),
       password:$("loginPassword").value
     });
+
     if(error) throw error;
-    currentUser=data.user;
-    showDashboard();
-    await loadListings();
+
+    currentUser = data.user;
+    await showDashboard(currentUser);
+
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
@@ -463,437 +795,695 @@ $("loginForm").addEventListener("submit",async event=>{
   }
 });
 
-/* PASSWORD RESET */
+/* =====================================================
+   PASSWORD RESET
+===================================================== */
+
 $("forgotPassword").addEventListener("click",async()=>{
-  const email=$("loginEmail").value.trim();
+  const email = $("loginEmail").value.trim();
+
   if(!email){
-    showMessage($("authMessage"),"Enter your email address first.","error");
-    $("loginEmail").focus();
+    showMessage(
+      $("authMessage"),
+      "Enter your email address first.",
+      "error"
+    );
     return;
   }
+
   try{
-    const redirectUrl=new URL("post.html",window.location.href).href;
-    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});
+    const {error} = await client.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.href
+    });
+
     if(error) throw error;
-    showMessage($("authMessage"),"If the email belongs to an account, a password reset link will be sent. Check your inbox.","success");
+
+    showMessage(
+      $("authMessage"),
+      "Password reset instructions have been sent to your email.",
+      "success"
+    );
+
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }
 });
 
-/* DASHBOARD VISIBILITY */
-function showDashboard(){
-  $("authSection").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("welcomeText").textContent="Signed in as "+(currentUser?.email || "");
-  clearMessage($("authMessage"));
-}
-function showAuth(){
-  $("dashboard").classList.add("hidden");
-  $("authSection").classList.remove("hidden");
-  currentUser=null;
-}
-$("logoutButton").addEventListener("click",async()=>{
-  const {error}=await client.auth.signOut();
-  if(error){
-    showMessage($("dashboardMessage"),friendlyError(error),"error");
-    return;
-  }
-  showAuth();
-  showLogin();
-});
+/* =====================================================
+   LISTING CATEGORY OPTIONS
+===================================================== */
 
-/* DYNAMIC CATEGORY FORM */
-const categoryTypes = {
+const listingTypes = {
   "buy-sell":[
     ["sell","I want to sell"],
     ["buy","I want to buy"],
-    ["wanted","I am looking for a product"]
+    ["wanted","I am looking for something"]
   ],
-  "services":[
-    ["offer","I offer a service"],
-    ["wanted","I need a service"]
+
+  services:[
+    ["offer-service","I want to offer a service"],
+    ["need-service","I need a service"]
   ],
-  "hire":[
-    ["offer","I have an item available for hire"],
-    ["wanted","I want to hire an item"]
+
+  hire:[
+    ["offer-hire","I have an item available for hire"],
+    ["need-hire","I want to hire an item"]
   ],
-  "taskers":[
-    ["offer","I offer skills / task services"],
-    ["wanted","I need someone to do a task"]
+
+  taskers:[
+    ["offer-task","I offer skills or task services"],
+    ["need-task","I need someone to do a task"]
   ]
 };
 
+function setRequired(id,required){
+  $(id).required = required;
+}
+
 function updateCategoryForm(){
-  const category=$("mainCategory").value;
-  const isProperty=category==="property";
-  const isMarketplace=Object.prototype.hasOwnProperty.call(categoryTypes,category);
+  const category = $("mainCategory").value;
+
+  const isProperty = category==="property";
+  const isMarketplace = Boolean(category) && !isProperty;
 
   $("propertyFields").classList.toggle("hidden",!isProperty);
   $("marketplaceFields").classList.toggle("hidden",!isMarketplace);
-  $("photoFields").classList.toggle("hidden",!isProperty && !isMarketplace);
+  $("photoFields").classList.toggle("hidden",!category);
 
-  $("propertyListingType").required=isProperty;
-  $("propertyCategory").required=isProperty;
-  $("houseType").required=isProperty;
-  $("propertyPrice").required=isProperty;
-  $("whatsappNumber").required=isProperty;
-  $("propertyTitle").required=isProperty;
-  $("propertyLocation").required=isProperty;
-  $("propertyDescription").required=isProperty;
+  [
+    "propertyListingType",
+    "propertyCategory",
+    "houseType",
+    "propertyPrice",
+    "whatsappNumber",
+    "propertyTitle",
+    "propertyLocation",
+    "propertyDescription"
+  ].forEach(id=>setRequired(id,isProperty));
 
-  $("listingType").required=isMarketplace;
-  $("listingType").disabled=!isMarketplace;
-  $("listingTitle").required=isMarketplace;
-  $("listingLocation").required=isMarketplace;
-  $("listingDescription").required=isMarketplace;
+  [
+    "listingTitle",
+    "listingLocation",
+    "listingDescription"
+  ].forEach(id=>setRequired(id,isMarketplace));
 
-  $("bedroomsField").classList.toggle("hidden",$("propertyCategory").value!=="residential");
-  $("bedrooms").disabled=$("propertyCategory").value!=="residential";
+  $("listingType").required = isMarketplace;
+  $("listingType").disabled = !isMarketplace;
 
-  $("listingType").innerHTML='<option value="">Choose listing type</option>';
   if(isMarketplace){
-    categoryTypes[category].forEach(([value,label])=>{
-      const option=document.createElement("option");
-      option.value=value;
-      option.textContent=label;
-      $("listingType").appendChild(option);
-    });
+    const options = listingTypes[category] || [];
+
+    $("listingType").innerHTML =
+      '<option value="">Choose listing type</option>' +
+      options.map(([value,label])=>
+        `<option value="${value}">${escapeHTML(label)}</option>`
+      ).join("");
+
+  }else{
+    $("listingType").innerHTML =
+      '<option value="">Choose listing type</option>';
   }
 
-  clearMessage($("dashboardMessage"));
+  updatePropertyCategory();
 }
-$("mainCategory").addEventListener("change",updateCategoryForm);
-$("propertyCategory").addEventListener("change",()=>{
-  const residential=$("propertyCategory").value==="residential";
-  $("bedroomsField").classList.toggle("hidden",!residential);
-  $("bedrooms").disabled=!residential;
-  if(!residential) $("bedrooms").value="";
-});
 
-/* PHOTO PREVIEWS */
-function clearPreviews(){
-  previewUrls.forEach(url=>URL.revokeObjectURL(url));
-  previewUrls=[];
-  $("photoPreview").innerHTML="";
+function updatePropertyCategory(){
+  const category = $("propertyCategory").value;
+  const showBedrooms = category==="residential";
+
+  $("bedroomsField").classList.toggle("hidden",!showBedrooms);
+  $("bedrooms").required = false;
 }
-$("listingPhotos").addEventListener("change",function(){
-  clearPreviews();
-  const files=Array.from(this.files || []);
-  $("photoCount").textContent=files.length+" of "+MAX_PHOTOS+" photos selected";
+
+$("mainCategory").addEventListener("change",updateCategoryForm);
+$("propertyCategory").addEventListener("change",updatePropertyCategory);
+
+/* =====================================================
+   PHOTO PREVIEW
+===================================================== */
+
+function clearPhotoPreview(){
+  previewUrls.forEach(url=>URL.revokeObjectURL(url));
+  previewUrls = [];
+  $("photoPreview").innerHTML = "";
+}
+
+$("listingPhotos").addEventListener("change",()=>{
+  clearPhotoPreview();
+
+  const files = Array.from($("listingPhotos").files);
+  $("photoCount").textContent = "";
 
   if(files.length>MAX_PHOTOS){
-    showMessage($("dashboardMessage"),"You can upload a maximum of 5 photos.","error");
-    this.value="";
-    $("photoCount").textContent="";
+    $("listingPhotos").value = "";
+    $("photoCount").textContent = "Please select no more than 5 photos.";
     return;
   }
 
   for(const file of files){
     if(!ALLOWED_TYPES.includes(file.type)){
-      showMessage($("dashboardMessage"),"Only JPG, PNG and WebP photos are allowed.","error");
-      this.value="";
-      clearPreviews();
-      $("photoCount").textContent="";
+      $("listingPhotos").value = "";
+      $("photoCount").textContent = "Only JPG, PNG and WebP photos are allowed.";
       return;
     }
+
     if(file.size>MAX_FILE_SIZE){
-      showMessage($("dashboardMessage"),file.name+" is larger than 5 MB.","error");
-      this.value="";
-      clearPreviews();
-      $("photoCount").textContent="";
+      $("listingPhotos").value = "";
+      $("photoCount").textContent = "Each photo must be 5 MB or smaller.";
       return;
     }
-    const url=URL.createObjectURL(file);
-    previewUrls.push(url);
-    const img=document.createElement("img");
-    img.src=url;
-    img.alt="Selected listing photo";
-    $("photoPreview").appendChild(img);
   }
+
+  $("photoCount").textContent = files.length + " photo(s) selected.";
+
+  files.forEach(file=>{
+    const image = document.createElement("img");
+    const url = URL.createObjectURL(file);
+
+    previewUrls.push(url);
+    image.src = url;
+    image.alt = "Selected listing photo";
+
+    $("photoPreview").appendChild(image);
+  });
 });
 
-/* UPLOAD PHOTOS */
-async function uploadOnePhoto(file){
-  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
-  const path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"-"+safeName;
-  let lastError=null;
+/* =====================================================
+   PHOTO UPLOAD
+===================================================== */
 
-  for(const bucketName of STORAGE_BUCKET_CANDIDATES){
-    const {error}=await client.storage.from(bucketName).upload(path,file,{
-      cacheControl:"3600",upsert:false,contentType:file.type
-    });
+async function uploadListingPhotos(files,userId){
+  if(!files.length) return [];
 
-    if(!error){
-      const {data}=client.storage.from(bucketName).getPublicUrl(path);
-      if(!data?.publicUrl) throw new Error("Photo uploaded, but no public URL was returned. Check that the bucket is public.");
-      return data.publicUrl;
-    }
+  let lastError = null;
 
-    lastError=error;
-    if(!/bucket.*not found|bucket.*does not exist/i.test(error.message || "")){
-      throw new Error("Photo upload failed in bucket '"+bucketName+"': "+error.message);
+  for(const bucket of STORAGE_BUCKET_CANDIDATES){
+    const uploadedUrls = [];
+    let bucketFailed = false;
+
+    try{
+      for(const file of files){
+        const extension = file.name.split(".").pop().toLowerCase();
+        const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
+
+        const filePath =
+          userId + "/" +
+          Date.now() + "-" +
+          Math.random().toString(36).slice(2,10) +
+          "." + safeExtension;
+
+        const {error:uploadError} = await client.storage
+          .from(bucket)
+          .upload(filePath,file,{
+            cacheControl:"3600",
+            upsert:false,
+            contentType:file.type
+          });
+
+        if(uploadError){
+          lastError = uploadError;
+          bucketFailed = true;
+          break;
+        }
+
+        const {data:urlData} = client.storage
+          .from(bucket)
+          .getPublicUrl(filePath);
+
+        if(!urlData?.publicUrl){
+          throw new Error("Could not create a public photo URL.");
+        }
+
+        uploadedUrls.push(urlData.publicUrl);
+      }
+
+      if(!bucketFailed && uploadedUrls.length===files.length){
+        return uploadedUrls;
+      }
+
+    }catch(error){
+      lastError = error;
     }
   }
-  throw new Error(lastError?.message || "No matching storage bucket was found.");
-}
-async function uploadPhotos(files){
-  const urls=[];
-  for(const file of files) urls.push(await uploadOnePhoto(file));
-  return urls;
-}
 
-/* LISTING HELPERS */
-function statusLabel(status){
-  const s=String(status || "pending").toLowerCase();
-  if(s==="approved") return "Approved";
-  if(s==="rejected") return "Not approved";
-  return "Awaiting approval";
-}
-function getStatusClass(status){
-  const s=String(status || "pending").toLowerCase();
-  return s==="approved" ? "approved" : s==="rejected" ? "rejected" : "";
-}
-function formatPrice(price,priceType){
-  if(price==null || priceType==="contact") return "Contact for price";
-  return "KSh "+Number(price).toLocaleString("en-KE")+
-    (priceType==="negotiable" ? " (Negotiable)" : "");
-}
-function renderMarketplaceListing(item){
-  const photos=Array.isArray(item.photos) ? item.photos : [];
-  const image=photos.find(p=>typeof p==="string" && /^https?:\/\//i.test(p));
-  const description=String(item.description || "");
-  const typeMatch=description.match(/^\[Listing type: ([^\]]+)\]\s*/);
-  const cleanDescription=typeMatch ? description.replace(typeMatch[0],"") : description;
-
-  return `
-  <article class="listing">
-    ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.title || "Listing photo")}" loading="lazy">` : `<div class="empty">No photo</div>`}
-    <div>
-      <h3>${escapeHTML(item.title || "Untitled listing")}</h3>
-      <p>${escapeHTML(item.category_slug || "Marketplace")} · ${escapeHTML(item.location || "Location not specified")}</p>
-      ${typeMatch ? `<span class="type-tag">${escapeHTML(typeMatch[1])}</span>` : ""}
-      <p>${escapeHTML(formatPrice(item.price,item.price_type))}</p>
-      <p>${escapeHTML(cleanDescription)}</p>
-      <span class="status ${getStatusClass(item.status)}">${escapeHTML(statusLabel(item.status))}</span>
-    </div>
-  </article>`;
-}
-function renderPropertyListing(item){
-  const photos=Array.isArray(item.photo_urls) ? item.photo_urls : [];
-  const image=photos.find(p=>typeof p==="string" && /^https?:\/\//i.test(p)) || item.photo_url;
-  const type=String(item.listing_type || "").toLowerCase();
-  const price=type==="rent" ? item.rent : item.sale_price;
-  const status=item.is_approved===true ? "approved" : "pending";
-  const priceLabel=price==null ? "Contact for price" : "KSh "+Number(price).toLocaleString("en-KE")+(type==="rent" ? " / month" : "");
-
-  return `
-  <article class="listing">
-    ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.title || "Property photo")}" loading="lazy">` : `<div class="empty">No photo</div>`}
-    <div>
-      <h3>${escapeHTML(item.title || "Untitled property")}</h3>
-      <p>Property · ${escapeHTML(item.location || "Location not specified")}</p>
-      <span class="type-tag">${type==="rent" ? "For Rent" : type==="sale" ? "For Sale" : "Property"}</span>
-      <p>${escapeHTML(priceLabel)}</p>
-      <p>${escapeHTML(item.description || "")}</p>
-      <span class="status ${getStatusClass(status)}">${statusLabel(status)}</span>
-    </div>
-  </article>`;
+  throw new Error(
+    "Photo upload failed. Check the exact Storage bucket ID and its upload permissions in Supabase. Details: " +
+    (lastError?.message || "No available bucket accepted the photos.")
+  );
 }
 
-/* LOAD BOTH LISTING TABLES */
-async function loadListings(){
-  if(!currentUser) return;
-  $("myListings").innerHTML='<div class="empty">Loading your listings...</div>';
+/* =====================================================
+   PROPERTY SUBMISSION
+===================================================== */
 
-  try{
-    const [marketResult,propertyResult]=await Promise.all([
-      client.from("marketplace_listings").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false}),
-      client.from("properties").select("*").eq("owner_id",currentUser.id).order("created_at",{ascending:false})
-    ]);
+async function submitProperty(files){
+  const listingType = $("propertyListingType").value;
+  const category = $("propertyCategory").value;
+  const houseType = $("houseType").value.trim();
+  const bedroomsValue = $("bedrooms").value;
 
-    if(marketResult.error) throw new Error("Marketplace listings: "+marketResult.error.message);
-    if(propertyResult.error) throw new Error("Property listings: "+propertyResult.error.message);
+  const price = Number($("propertyPrice").value);
+  const title = $("propertyTitle").value.trim();
+  const location = $("propertyLocation").value.trim();
+  const description = $("propertyDescription").value.trim();
+  const whatsapp = cleanPhone($("whatsappNumber").value);
 
-    const marketplace=marketResult.data || [];
-    const properties=propertyResult.data || [];
-
-    const all=[
-      ...marketplace.map(item=>({...item,_kind:"marketplace"})),
-      ...properties.map(item=>({...item,_kind:"property"}))
-    ].sort((a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0));
-
-    const approvedMarketplace=marketplace.filter(x=>String(x.status || "").toLowerCase()==="approved").length;
-    const pendingMarketplace=marketplace.filter(x=>!["approved","rejected"].includes(String(x.status || "").toLowerCase())).length;
-    const approvedProperties=properties.filter(x=>x.is_approved===true).length;
-    const pendingProperties=properties.filter(x=>x.is_approved!==true).length;
-
-    $("totalListings").textContent=all.length;
-    $("approvedListings").textContent=approvedMarketplace+approvedProperties;
-    $("pendingListings").textContent=pendingMarketplace+pendingProperties;
-
-    $("myListings").innerHTML=all.length
-      ? all.map(item=>item._kind==="property" ? renderPropertyListing(item) : renderMarketplaceListing(item)).join("")
-      : '<div class="empty">You have not posted any listings yet.</div>';
-
-  }catch(error){
-    $("myListings").innerHTML='<div class="empty">Could not load your listings: '+escapeHTML(friendlyError(error))+'</div>';
+  if(!listingType || !category || !houseType || !title ||
+     !location || !description || !whatsapp || !price){
+    throw new Error("Please complete all required property fields.");
   }
+
+  if(!Number.isFinite(price) || price<=0){
+    throw new Error("Enter a valid property price.");
+  }
+
+  let photoUrls = [];
+
+  if(files.length){
+    photoUrls = await uploadListingPhotos(files,currentUser.id);
+  }
+
+  const propertyData = {
+    owner_id:currentUser.id,
+    title,
+    location,
+    house_type:houseType,
+    rent:listingType==="rent" ? price : null,
+    sale_price:listingType==="sale" ? price : null,
+    bedrooms:category==="residential" && bedroomsValue!=="" ? Number(bedroomsValue) : null,
+    description,
+    photo_url:photoUrls[0] || null,
+    photo_urls:photoUrls,
+    whatsapp_number:whatsapp,
+    is_approved:false,
+    listing_type:listingType,
+    property_category:category
+  };
+
+  const {error} = await client
+    .from("properties")
+    .insert(propertyData);
+
+  if(error) throw error;
 }
 
-/* VALIDATE AND SUBMIT */
+/* =====================================================
+   MARKETPLACE SUBMISSION
+===================================================== */
+
+async function submitMarketplaceListing(files){
+  const category = $("mainCategory").value;
+  const listingType = $("listingType").value;
+
+  const title = $("listingTitle").value.trim();
+  const location = $("listingLocation").value.trim();
+  const description = $("listingDescription").value.trim();
+
+  const priceValue = $("listingPrice").value;
+  const price = priceValue==="" ? null : Number(priceValue);
+  const priceType = $("priceType").value;
+
+  if(!listingType || !title || !location || !description){
+    throw new Error("Please complete all required marketplace fields.");
+  }
+
+  if(price!==null && (!Number.isFinite(price) || price<0)){
+    throw new Error("Enter a valid price or budget.");
+  }
+
+  let photoUrls = [];
+
+  if(files.length){
+    photoUrls = await uploadListingPhotos(files,currentUser.id);
+  }
+
+  const fullDescription =
+    "[Listing type: " + listingType + "]\n\n" + description;
+
+  const listingData = {
+    owner_id:currentUser.id,
+    category_slug:category,
+    title,
+    description:fullDescription,
+    price,
+    price_type:priceType,
+    location,
+    photos:photoUrls,
+    status:"pending"
+  };
+
+  const {error} = await client
+    .from("marketplace_listings")
+    .insert(listingData);
+
+  if(error) throw error;
+}
+
+/* =====================================================
+   MAIN LISTING SUBMISSION
+===================================================== */
+
 $("listingForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  clearMessage($("dashboardMessage"));
 
   if(!currentUser){
-    showAuth();
-    showMessage($("authMessage"),"Please sign in before submitting a listing.","error");
+    showMessage(
+      $("dashboardMessage"),
+      "Please sign in before submitting a listing.",
+      "error"
+    );
     return;
   }
 
-  const category=$("mainCategory").value;
-  const isProperty=category==="property";
-  const isMarketplace=Object.prototype.hasOwnProperty.call(categoryTypes,category);
-  const files=Array.from($("listingPhotos").files || []);
+  clearMessage($("dashboardMessage"));
 
-  if(!isProperty && !isMarketplace){
-    showMessage($("dashboardMessage"),"Choose a listing category first.","error");
+  const category = $("mainCategory").value;
+
+  if(!category){
+    showMessage(
+      $("dashboardMessage"),
+      "Choose a listing category first.",
+      "error"
+    );
     return;
   }
-  if(files.length>MAX_PHOTOS || files.some(f=>!ALLOWED_TYPES.includes(f.type) || f.size>MAX_FILE_SIZE)){
-    showMessage($("dashboardMessage"),"Check your photos. Use up to 5 JPG, PNG or WebP images, each no larger than 5 MB.","error");
+
+  const files = Array.from($("listingPhotos").files);
+
+  if(files.length>MAX_PHOTOS){
+    showMessage($("dashboardMessage"),"You can upload a maximum of 5 photos.","error");
     return;
   }
 
-  const button=$("submitListingButton");
+  for(const file of files){
+    if(!ALLOWED_TYPES.includes(file.type)){
+      showMessage($("dashboardMessage"),"One of your photos has an unsupported format.","error");
+      return;
+    }
+
+    if(file.size>MAX_FILE_SIZE){
+      showMessage($("dashboardMessage"),"Each photo must be 5 MB or smaller.","error");
+      return;
+    }
+  }
+
+  const button = $("submitListingButton");
   setLoading(button,true,"Submit Listing for Approval");
 
   try{
-    const photoUrls=files.length ? await uploadPhotos(files) : [];
-
-    if(isProperty){
-      const listingType=$("propertyListingType").value;
-      const propertyCategory=$("propertyCategory").value;
-      const houseType=$("houseType").value.trim();
-      const title=$("propertyTitle").value.trim();
-      const location=$("propertyLocation").value.trim();
-      const description=$("propertyDescription").value.trim();
-      const whatsapp=$("whatsappNumber").value.trim();
-      const rawPrice=$("propertyPrice").value.trim();
-      const bedroomValue=$("bedrooms").value.trim();
-
-      if(!listingType || !propertyCategory || !houseType || !title || !location || !description || !whatsapp || rawPrice===""){
-        throw new Error("Complete all required property fields, including the WhatsApp number and price.");
-      }
-      if(!/^[0-9+\s()-]{7,25}$/.test(whatsapp)){
-        throw new Error("Enter a valid WhatsApp number.");
-      }
-      const price=Number(rawPrice);
-      if(!Number.isFinite(price) || price<0) throw new Error("Enter a valid property price.");
-      if(propertyCategory==="residential" && bedroomValue!=="" && (!Number.isInteger(Number(bedroomValue)) || Number(bedroomValue)<0)){
-        throw new Error("Enter a valid number of bedrooms.");
-      }
-
-      const propertyPayload={
-        owner_id:currentUser.id,
-        title,
-        location,
-        house_type:houseType,
-        bedrooms:propertyCategory==="residential" && bedroomValue!=="" ? Number(bedroomValue) : null,
-        description,
-        whatsapp_number:whatsapp,
-        is_approved:false,
-        listing_type:listingType,
-        property_category:propertyCategory,
-        rent:listingType==="rent" ? price : null,
-        sale_price:listingType==="sale" ? price : null,
-        photo_url:photoUrls[0] || null,
-        photo_urls:photoUrls
-      };
-
-      const {error}=await client.from("properties").insert(propertyPayload);
-      if(error) throw error;
-
+    if(category==="property"){
+      await submitProperty(files);
     }else{
-      const listingType=$("listingType").value;
-      const title=$("listingTitle").value.trim();
-      const location=$("listingLocation").value.trim();
-      const description=$("listingDescription").value.trim();
-      const rawPrice=$("listingPrice").value.trim();
-      const price=rawPrice==="" ? null : Number(rawPrice);
-
-      if(!listingType || !title || !location || !description){
-        throw new Error("Complete all required marketplace listing fields.");
-      }
-      if(rawPrice!=="" && (!Number.isFinite(price) || price<0)){
-        throw new Error("Enter a valid price or leave the price field blank.");
-      }
-
-      const typeLabel=$("listingType").selectedOptions[0].textContent;
-      const marketplacePayload={
-        owner_id:currentUser.id,
-        category_slug:category,
-        title,
-        description:"[Listing type: "+typeLabel+"]\n\n"+description,
-        price,
-        price_type:$("priceType").value,
-        location,
-        photos:photoUrls,
-        status:"pending"
-      };
-
-      const {error}=await client.from("marketplace_listings").insert(marketplacePayload);
-      if(error) throw error;
+      await submitMarketplaceListing(files);
     }
 
+    showMessage(
+      $("dashboardMessage"),
+      "Your listing has been submitted successfully and is awaiting approval.",
+      "success"
+    );
+
     $("listingForm").reset();
-    clearPreviews();
-    $("photoCount").textContent="";
+    clearPhotoPreview();
+    $("photoCount").textContent = "";
     updateCategoryForm();
 
-    showMessage($("dashboardMessage"),"Your listing has been submitted and is awaiting administrator approval.","success");
-    await loadListings();
+    await loadMyListings();
 
   }catch(error){
-    showMessage($("dashboardMessage"),friendlyError(error),"error");
+    showMessage(
+      $("dashboardMessage"),
+      friendlyError(error),
+      "error"
+    );
   }finally{
     setLoading(button,false,"Submit Listing for Approval");
   }
 });
 
-/* INITIALISE */
+/* =====================================================
+   DASHBOARD
+===================================================== */
+
+async function showDashboard(user){
+  currentUser = user;
+
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  const name =
+    user.user_metadata?.full_name ||
+    user.email ||
+    "TROVIA member";
+
+  $("welcomeText").textContent = "Welcome, " + name + ".";
+
+  await loadMyListings();
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =====================================================
+   LOAD USER LISTINGS
+===================================================== */
+
+async function loadMyListings(){
+  if(!currentUser) return;
+
+  const container = $("myListings");
+
+  container.innerHTML = '<div class="empty">Loading your listings...</div>';
+
+  try{
+    const [propertyResult,marketplaceResult] = await Promise.all([
+      client
+        .from("properties")
+        .select("*")
+        .eq("owner_id",currentUser.id)
+        .order("created_at",{ascending:false}),
+
+      client
+        .from("marketplace_listings")
+        .select("*")
+        .eq("owner_id",currentUser.id)
+        .order("created_at",{ascending:false})
+    ]);
+
+    if(propertyResult.error) throw propertyResult.error;
+    if(marketplaceResult.error) throw marketplaceResult.error;
+
+    const properties = (propertyResult.data || []).map(item=>({
+      ...item,
+      recordType:"property",
+      approved:item.is_approved===true
+    }));
+
+    const marketplace = (marketplaceResult.data || []).map(item=>({
+      ...item,
+      recordType:"marketplace",
+      approved:item.status==="approved"
+    }));
+
+    const allListings = [...properties,...marketplace].sort((a,b)=>
+      new Date(b.created_at || 0)-new Date(a.created_at || 0)
+    );
+
+    const total = allListings.length;
+    const approved = allListings.filter(item=>item.approved).length;
+    const pending = allListings.filter(item=>
+      !item.approved &&
+      item.status!=="rejected" &&
+      item.is_approved!==false ? true :
+      (!item.approved && item.recordType==="property")
+    ).length;
+
+    $("totalListings").textContent = total;
+    $("approvedListings").textContent = approved;
+    $("pendingListings").textContent = pending;
+
+    if(!allListings.length){
+      container.innerHTML =
+        '<div class="empty">You have not posted any listings yet.</div>';
+      return;
+    }
+
+    container.innerHTML = allListings.map(renderListing).join("");
+
+  }catch(error){
+    container.innerHTML =
+      '<div class="empty">Could not load your listings: ' +
+      escapeHTML(friendlyError(error)) +
+      '</div>';
+  }
+}
+
+/* =====================================================
+   RENDER DASHBOARD LISTINGS
+===================================================== */
+
+function renderListing(item){
+  const isProperty = item.recordType==="property";
+
+  const title = item.title || "Untitled listing";
+  const location = item.location || "Location not provided";
+
+  const photos = isProperty
+    ? (Array.isArray(item.photo_urls) ? item.photo_urls : [])
+    : (Array.isArray(item.photos) ? item.photos : []);
+
+  const imageUrl = photos[0] || (isProperty ? item.photo_url : null);
+
+  let status = "Pending approval";
+  let statusClass = "";
+
+  if(isProperty){
+    if(item.is_approved===true){
+      status = "Approved";
+      statusClass = "approved";
+    }
+  }else{
+    if(item.status==="approved"){
+      status = "Approved";
+      statusClass = "approved";
+    }else if(item.status==="rejected"){
+      status = "Rejected";
+      statusClass = "rejected";
+    }
+  }
+
+  let price = "Price not provided";
+
+  if(isProperty){
+    if(item.listing_type==="rent"){
+      price = formatPrice(item.rent) + " / rent";
+    }else{
+      price = formatPrice(item.sale_price);
+    }
+  }else{
+    price = formatPrice(item.price);
+  }
+
+  const typeLabel = isProperty
+    ? "Property"
+    : (item.category_slug || "Marketplace");
+
+  let listingTypeLabel = "";
+
+  if(!isProperty && item.description){
+    const match = item.description.match(/^\[Listing type: ([^\]]+)\]/);
+    if(match) listingTypeLabel = match[1];
+  }
+
+  return `
+    <article class="listing">
+      ${
+        imageUrl
+        ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(title)}" loading="lazy">`
+        : `<div class="empty">No photo</div>`
+      }
+
+      <div>
+        <h3>${escapeHTML(title)}</h3>
+
+        <span class="type-tag">${escapeHTML(typeLabel)}</span>
+
+        ${
+          listingTypeLabel
+          ? `<span class="type-tag">${escapeHTML(listingTypeLabel)}</span>`
+          : ""
+        }
+
+        <p>${escapeHTML(location)}</p>
+        <p><strong>${escapeHTML(price)}</strong></p>
+        <span class="status ${statusClass}">${escapeHTML(status)}</span>
+      </div>
+    </article>
+  `;
+}
+
+/* =====================================================
+   SIGN OUT
+===================================================== */
+
+$("logoutButton").addEventListener("click",async()=>{
+  const button = $("logoutButton");
+  button.disabled = true;
+
+  try{
+    const {error} = await client.auth.signOut();
+
+    if(error) throw error;
+
+    currentUser = null;
+
+    $("dashboard").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
+
+    $("listingForm").reset();
+    clearPhotoPreview();
+    updateCategoryForm();
+    showLogin();
+
+    window.scrollTo({top:0,behavior:"smooth"});
+
+  }catch(error){
+    showMessage(
+      $("dashboardMessage"),
+      friendlyError(error),
+      "error"
+    );
+  }finally{
+    button.disabled = false;
+  }
+});
+
+/* =====================================================
+   AUTH SESSION RESTORE
+===================================================== */
+
 async function initialise(){
   try{
-    const {data,error}=await client.auth.getSession();
+    const {data,error} = await client.auth.getSession();
+
     if(error) throw error;
 
     if(data.session?.user){
-      currentUser=data.session.user;
-      showDashboard();
-      await loadListings();
+      await showDashboard(data.session.user);
     }else{
-      showAuth();
+      $("authSection").classList.remove("hidden");
+      $("dashboard").classList.add("hidden");
     }
+
   }catch(error){
-    showMessage($("authMessage"),friendlyError(error),"error");
+    showMessage(
+      $("authMessage"),
+      "Could not restore your session. Please sign in again. " +
+      friendlyError(error),
+      "error"
+    );
   }
 }
 
 client.auth.onAuthStateChange((event,session)=>{
-  if(authEventBusy) return;
+  if(event==="SIGNED_OUT"){
+    currentUser = null;
+    $("dashboard").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
+    showLogin();
+  }
 
-  if(session?.user && !currentUser){
-    currentUser=session.user;
-    showDashboard();
-    loadListings();
-  }else if(!session?.user && currentUser){
-    showAuth();
+  if(event==="SIGNED_IN" && session?.user){
+    currentUser = session.user;
   }
 });
 
+/* =====================================================
+   INITIAL PAGE SETUP
+===================================================== */
+
 updateCategoryForm();
 initialise();
+
 </script>
 </body>
 </html>
