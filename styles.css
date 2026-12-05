@@ -1,30 +1,30 @@
 /* =========================================================
-   TROVIA — PREMIUM WHITE MARKETPLACE
+   TROVIA — MODERN ORANGE & WHITE MARKETPLACE
    Find It. Connect. Get It Done.
-   White | Charcoal | Soft Grey | Electric Orange
+   Pure White | Bright Orange | Golden Accents | Charcoal
 ========================================================= */
 
 :root {
-    --white: #ffffff;
-    --background: #ffffff;
-    --surface: #f7f7f7;
-    --surface-two: #f1f1f1;
+    --white: #FFFFFF;
+    --background: #FFFFFF;
+    --surface: #FFF3EA;
+    --surface-two: #FFF8F3;
 
-    --orange: #ff7139;
-    --orange-dark: #ed5927;
-    --amber: #ffc66b;
+    --orange: #FF6B35;
+    --orange-dark: #E95424;
+    --amber: #FFC857;
 
-    --black: #202020;
-    --dark: #292929;
+    --black: #252525;
+    --dark: #303030;
     --text: #414141;
     --muted: #777777;
     --light-text: #999999;
 
-    --border: #eaeaea;
-    --border-dark: #dddddd;
+    --border: #EEEEEE;
+    --border-dark: #E3E3E3;
 
-    --shadow: 0 10px 35px rgba(0,0,0,.055);
-    --shadow-hover: 0 18px 45px rgba(0,0,0,.10);
+    --shadow: 0 10px 35px rgba(37, 37, 37, .06);
+    --shadow-hover: 0 18px 45px rgba(37, 37, 37, .12);
 
     --radius: 16px;
     --container: 1440px;
@@ -51,7 +51,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
     font: inherit;
 }
 
@@ -192,7 +193,7 @@ img {
     background: var(--orange);
     color: var(--white);
     padding: 12px 20px;
-    border-radius: 8px;
+    border-radius: 9px;
     transition: background .2s, transform .2s;
 }
 
@@ -229,9 +230,9 @@ img {
     overflow: hidden;
 
     background:
-        radial-gradient(ellipse at 85% 20%, rgba(255,113,57,.075), transparent 35%),
-        radial-gradient(ellipse at 10% 90%, rgba(255,198,107,.10), transparent 32%),
-        #ffffff;
+        radial-gradient(ellipse at 85% 20%, rgba(255,107,53,.11), transparent 35%),
+        radial-gradient(ellipse at 10% 90%, rgba(255,200,87,.15), transparent 32%),
+        #FFFFFF;
 }
 
 .hero-content {
@@ -244,9 +245,9 @@ img {
 .hero-tag {
     display: inline-block;
     padding: 9px 16px;
-    border: 1px solid #f5d4c7;
+    border: 1px solid #FFD7C7;
     border-radius: 30px;
-    background: #fff6f1;
+    background: var(--surface);
     color: var(--orange-dark);
     font-size: 10px;
     font-weight: 800;
@@ -283,7 +284,7 @@ img {
 
 .hero-orbit {
     position: absolute;
-    border: 1px solid rgba(255,113,57,.09);
+    border: 1px solid rgba(255,107,53,.15);
     border-radius: 50%;
 }
 
@@ -308,7 +309,7 @@ img {
     right: 10%;
     bottom: 5%;
     background: var(--orange);
-    opacity: .06;
+    opacity: .12;
     filter: blur(55px);
     border-radius: 50%;
 }
@@ -372,7 +373,7 @@ img {
     background: var(--orange);
     color: var(--white);
     padding: 14px 21px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 800;
     text-decoration: none;
@@ -532,7 +533,7 @@ img {
     height: 28px;
     display: grid;
     place-items: center;
-    background: rgba(255,255,255,.9);
+    background: rgba(255,255,255,.94);
     border-radius: 50%;
     color: var(--orange-dark);
     font-size: 15px;
@@ -686,8 +687,8 @@ img {
     padding: 75px 0;
     background: var(--surface);
     color: var(--black);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid #FFE2D5;
+    border-bottom: 1px solid #FFE2D5;
 }
 
 .property-intro {
@@ -856,9 +857,9 @@ img {
 .property-tag {
     display: inline-block;
     padding: 6px 10px;
-    border: 1px solid #f5d4c7;
+    border: 1px solid #FFD7C7;
     border-radius: 6px;
-    background: #fff6f1;
+    background: var(--surface);
     color: var(--orange-dark);
     font-size: 10px;
     font-weight: 800;
@@ -892,7 +893,7 @@ img {
     text-align: center;
     border: 1px solid var(--border);
     border-radius: 13px;
-    background: var(--surface);
+    background: var(--surface-two);
 }
 
 .search-status h3,
@@ -929,7 +930,7 @@ img {
     padding: 25px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: var(--surface);
+    background: var(--surface-two);
     color: var(--muted);
     font-size: 13px;
 }
@@ -941,7 +942,7 @@ img {
 
 .why-plug-section {
     padding: 85px 0;
-    background: #fafafa;
+    background: #FFFAF6;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
 }
@@ -1039,7 +1040,7 @@ img {
 .location-list span:hover {
     color: var(--orange-dark);
     border-color: var(--orange);
-    background: #fff8f4;
+    background: var(--surface);
 }
 
 
@@ -1049,7 +1050,7 @@ img {
 
 .grow-section {
     padding: 90px 0;
-    background: var(--surface);
+    background: var(--surface-two);
     color: var(--black);
     border-top: 1px solid var(--border);
 }
@@ -1103,7 +1104,7 @@ img {
     position: absolute;
     width: 170px;
     height: 170px;
-    border: 1px solid rgba(255,113,57,.12);
+    border: 1px solid rgba(255,107,53,.19);
     border-radius: 50%;
     right: -65px;
     top: -80px;
@@ -1136,7 +1137,7 @@ img {
     place-items: center;
     width: 34px;
     height: 34px;
-    border: 1px solid #f5d4c7;
+    border: 1px solid #FFD7C7;
     border-radius: 50%;
     color: var(--orange);
     font-size: 17px;
@@ -1246,7 +1247,7 @@ img {
 
 .main-footer {
     padding: 65px 6% 20px;
-    background: #f7f7f7;
+    background: #FFF5EE;
     color: var(--black);
     border-top: 1px solid var(--border);
 }
@@ -1316,6 +1317,29 @@ img {
     gap: 15px;
     color: var(--muted);
     font-size: 11px;
+}
+
+
+/* =========================================================
+   GENERAL BUTTON AND FORM CONSISTENCY
+========================================================= */
+
+button,
+input,
+select,
+textarea {
+    accent-color: var(--orange);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--orange);
 }
 
 
@@ -1674,7 +1698,8 @@ img {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
     outline: 2px solid var(--orange);
     outline-offset: 4px;
 }
