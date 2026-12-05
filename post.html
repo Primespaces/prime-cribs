@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Post a Listing | TROVIA</title>
-<meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA. Find it. Connect. Get it done.">
-<meta name="theme-color" content="#FF6B35">
+<meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA.">
+<meta name="theme-color" content="#66745A">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,55 +16,41 @@
 
 <style>
 :root{
-  --orange:#FF6B35;
-  --orange-dark:#E95424;
-  --orange-soft:#FFF0E8;
-  --gold:#FFC857;
-  --cream:#FFF9F5;
   --white:#FFFFFF;
+  --background:#FFFFFF;
+  --surface:#F5F4EF;
+  --surface-two:#EEEDE6;
+  --olive:#66745A;
+  --olive-dark:#536247;
+  --sage:#A0A98F;
+  --sage-light:#E9EDE4;
   --ink:#252525;
-  --muted:#777777;
-  --border:#F0E2DA;
-  --green:#267044;
+  --muted:#77776F;
+  --border:#E8E7DF;
+  --green:#25D366;
+  --green-dark:#168A42;
   --red:#A33D3D;
-  --shadow:0 12px 35px rgba(233,84,36,.07);
-  --shadow-hover:0 18px 40px rgba(233,84,36,.12);
+  --shadow:0 10px 30px rgba(37,37,37,.045);
+  --shadow-hover:0 15px 35px rgba(37,37,37,.075);
   --radius:16px;
 }
 
-*{
-  box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
-html{
-  scroll-behavior:smooth;
-}
+html{scroll-behavior:smooth}
 
 body{
   margin:0;
-  background:var(--cream);
+  background:var(--background);
   color:var(--ink);
   font-family:"DM Sans",sans-serif;
   line-height:1.6;
 }
 
-button,input,select,textarea{
-  font-family:inherit;
-}
-
-button{
-  font-weight:700;
-  cursor:pointer;
-}
-
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-}
-
-a{
-  color:inherit;
-}
+button,input,select,textarea{font-family:inherit}
+button{font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+a{color:inherit}
 
 /* HEADER */
 
@@ -91,9 +77,7 @@ header{
   text-decoration:none;
 }
 
-.logo span{
-  color:var(--orange);
-}
+.logo span{color:var(--olive)}
 
 .header-links{
   display:flex;
@@ -110,23 +94,21 @@ header{
   transition:.2s;
 }
 
-.header-links a:hover{
-  color:var(--orange-dark);
-}
+.header-links a:hover{color:var(--olive)}
 
 .header-links .header-cta{
-  background:var(--orange);
+  background:var(--olive);
   color:white;
   padding:10px 16px;
   border-radius:9px;
 }
 
 .header-links .header-cta:hover{
-  background:var(--orange-dark);
+  background:var(--olive-dark);
   color:white;
 }
 
-/* MAIN LAYOUT */
+/* MAIN */
 
 .container{
   width:min(92%,1050px);
@@ -138,7 +120,7 @@ header{
 .hero{
   position:relative;
   overflow:hidden;
-  background:linear-gradient(125deg,#FFFFFF 0%,#FFF3EA 100%);
+  background:linear-gradient(125deg,#FFFFFF 0%,#F5F4EF 100%);
   border:1px solid var(--border);
   border-radius:22px;
   padding:42px;
@@ -151,7 +133,7 @@ header{
   width:240px;
   height:240px;
   border-radius:50%;
-  background:rgba(255,107,53,.09);
+  background:rgba(102,116,90,.10);
   right:-75px;
   top:-100px;
 }
@@ -166,8 +148,8 @@ header{
   display:inline-flex;
   align-items:center;
   gap:7px;
-  background:var(--orange-soft);
-  color:var(--orange-dark);
+  background:var(--sage-light);
+  color:var(--olive-dark);
   font-size:11px;
   font-weight:800;
   letter-spacing:1px;
@@ -185,9 +167,7 @@ header{
   margin:0 0 14px;
 }
 
-.hero h1 strong{
-  color:var(--orange);
-}
+.hero h1 strong{color:var(--olive)}
 
 .hero p{
   color:var(--muted);
@@ -210,7 +190,7 @@ header{
 }
 
 .hero-point span{
-  color:var(--orange);
+  color:var(--olive);
   margin-right:5px;
 }
 
@@ -244,7 +224,7 @@ h2{
   display:flex;
   gap:8px;
   margin-bottom:21px;
-  background:#FFF6F0;
+  background:var(--surface);
   padding:5px;
   border-radius:11px;
 }
@@ -262,17 +242,14 @@ h2{
 
 .tab.active{
   background:var(--white);
-  color:var(--orange-dark);
+  color:var(--olive-dark);
   border-color:var(--border);
   box-shadow:0 3px 9px rgba(0,0,0,.04);
 }
 
 /* FORM FIELDS */
 
-.field{
-  margin-bottom:17px;
-  min-width:0;
-}
+.field{margin-bottom:17px;min-width:0}
 
 label{
   display:block;
@@ -294,22 +271,17 @@ input,select,textarea{
 
 input:focus,select:focus,textarea:focus{
   outline:none;
-  border-color:var(--orange);
-  box-shadow:0 0 0 3px rgba(255,107,53,.12);
+  border-color:var(--olive);
+  box-shadow:0 0 0 3px rgba(102,116,90,.12);
 }
 
-input::placeholder,textarea::placeholder{
-  color:#A2A2A2;
-}
+input::placeholder,textarea::placeholder{color:#A2A29B}
 
-textarea{
-  min-height:120px;
-  resize:vertical;
-}
+textarea{min-height:120px;resize:vertical}
 
 input[type=file]{
   padding:11px;
-  background:#FFFCFA;
+  background:#FAFAF7;
 }
 
 .form-grid{
@@ -318,20 +290,13 @@ input[type=file]{
   gap:14px;
 }
 
-.full{
-  grid-column:1/-1;
-}
+.full{grid-column:1/-1}
 
-/* PASSWORD VISIBILITY */
+/* PASSWORD */
 
-.password-wrap{
-  position:relative;
-  width:100%;
-}
+.password-wrap{position:relative;width:100%}
 
-.password-wrap input{
-  padding-right:53px;
-}
+.password-wrap input{padding-right:53px}
 
 .password-toggle{
   position:absolute;
@@ -348,13 +313,11 @@ input[type=file]{
   background:transparent;
   color:#777;
   padding:6px;
-  cursor:pointer;
-  transition:.2s;
 }
 
 .password-toggle:hover{
-  background:var(--orange-soft);
-  color:var(--orange-dark);
+  background:var(--sage-light);
+  color:var(--olive-dark);
 }
 
 .password-toggle svg{
@@ -368,7 +331,7 @@ input[type=file]{
 }
 
 .password-toggle:focus-visible{
-  outline:2px solid var(--orange);
+  outline:2px solid var(--olive);
   outline-offset:2px;
 }
 
@@ -377,48 +340,46 @@ input[type=file]{
 .primary{
   width:100%;
   padding:14px 18px;
-  background:var(--orange);
+  background:var(--olive);
   color:white;
-  border:1px solid var(--orange);
+  border:1px solid var(--olive);
   border-radius:10px;
   font-size:15px;
   font-weight:800;
   transition:.2s;
-  box-shadow:0 5px 14px rgba(255,107,53,.16);
+  box-shadow:0 5px 14px rgba(102,116,90,.14);
 }
 
 .primary:hover{
-  background:var(--orange-dark);
-  border-color:var(--orange-dark);
+  background:var(--olive-dark);
+  border-color:var(--olive-dark);
   transform:translateY(-1px);
 }
 
 .logout{
   padding:10px 17px;
   background:white;
-  color:var(--orange-dark);
+  color:var(--olive-dark);
   border:1px solid var(--border);
   border-radius:9px;
   transition:.2s;
 }
 
 .logout:hover{
-  background:var(--orange-soft);
-  border-color:#FFD2BD;
+  background:var(--surface);
+  border-color:var(--sage);
 }
 
 .text-button{
   border:0;
   background:none;
-  color:var(--orange-dark);
+  color:var(--olive-dark);
   font-size:13px;
   font-weight:700;
   padding:11px 0 0;
 }
 
-.text-button:hover{
-  text-decoration:underline;
-}
+.text-button:hover{text-decoration:underline}
 
 /* MESSAGES */
 
@@ -431,28 +392,12 @@ input[type=file]{
   overflow-wrap:anywhere;
 }
 
-.message.success,.message.error,.message.info{
-  display:block;
-}
+.message.success,.message.error,.message.info{display:block}
+.message.success{background:#E8F3EA;color:#267044}
+.message.error{background:#F8E9E7;color:#A33D3D}
+.message.info{background:var(--sage-light);color:var(--olive-dark)}
 
-.message.success{
-  background:#E8F3EA;
-  color:#267044;
-}
-
-.message.error{
-  background:#F8E9E7;
-  color:#A33D3D;
-}
-
-.message.info{
-  background:var(--orange-soft);
-  color:var(--orange-dark);
-}
-
-.hidden{
-  display:none!important;
-}
+.hidden{display:none!important}
 
 .small-note{
   font-size:12px;
@@ -471,9 +416,7 @@ input[type=file]{
   margin-bottom:20px;
 }
 
-.dashboard-top h2{
-  margin-bottom:2px;
-}
+.dashboard-top h2{margin-bottom:2px}
 
 .stats{
   display:grid;
@@ -499,12 +442,12 @@ input[type=file]{
   right:-25px;
   bottom:-25px;
   border-radius:50%;
-  background:var(--orange-soft);
+  background:var(--sage-light);
 }
 
 .stat strong{
   display:block;
-  color:var(--orange-dark);
+  color:var(--olive-dark);
   font-size:30px;
   font-family:Manrope,sans-serif;
   line-height:1.3;
@@ -532,8 +475,8 @@ input[type=file]{
 }
 
 .listing:hover{
-  border-color:#FFD1BD;
-  box-shadow:0 7px 20px rgba(233,84,36,.06);
+  border-color:var(--sage);
+  box-shadow:var(--shadow);
 }
 
 .listing img{
@@ -541,7 +484,7 @@ input[type=file]{
   height:100px;
   object-fit:cover;
   border-radius:9px;
-  background:var(--cream);
+  background:var(--surface);
 }
 
 .listing h3{
@@ -561,27 +504,20 @@ input[type=file]{
   display:inline-block;
   padding:5px 10px;
   border-radius:20px;
-  background:#FFF3DF;
+  background:#F4F0E4;
   color:#856322;
   font-size:11px;
   font-weight:800;
   margin:7px 0;
 }
 
-.status.approved{
-  background:#E8F3EA;
-  color:#267044;
-}
-
-.status.rejected{
-  background:#F8E9E7;
-  color:#A33D3D;
-}
+.status.approved{background:#E8F3EA;color:#267044}
+.status.rejected{background:#F8E9E7;color:#A33D3D}
 
 .type-tag{
   display:inline-block;
-  background:var(--orange-soft);
-  color:var(--orange-dark);
+  background:var(--sage-light);
+  color:var(--olive-dark);
   padding:4px 9px;
   border-radius:20px;
   font-size:11px;
@@ -594,7 +530,7 @@ input[type=file]{
   padding:27px 18px;
   color:var(--muted);
   font-size:13px;
-  background:#FFFCFA;
+  background:#FAFAF7;
   border:1px dashed var(--border);
   border-radius:11px;
 }
@@ -614,19 +550,19 @@ input[type=file]{
   object-fit:cover;
   border-radius:9px;
   border:1px solid var(--border);
-  background:var(--cream);
+  background:var(--surface);
 }
 
 /* NOTES */
 
 .section-note{
   padding:14px 16px;
-  background:var(--orange-soft);
+  background:var(--sage-light);
   border-radius:10px;
-  color:var(--orange-dark);
+  color:var(--olive-dark);
   font-size:13px;
   margin-bottom:17px;
-  border:1px solid #FFE1D2;
+  border:1px solid #DDE3D5;
 }
 
 /* FOOTER */
@@ -642,7 +578,7 @@ footer{
 }
 
 footer strong{
-  color:var(--orange);
+  color:var(--olive);
   font-family:Manrope,sans-serif;
   font-size:19px;
   letter-spacing:-.7px;
@@ -651,96 +587,30 @@ footer strong{
 /* RESPONSIVE */
 
 @media(max-width:650px){
-  header{
-    padding:12px 4%;
-  }
-
-  .logo{
-    font-size:23px;
-  }
-
-  .header-links{
-    gap:11px;
-  }
-
-  .header-links a{
-    font-size:11px;
-  }
-
-  .header-links .header-cta{
-    padding:8px 10px;
-  }
-
-  .container{
-    width:94%;
-    margin:19px auto;
-  }
-
-  .panel{
-    padding:19px;
-  }
-
-  .hero{
-    padding:28px 21px;
-    border-radius:17px;
-  }
-
-  .hero h1{
-    font-size:31px;
-  }
-
-  .hero-points{
-    gap:10px 15px;
-  }
-
-  .form-grid{
-    grid-template-columns:1fr;
-    gap:0;
-  }
-
-  .full{
-    grid-column:auto;
-  }
-
-  .stats{
-    grid-template-columns:1fr;
-    gap:10px;
-  }
-
-  .stat{
-    padding:15px 18px;
-  }
-
-  .stat strong{
-    font-size:25px;
-  }
-
-  .listing{
-    grid-template-columns:1fr;
-  }
-
-  .listing img{
-    width:100%;
-    height:190px;
-  }
-
-  .photo-preview{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
+  header{padding:12px 4%}
+  .logo{font-size:23px}
+  .header-links{gap:11px}
+  .header-links a{font-size:11px}
+  .header-links .header-cta{padding:8px 10px}
+  .container{width:94%;margin:19px auto}
+  .panel{padding:19px}
+  .hero{padding:28px 21px;border-radius:17px}
+  .hero h1{font-size:31px}
+  .hero-points{gap:10px 15px}
+  .form-grid{grid-template-columns:1fr;gap:0}
+  .full{grid-column:auto}
+  .stats{grid-template-columns:1fr;gap:10px}
+  .stat{padding:15px 18px}
+  .stat strong{font-size:25px}
+  .listing{grid-template-columns:1fr}
+  .listing img{width:100%;height:190px}
+  .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 @media(max-width:380px){
-  .header-links{
-    gap:8px;
-  }
-
-  .header-links a{
-    font-size:10px;
-  }
-
-  .hero h1{
-    font-size:27px;
-  }
+  .header-links{gap:8px}
+  .header-links a{font-size:10px}
+  .hero h1{font-size:27px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -756,7 +626,6 @@ footer strong{
 
 <header>
   <a href="index.html" class="logo">TROVIA<span>.</span></a>
-
   <nav class="header-links">
     <a href="marketplace.html">Explore Marketplace</a>
     <a href="index.html">Home</a>
@@ -766,476 +635,275 @@ footer strong{
 
 <main class="container">
 
-  <section class="hero">
-    <div class="hero-content">
-      <span class="hero-label">TROVIA MARKETPLACE</span>
-
-      <h1>Post It. <strong>Find Your People.</strong></h1>
-
-      <p>
-        List property, sell products, advertise services, offer items for hire
-        or find people to help with tasks. Manage everything from one account.
-      </p>
-
-      <div class="hero-points">
-        <span class="hero-point"><span>✓</span> One account</span>
-        <span class="hero-point"><span>✓</span> Five categories</span>
-        <span class="hero-point"><span>✓</span> Manage your listings</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACCOUNT SECTION -->
-
-  <section id="authSection" class="panel">
-
-    <h2>Your TROVIA Account</h2>
-
-    <p class="intro">
-      Sign in or create an account to post and manage your listings.
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-label">TROVIA MARKETPLACE</span>
+    <h1>Post It. <strong>Find Your People.</strong></h1>
+    <p>
+      List property, sell products, advertise services, offer items for hire
+      or find people to help with tasks. Manage everything from one account.
     </p>
+    <div class="hero-points">
+      <span class="hero-point"><span>✓</span> One account</span>
+      <span class="hero-point"><span>✓</span> Five categories</span>
+      <span class="hero-point"><span>✓</span> Manage your listings</span>
+    </div>
+  </div>
+</section>
 
-    <div class="tabs">
-      <button class="tab active" id="loginTab" type="button">Login</button>
-      <button class="tab" id="registerTab" type="button">Create Account</button>
+<section id="authSection" class="panel">
+  <h2>Your TROVIA Account</h2>
+  <p class="intro">Sign in or create an account to post and manage your listings.</p>
+
+  <div class="tabs">
+    <button class="tab active" id="loginTab" type="button">Login</button>
+    <button class="tab" id="registerTab" type="button">Create Account</button>
+  </div>
+
+  <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+
+  <form id="loginForm">
+    <div class="field">
+      <label for="loginEmail">Email Address</label>
+      <input id="loginEmail" type="email" required autocomplete="email" placeholder="Enter your email address">
     </div>
 
-    <div id="authMessage" class="message" role="status" aria-live="polite"></div>
-
-    <!-- LOGIN -->
-
-    <form id="loginForm">
-
-      <div class="field">
-        <label for="loginEmail">Email Address</label>
-        <input
-          id="loginEmail"
-          type="email"
-          required
-          autocomplete="email"
-          placeholder="Enter your email address"
-        >
-      </div>
-
-      <div class="field">
-        <label for="loginPassword">Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="loginPassword"
-            type="password"
-            required
-            autocomplete="current-password"
-            placeholder="Enter your password"
-          >
-
-          <button
-            class="password-toggle"
-            type="button"
-            data-password-target="loginPassword"
-            aria-label="Show password"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <button class="primary" id="loginButton" type="submit">Login to TROVIA</button>
-
-      <button class="text-button" id="forgotPassword" type="button">
-        Forgot password?
-      </button>
-
-    </form>
-
-    <!-- REGISTRATION -->
-
-    <form id="registerForm" class="hidden">
-
-      <div class="field">
-        <label for="fullName">Full Name</label>
-        <input
-          id="fullName"
-          type="text"
-          maxlength="120"
-          required
-          autocomplete="name"
-          placeholder="Enter your full name"
-        >
-      </div>
-
-      <div class="field">
-        <label for="registerEmail">Email Address</label>
-        <input
-          id="registerEmail"
-          type="email"
-          required
-          autocomplete="email"
-          placeholder="Enter your email address"
-        >
-      </div>
-
-      <div class="field">
-        <label for="registerPassword">Create Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="registerPassword"
-            type="password"
-            minlength="6"
-            required
-            autocomplete="new-password"
-            placeholder="Create a password"
-          >
-
-          <button
-            class="password-toggle"
-            type="button"
-            data-password-target="registerPassword"
-            aria-label="Show password"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </button>
-        </div>
-
-        <p class="small-note">Your password must contain at least 6 characters.</p>
-      </div>
-
-      <div class="field">
-        <label for="confirmPassword">Confirm Password</label>
-
-        <div class="password-wrap">
-          <input
-            id="confirmPassword"
-            type="password"
-            minlength="6"
-            required
-            autocomplete="new-password"
-            placeholder="Enter your password again"
-          >
-
-          <button
-            class="password-toggle"
-            type="button"
-            data-password-target="confirmPassword"
-            aria-label="Show password"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <button class="primary" id="registerButton" type="submit">
-        Create My Account
-      </button>
-
-      <p class="small-note">
-        If email confirmation is enabled, check your inbox after registration.
-      </p>
-
-    </form>
-
-  </section>
-
-  <!-- DASHBOARD -->
-
-  <section id="dashboard" class="hidden">
-
-    <div class="dashboard-top">
-      <div>
-        <h2>My TROVIA Dashboard</h2>
-        <p id="welcomeText" class="small-note"></p>
-      </div>
-
-      <button class="logout" id="logoutButton" type="button">
-        Sign Out
-      </button>
-    </div>
-
-    <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
-
-    <div class="stats">
-
-      <div class="stat">
-        <strong id="totalListings">0</strong>
-        <span>My Listings</span>
-      </div>
-
-      <div class="stat">
-        <strong id="pendingListings">0</strong>
-        <span>Awaiting Approval</span>
-      </div>
-
-      <div class="stat">
-        <strong id="approvedListings">0</strong>
-        <span>Approved Listings</span>
-      </div>
-
-    </div>
-
-    <!-- CREATE LISTING -->
-
-    <section class="panel">
-
-      <h2>Create a Listing</h2>
-
-      <p class="intro">
-        Choose what you want to post. The form will automatically show the relevant fields.
-      </p>
-
-      <form id="listingForm">
-
-        <div class="form-grid">
-
-          <div class="field full">
-            <label for="mainCategory">What are you posting? *</label>
-
-            <select id="mainCategory" required>
-              <option value="">Choose a category</option>
-              <option value="property">Property</option>
-              <option value="buy-sell">Buy &amp; Sell</option>
-              <option value="services">Services</option>
-              <option value="hire">Hire</option>
-              <option value="taskers">Taskers</option>
-            </select>
-          </div>
-
-          <!-- PROPERTY FIELDS -->
-
-          <div id="propertyFields" class="full hidden">
-
-            <div class="section-note">
-              Property listings include houses, apartments, commercial spaces and land.
-            </div>
-
-            <div class="form-grid">
-
-              <div class="field">
-                <label for="propertyListingType">Property Listing Type *</label>
-                <select id="propertyListingType">
-                  <option value="">Choose one</option>
-                  <option value="rent">For Rent</option>
-                  <option value="sale">For Sale</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="propertyCategory">Property Category *</label>
-                <select id="propertyCategory">
-                  <option value="">Choose category</option>
-                  <option value="residential">Residential</option>
-                  <option value="commercial">Commercial</option>
-                  <option value="land">Land</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="houseType">Property Type *</label>
-                <input
-                  id="houseType"
-                  type="text"
-                  maxlength="100"
-                  placeholder="e.g. Bedsitter, apartment, office, plot"
-                >
-              </div>
-
-              <div class="field" id="bedroomsField">
-                <label for="bedrooms">Bedrooms</label>
-                <input
-                  id="bedrooms"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
-                  placeholder="Number of bedrooms"
-                >
-              </div>
-
-              <div class="field">
-                <label for="propertyPrice">Rent / Selling Price (KSh) *</label>
-                <input
-                  id="propertyPrice"
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="Enter amount"
-                >
-              </div>
-
-              <div class="field">
-                <label for="whatsappNumber">WhatsApp Number *</label>
-                <input
-                  id="whatsappNumber"
-                  type="tel"
-                  maxlength="25"
-                  placeholder="e.g. 07XXXXXXXX"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="propertyTitle">Property Title *</label>
-                <input
-                  id="propertyTitle"
-                  type="text"
-                  maxlength="150"
-                  placeholder="e.g. Modern 2-bedroom apartment"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="propertyLocation">Property Location *</label>
-                <input
-                  id="propertyLocation"
-                  type="text"
-                  maxlength="150"
-                  placeholder="e.g. Kahawa Wendani, Ruiru"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="propertyDescription">Property Description *</label>
-                <textarea
-                  id="propertyDescription"
-                  maxlength="3000"
-                  placeholder="Describe the property, amenities and important details..."
-                ></textarea>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- MARKETPLACE FIELDS -->
-
-          <div id="marketplaceFields" class="full hidden">
-
-            <div class="form-grid">
-
-              <div class="field">
-                <label for="listingType">Listing Type *</label>
-                <select id="listingType" disabled>
-                  <option value="">Choose listing type</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="listingPrice">Price / Budget (KSh)</label>
-                <input
-                  id="listingPrice"
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="Enter amount if applicable"
-                >
-              </div>
-
-              <div class="field">
-                <label for="priceType">Price Type</label>
-                <select id="priceType">
-                  <option value="fixed">Fixed price</option>
-                  <option value="negotiable">Negotiable</option>
-                  <option value="hourly">Per hour</option>
-                  <option value="daily">Per day</option>
-                  <option value="monthly">Per month</option>
-                  <option value="budget">Budget</option>
-                  <option value="free">Free</option>
-                  <option value="contact">Contact for price</option>
-                </select>
-              </div>
-
-              <div class="field full">
-                <label for="listingTitle">Title *</label>
-                <input
-                  id="listingTitle"
-                  type="text"
-                  maxlength="150"
-                  placeholder="Give your listing a clear title"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="listingLocation">Location / Area *</label>
-                <input
-                  id="listingLocation"
-                  type="text"
-                  maxlength="150"
-                  placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru"
-                >
-              </div>
-
-              <div class="field full">
-                <label for="listingDescription">Description *</label>
-                <textarea
-                  id="listingDescription"
-                  maxlength="3000"
-                  placeholder="Give clear details about your listing..."
-                ></textarea>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- PHOTOS -->
-
-          <div id="photoFields" class="field full hidden">
-
-            <label for="listingPhotos">Upload Photos (Maximum 5)</label>
-
-            <input
-              type="file"
-              id="listingPhotos"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-            >
-
-            <p class="small-note">
-              JPG, PNG or WebP. Maximum 5 images, 5 MB each.
-            </p>
-
-            <p id="photoCount" class="small-note"></p>
-
-            <div id="photoPreview" class="photo-preview"></div>
-
-          </div>
-
-        </div>
-
-        <button class="primary" id="submitListingButton" type="submit">
-          Submit Listing for Approval
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <div class="password-wrap">
+        <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        <button class="password-toggle" type="button" data-password-target="loginPassword" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
         </button>
+      </div>
+    </div>
 
-      </form>
+    <button class="primary" id="loginButton" type="submit">Login to TROVIA</button>
+    <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
+  </form>
 
-    </section>
+  <form id="registerForm" class="hidden">
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" maxlength="120" required autocomplete="name" placeholder="Enter your full name">
+    </div>
 
-    <!-- USER LISTINGS -->
+    <div class="field">
+      <label for="registerEmail">Email Address</label>
+      <input id="registerEmail" type="email" required autocomplete="email" placeholder="Enter your email address">
+    </div>
 
-    <section class="panel">
+    <div class="field">
+      <label for="registerPassword">Create Password</label>
+      <div class="password-wrap">
+        <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="Create a password">
+        <button class="password-toggle" type="button" data-password-target="registerPassword" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <p class="small-note">Your password must contain at least 6 characters.</p>
+    </div>
 
-      <h2>My Listings</h2>
+    <div class="field">
+      <label for="confirmPassword">Confirm Password</label>
+      <div class="password-wrap">
+        <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="Enter your password again">
+        <button class="password-toggle" type="button" data-password-target="confirmPassword" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
 
-      <p class="intro">
-        Your property and marketplace listings will appear together here.
-      </p>
+    <button class="primary" id="registerButton" type="submit">Create My Account</button>
+    <p class="small-note">If email confirmation is enabled, check your inbox after registration.</p>
+  </form>
+</section>
 
-      <div id="myListings">
-        <div class="empty">Your listings will appear here.</div>
+<section id="dashboard" class="hidden">
+  <div class="dashboard-top">
+    <div>
+      <h2>My TROVIA Dashboard</h2>
+      <p id="welcomeText" class="small-note"></p>
+    </div>
+    <button class="logout" id="logoutButton" type="button">Sign Out</button>
+  </div>
+
+  <div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalListings">0</strong>
+      <span>My Listings</span>
+    </div>
+    <div class="stat">
+      <strong id="pendingListings">0</strong>
+      <span>Awaiting Approval</span>
+    </div>
+    <div class="stat">
+      <strong id="approvedListings">0</strong>
+      <span>Approved Listings</span>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Create a Listing</h2>
+    <p class="intro">Choose what you want to post. The form will automatically show the relevant fields.</p>
+
+    <form id="listingForm">
+      <div class="form-grid">
+
+        <div class="field full">
+          <label for="mainCategory">What are you posting? *</label>
+          <select id="mainCategory" required>
+            <option value="">Choose a category</option>
+            <option value="property">Property</option>
+            <option value="buy-sell">Buy &amp; Sell</option>
+            <option value="services">Services</option>
+            <option value="hire">Hire</option>
+            <option value="taskers">Taskers</option>
+          </select>
+        </div>
+
+        <div id="propertyFields" class="full hidden">
+          <div class="section-note">
+            Property listings include houses, apartments, commercial spaces and land.
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="propertyListingType">Property Listing Type *</label>
+              <select id="propertyListingType">
+                <option value="">Choose one</option>
+                <option value="rent">For Rent</option>
+                <option value="sale">For Sale</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="propertyCategory">Property Category *</label>
+              <select id="propertyCategory">
+                <option value="">Choose category</option>
+                <option value="residential">Residential</option>
+                <option value="commercial">Commercial</option>
+                <option value="land">Land</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="houseType">Property Type *</label>
+              <input id="houseType" type="text" maxlength="100" placeholder="e.g. Bedsitter, apartment, office, plot">
+            </div>
+
+            <div class="field" id="bedroomsField">
+              <label for="bedrooms">Bedrooms</label>
+              <input id="bedrooms" type="number" min="0" max="100" step="1" placeholder="Number of bedrooms">
+            </div>
+
+            <div class="field">
+              <label for="propertyPrice">Rent / Selling Price (KSh) *</label>
+              <input id="propertyPrice" type="number" min="0" step="1" placeholder="Enter amount">
+            </div>
+
+            <div class="field">
+              <label for="whatsappNumber">WhatsApp Number *</label>
+              <input id="whatsappNumber" type="tel" maxlength="25" placeholder="e.g. 07XXXXXXXX">
+            </div>
+
+            <div class="field full">
+              <label for="propertyTitle">Property Title *</label>
+              <input id="propertyTitle" type="text" maxlength="150" placeholder="e.g. Modern 2-bedroom apartment">
+            </div>
+
+            <div class="field full">
+              <label for="propertyLocation">Property Location *</label>
+              <input id="propertyLocation" type="text" maxlength="150" placeholder="e.g. Kahawa Wendani, Ruiru">
+            </div>
+
+            <div class="field full">
+              <label for="propertyDescription">Property Description *</label>
+              <textarea id="propertyDescription" maxlength="3000" placeholder="Describe the property, amenities and important details..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="marketplaceFields" class="full hidden">
+          <div class="form-grid">
+            <div class="field">
+              <label for="listingType">Listing Type *</label>
+              <select id="listingType" disabled>
+                <option value="">Choose listing type</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="listingPrice">Price / Budget (KSh)</label>
+              <input id="listingPrice" type="number" min="0" step="1" placeholder="Enter amount if applicable">
+            </div>
+
+            <div class="field">
+              <label for="priceType">Price Type</label>
+              <select id="priceType">
+                <option value="fixed">Fixed price</option>
+                <option value="negotiable">Negotiable</option>
+                <option value="hourly">Per hour</option>
+                <option value="daily">Per day</option>
+                <option value="monthly">Per month</option>
+                <option value="budget">Budget</option>
+                <option value="free">Free</option>
+                <option value="contact">Contact for price</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="listingTitle">Title *</label>
+              <input id="listingTitle" type="text" maxlength="150" placeholder="Give your listing a clear title">
+            </div>
+
+            <div class="field full">
+              <label for="listingLocation">Location / Area *</label>
+              <input id="listingLocation" type="text" maxlength="150" placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru">
+            </div>
+
+            <div class="field full">
+              <label for="listingDescription">Description *</label>
+              <textarea id="listingDescription" maxlength="3000" placeholder="Give clear details about your listing..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="photoFields" class="field full hidden">
+          <label for="listingPhotos">Upload Photos (Maximum 5)</label>
+          <input type="file" id="listingPhotos" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="small-note">JPG, PNG or WebP. Maximum 5 images, 5 MB each.</p>
+          <p id="photoCount" class="small-note"></p>
+          <div id="photoPreview" class="photo-preview"></div>
+        </div>
+
       </div>
 
-    </section>
-
+      <button class="primary" id="submitListingButton" type="submit">
+        Submit Listing for Approval
+      </button>
+    </form>
   </section>
+
+  <section class="panel">
+    <h2>My Listings</h2>
+    <p class="intro">Your property and marketplace listings will appear together here.</p>
+    <div id="myListings">
+      <div class="empty">Your listings will appear here.</div>
+    </div>
+  </section>
+</section>
 
 </main>
 
@@ -1254,9 +922,8 @@ const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 
 const STORAGE_BUCKET_CANDIDATES = [
-  "marketplace-photos",
-  "property-photos",
-  "Property Photos"
+  "Property-photos",
+  "Property -photos"
 ];
 
 const MAX_PHOTOS = 5;
@@ -1292,9 +959,7 @@ const $ = id => document.getElementById(id);
 
 $("currentYear").textContent = new Date().getFullYear();
 
-/* =====================================================
-   GENERAL HELPERS
-===================================================== */
+/* GENERAL HELPERS */
 
 function showMessage(element,message,type="info"){
   element.textContent = message;
@@ -1310,11 +975,11 @@ function friendlyError(error){
   const message = error?.message || "An unexpected error occurred.";
 
   if(/bucket.*not found|bucket.*does not exist/i.test(message)){
-    return "The photo storage bucket could not be found. Check the exact bucket ID in Supabase Storage.";
+    return "Neither of the configured photo storage buckets could be found. Check their exact IDs in Supabase Storage.";
   }
 
   if(/row-level security|permission denied|not allowed/i.test(message)){
-    return "Supabase denied this action. Check the table or storage permissions.";
+    return "Supabase denied this action. Check the table or storage upload permissions.";
   }
 
   if(/does not exist|schema cache|could not find/i.test(message)){
@@ -1359,9 +1024,7 @@ function cleanPhone(value){
   return String(value||"").trim();
 }
 
-/* =====================================================
-   PASSWORD VISIBILITY
-===================================================== */
+/* PASSWORD VISIBILITY */
 
 const eyeOpen = `
 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1379,55 +1042,39 @@ const eyeClosed = `
 
 document.querySelectorAll(".password-toggle").forEach(button=>{
   button.addEventListener("click",()=>{
-    const targetId = button.dataset.passwordTarget;
-    const passwordInput = $(targetId);
-
+    const passwordInput = $(button.dataset.passwordTarget);
     if(!passwordInput) return;
 
     const shouldShow = passwordInput.type === "password";
-
     passwordInput.type = shouldShow ? "text" : "password";
     button.innerHTML = shouldShow ? eyeClosed : eyeOpen;
-
-    button.setAttribute(
-      "aria-label",
-      shouldShow ? "Hide password" : "Show password"
-    );
-
+    button.setAttribute("aria-label",shouldShow ? "Hide password" : "Show password");
     button.setAttribute("aria-pressed",String(shouldShow));
   });
 });
 
-/* =====================================================
-   AUTHENTICATION TABS
-===================================================== */
+/* AUTHENTICATION TABS */
 
 function showLogin(){
   $("loginForm").classList.remove("hidden");
   $("registerForm").classList.add("hidden");
-
   $("loginTab").classList.add("active");
   $("registerTab").classList.remove("active");
-
   clearMessage($("authMessage"));
 }
 
 function showRegister(){
   $("registerForm").classList.remove("hidden");
   $("loginForm").classList.add("hidden");
-
   $("registerTab").classList.add("active");
   $("loginTab").classList.remove("active");
-
   clearMessage($("authMessage"));
 }
 
 $("loginTab").addEventListener("click",showLogin);
 $("registerTab").addEventListener("click",showRegister);
 
-/* =====================================================
-   REGISTRATION
-===================================================== */
+/* REGISTRATION */
 
 $("registerForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -1439,20 +1086,12 @@ $("registerForm").addEventListener("submit",async event=>{
   const confirmation = $("confirmPassword").value;
 
   if(password.length<6){
-    showMessage(
-      $("authMessage"),
-      "Your password must contain at least 6 characters.",
-      "error"
-    );
+    showMessage($("authMessage"),"Your password must contain at least 6 characters.","error");
     return;
   }
 
   if(password!==confirmation){
-    showMessage(
-      $("authMessage"),
-      "Your passwords do not match. Please check them.",
-      "error"
-    );
+    showMessage($("authMessage"),"Your passwords do not match. Please check them.","error");
     return;
   }
 
@@ -1463,9 +1102,7 @@ $("registerForm").addEventListener("submit",async event=>{
     const {data,error} = await client.auth.signUp({
       email,
       password,
-      options:{
-        data:{full_name:name}
-      }
+      options:{data:{full_name:name}}
     });
 
     if(error) throw error;
@@ -1479,11 +1116,9 @@ $("registerForm").addEventListener("submit",async event=>{
         "Account created successfully. Check your email if verification is required, then sign in.",
         "success"
       );
-
       $("registerForm").reset();
       showLogin();
     }
-
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
@@ -1491,9 +1126,7 @@ $("registerForm").addEventListener("submit",async event=>{
   }
 });
 
-/* =====================================================
-   LOGIN
-===================================================== */
+/* LOGIN */
 
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -1512,7 +1145,6 @@ $("loginForm").addEventListener("submit",async event=>{
 
     currentUser = data.user;
     await showDashboard(currentUser);
-
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }finally{
@@ -1520,19 +1152,13 @@ $("loginForm").addEventListener("submit",async event=>{
   }
 });
 
-/* =====================================================
-   PASSWORD RESET
-===================================================== */
+/* PASSWORD RESET */
 
 $("forgotPassword").addEventListener("click",async()=>{
   const email = $("loginEmail").value.trim();
 
   if(!email){
-    showMessage(
-      $("authMessage"),
-      "Enter your email address first.",
-      "error"
-    );
+    showMessage($("authMessage"),"Enter your email address first.","error");
     $("loginEmail").focus();
     return;
   }
@@ -1549,15 +1175,12 @@ $("forgotPassword").addEventListener("click",async()=>{
       "Password reset instructions have been sent to your email.",
       "success"
     );
-
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }
 });
 
-/* =====================================================
-   LISTING CATEGORY OPTIONS
-===================================================== */
+/* LISTING CATEGORY OPTIONS */
 
 const listingTypes = {
   "buy-sell":[
@@ -1565,17 +1188,14 @@ const listingTypes = {
     ["buy","I want to buy"],
     ["wanted","I am looking for something"]
   ],
-
   services:[
     ["offer-service","I want to offer a service"],
     ["need-service","I need a service"]
   ],
-
   hire:[
     ["offer-hire","I have an item available for hire"],
     ["need-hire","I want to hire an item"]
   ],
-
   taskers:[
     ["offer-task","I offer skills or task services"],
     ["need-task","I need someone to do a task"]
@@ -1588,7 +1208,6 @@ function setRequired(id,required){
 
 function updateCategoryForm(){
   const category = $("mainCategory").value;
-
   const isProperty = category==="property";
   const isMarketplace = Boolean(category) && !isProperty;
 
@@ -1622,12 +1241,10 @@ function updateCategoryForm(){
     $("listingType").innerHTML =
       '<option value="">Choose listing type</option>' +
       options.map(([value,label])=>
-        `<option value="${value}">${escapeHTML(label)}</option>`
+        `<option value="${escapeHTML(value)}">${escapeHTML(label)}</option>`
       ).join("");
-
   }else{
-    $("listingType").innerHTML =
-      '<option value="">Choose listing type</option>';
+    $("listingType").innerHTML = '<option value="">Choose listing type</option>';
   }
 
   updatePropertyCategory();
@@ -1644,9 +1261,7 @@ function updatePropertyCategory(){
 $("mainCategory").addEventListener("change",updateCategoryForm);
 $("propertyCategory").addEventListener("change",updatePropertyCategory);
 
-/* =====================================================
-   PHOTO PREVIEW
-===================================================== */
+/* PHOTO PREVIEW */
 
 function clearPhotoPreview(){
   previewUrls.forEach(url=>URL.revokeObjectURL(url));
@@ -1685,18 +1300,14 @@ $("listingPhotos").addEventListener("change",()=>{
   files.forEach(file=>{
     const image = document.createElement("img");
     const url = URL.createObjectURL(file);
-
     previewUrls.push(url);
     image.src = url;
     image.alt = "Selected listing photo";
-
     $("photoPreview").appendChild(image);
   });
 });
 
-/* =====================================================
-   PHOTO UPLOAD
-===================================================== */
+/* PHOTO UPLOAD */
 
 async function uploadListingPhotos(files,userId){
   if(!files.length) return [];
@@ -1704,63 +1315,66 @@ async function uploadListingPhotos(files,userId){
   let lastError = null;
 
   for(const bucket of STORAGE_BUCKET_CANDIDATES){
+    const uploadedPaths = [];
     const uploadedUrls = [];
     let bucketFailed = false;
 
-    try{
-      for(const file of files){
-        const extension = file.name.split(".").pop().toLowerCase();
-        const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
+    for(const file of files){
+      const extension = file.name.split(".").pop().toLowerCase();
+      const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
 
-        const filePath =
-          userId + "/" +
-          Date.now() + "-" +
-          Math.random().toString(36).slice(2,10) +
-          "." + safeExtension;
+      const filePath =
+        userId + "/" +
+        Date.now() + "-" +
+        Math.random().toString(36).slice(2,10) +
+        "." + safeExtension;
 
-        const {error:uploadError} = await client.storage
-          .from(bucket)
-          .upload(filePath,file,{
-            cacheControl:"3600",
-            upsert:false,
-            contentType:file.type
-          });
+      const {error:uploadError} = await client.storage
+        .from(bucket)
+        .upload(filePath,file,{
+          cacheControl:"3600",
+          upsert:false,
+          contentType:file.type
+        });
 
-        if(uploadError){
-          lastError = uploadError;
-          bucketFailed = true;
-          break;
-        }
-
-        const {data:urlData} = client.storage
-          .from(bucket)
-          .getPublicUrl(filePath);
-
-        if(!urlData?.publicUrl){
-          throw new Error("Could not create a public photo URL.");
-        }
-
-        uploadedUrls.push(urlData.publicUrl);
+      if(uploadError){
+        lastError = uploadError;
+        bucketFailed = true;
+        break;
       }
 
-      if(!bucketFailed && uploadedUrls.length===files.length){
-        return uploadedUrls;
+      uploadedPaths.push(filePath);
+
+      const {data:urlData} = client.storage
+        .from(bucket)
+        .getPublicUrl(filePath);
+
+      if(!urlData?.publicUrl){
+        lastError = new Error("Could not create a public photo URL.");
+        bucketFailed = true;
+        break;
       }
 
-    }catch(error){
-      lastError = error;
+      uploadedUrls.push(urlData.publicUrl);
+    }
+
+    if(!bucketFailed && uploadedUrls.length===files.length){
+      return uploadedUrls;
+    }
+
+    /* Remove partially uploaded files before trying the next bucket. */
+    if(uploadedPaths.length){
+      await client.storage.from(bucket).remove(uploadedPaths);
     }
   }
 
   throw new Error(
-    "Photo upload failed. Check the exact Storage bucket ID and its upload permissions in Supabase. Details: " +
+    "Photo upload failed using both configured buckets. Check the exact bucket IDs and Storage upload policies. Details: " +
     (lastError?.message || "No available bucket accepted the photos.")
   );
 }
 
-/* =====================================================
-   PROPERTY SUBMISSION
-===================================================== */
+/* PROPERTY SUBMISSION */
 
 async function submitProperty(files){
   const listingType = $("propertyListingType").value;
@@ -1813,9 +1427,7 @@ async function submitProperty(files){
   if(error) throw error;
 }
 
-/* =====================================================
-   MARKETPLACE SUBMISSION
-===================================================== */
+/* MARKETPLACE SUBMISSION */
 
 async function submitMarketplaceListing(files){
   const category = $("mainCategory").value;
@@ -1865,19 +1477,13 @@ async function submitMarketplaceListing(files){
   if(error) throw error;
 }
 
-/* =====================================================
-   MAIN LISTING SUBMISSION
-===================================================== */
+/* MAIN LISTING SUBMISSION */
 
 $("listingForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   if(!currentUser){
-    showMessage(
-      $("dashboardMessage"),
-      "Please sign in before submitting a listing.",
-      "error"
-    );
+    showMessage($("dashboardMessage"),"Please sign in before submitting a listing.","error");
     return;
   }
 
@@ -1886,11 +1492,7 @@ $("listingForm").addEventListener("submit",async event=>{
   const category = $("mainCategory").value;
 
   if(!category){
-    showMessage(
-      $("dashboardMessage"),
-      "Choose a listing category first.",
-      "error"
-    );
+    showMessage($("dashboardMessage"),"Choose a listing category first.","error");
     return;
   }
 
@@ -1937,19 +1539,13 @@ $("listingForm").addEventListener("submit",async event=>{
     await loadMyListings();
 
   }catch(error){
-    showMessage(
-      $("dashboardMessage"),
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("dashboardMessage"),friendlyError(error),"error");
   }finally{
     setLoading(button,false,"Submit Listing for Approval");
   }
 });
 
-/* =====================================================
-   DASHBOARD
-===================================================== */
+/* DASHBOARD */
 
 async function showDashboard(user){
   currentUser = user;
@@ -1969,15 +1565,12 @@ async function showDashboard(user){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* =====================================================
-   LOAD USER LISTINGS
-===================================================== */
+/* LOAD USER LISTINGS */
 
 async function loadMyListings(){
   if(!currentUser) return;
 
   const container = $("myListings");
-
   container.innerHTML = '<div class="empty">Loading your listings...</div>';
 
   try{
@@ -2015,7 +1608,6 @@ async function loadMyListings(){
     );
 
     const total = allListings.length;
-
     const approved = allListings.filter(item=>item.approved).length;
 
     const pending = allListings.filter(item=>
@@ -2044,13 +1636,10 @@ async function loadMyListings(){
   }
 }
 
-/* =====================================================
-   RENDER DASHBOARD LISTINGS
-===================================================== */
+/* RENDER DASHBOARD LISTINGS */
 
 function renderListing(item){
   const isProperty = item.recordType==="property";
-
   const title = item.title || "Untitled listing";
   const location = item.location || "Location not provided";
 
@@ -2074,6 +1663,9 @@ function renderListing(item){
       statusClass = "approved";
     }else if(item.status==="rejected"){
       status = "Rejected";
+      statusClass = "rejected";
+    }else if(item.status==="suspended"){
+      status = "Suspended";
       statusClass = "rejected";
     }
   }
@@ -2103,7 +1695,6 @@ function renderListing(item){
 
   return `
     <article class="listing">
-
       ${
         imageUrl
         ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(title)}" loading="lazy">`
@@ -2111,34 +1702,22 @@ function renderListing(item){
       }
 
       <div>
-
         <h3>${escapeHTML(title)}</h3>
-
         <span class="type-tag">${escapeHTML(typeLabel)}</span>
-
         ${
           listingTypeLabel
           ? `<span class="type-tag">${escapeHTML(listingTypeLabel)}</span>`
           : ""
         }
-
         <p>${escapeHTML(location)}</p>
-
         <p><strong>${escapeHTML(price)}</strong></p>
-
-        <span class="status ${statusClass}">
-          ${escapeHTML(status)}
-        </span>
-
+        <span class="status ${statusClass}">${escapeHTML(status)}</span>
       </div>
-
     </article>
   `;
 }
 
-/* =====================================================
-   SIGN OUT
-===================================================== */
+/* SIGN OUT */
 
 $("logoutButton").addEventListener("click",async()=>{
   const button = $("logoutButton");
@@ -2146,7 +1725,6 @@ $("logoutButton").addEventListener("click",async()=>{
 
   try{
     const {error} = await client.auth.signOut();
-
     if(error) throw error;
 
     currentUser = null;
@@ -2162,24 +1740,17 @@ $("logoutButton").addEventListener("click",async()=>{
     window.scrollTo({top:0,behavior:"smooth"});
 
   }catch(error){
-    showMessage(
-      $("dashboardMessage"),
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("dashboardMessage"),friendlyError(error),"error");
   }finally{
     button.disabled = false;
   }
 });
 
-/* =====================================================
-   AUTH SESSION RESTORE
-===================================================== */
+/* AUTH SESSION RESTORE */
 
 async function initialise(){
   try{
     const {data,error} = await client.auth.getSession();
-
     if(error) throw error;
 
     if(data.session?.user){
@@ -2188,12 +1759,10 @@ async function initialise(){
       $("authSection").classList.remove("hidden");
       $("dashboard").classList.add("hidden");
     }
-
   }catch(error){
     showMessage(
       $("authMessage"),
-      "Could not restore your session. Please sign in again. " +
-      friendlyError(error),
+      "Could not restore your session. Please sign in again. " + friendlyError(error),
       "error"
     );
   }
@@ -2212,13 +1781,10 @@ client.auth.onAuthStateChange((event,session)=>{
   }
 });
 
-/* =====================================================
-   INITIAL PAGE SETUP
-===================================================== */
+/* INITIAL PAGE SETUP */
 
 updateCategoryForm();
 initialise();
-
 </script>
 
 </body>
