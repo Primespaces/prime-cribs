@@ -2,13 +2,14 @@
 
 :root {
     --white: #ffffff;
-    --background: #ffffff;
+    --background: #fafaf7;
     --surface: #f5f4ef;
     --surface-two: #eeede6;
     --olive: #66745a;
     --olive-dark: #536247;
+    --olive-light: #edf0e9;
     --sage: #a0a98f;
-    --charcoal: #252525;
+    --charcoal: #252821;
     --text: #30332d;
     --muted: #85877f;
     --border: #e9e8e1;
@@ -127,6 +128,7 @@ a {
     letter-spacing: 1.8px;
     color: #a0a096;
     padding: 12px 12px 10px;
+    line-height: 1.4;
 }
 
 .nav-btn {
@@ -154,17 +156,13 @@ a {
     font-size: 17px;
 }
 
-.nav-label {
-    line-height: 1.4;
-}
-
 .nav-btn:hover {
     background: var(--surface);
     color: var(--olive-dark);
 }
 
 .nav-btn.active {
-    background: #edf0e9;
+    background: var(--olive-light);
     color: var(--olive-dark);
     font-weight: 700;
 }
@@ -244,7 +242,7 @@ a {
     margin-left: var(--sidebar-width);
     width: calc(100% - var(--sidebar-width));
     min-height: 100vh;
-    padding: 27px 34px;
+    padding: 30px 36px;
 }
 
 .topbar {
@@ -315,7 +313,7 @@ a {
     width: 39px;
     height: 39px;
     border-radius: 50%;
-    background: #edf0e9;
+    background: var(--olive-light);
     color: var(--olive-dark);
     display: grid;
     place-items: center;
@@ -499,6 +497,7 @@ a {
     border: 1px solid rgba(102, 116, 90, .12);
     right: -75px;
     top: -110px;
+    pointer-events: none;
 }
 
 .welcome-content {
@@ -536,6 +535,7 @@ a {
     height: 120px;
     border-radius: 50%;
     background: rgba(102, 116, 90, .07);
+    pointer-events: none;
 }
 
 .refresh-btn {
@@ -549,6 +549,7 @@ a {
     position: relative;
     z-index: 2;
     transition: .2s;
+    white-space: nowrap;
 }
 
 .refresh-btn:hover {
@@ -597,7 +598,7 @@ a {
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 19px;
+    padding: 20px;
     box-shadow: var(--shadow);
     transition: transform .2s, box-shadow .2s;
     min-width: 0;
@@ -769,7 +770,7 @@ a {
     line-height: 1.7;
 }
 
-/* TABLE HEADINGS AND TABLES */
+/* TABLES */
 
 .table-heading {
     display: flex;
