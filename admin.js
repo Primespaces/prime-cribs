@@ -1,5 +1,5 @@
 /* =========================================================
-   TROVIA — ADMIN CONTROL CENTRE
+   TROVIA — ADMIN CONTROL CENTRE V2
    Complete admin.js replacement
    ========================================================= */
 
@@ -20,13 +20,15 @@ const supabaseClient = window.supabase.createClient(
    ========================================================= */
 
 const adminState = {
+    user: null,
     listings: [],
     properties: [],
     providers: [],
     inquiries: [],
     transactions: [],
     reports: [],
-    errors: []
+    errors: [],
+    loading: false
 };
 
 const adminCharts = {
@@ -34,6 +36,16 @@ const adminCharts = {
     categories: null,
     activity: null
 };
+
+const TRANSACTION_STATUSES = [
+    "initiated",
+    "verification",
+    "negotiation",
+    "confirmed",
+    "completed",
+    "cancelled",
+    "disputed"
+];
 
 /* =========================================================
    UTILITIES
@@ -64,8 +76,26 @@ function formatDate(value) {
     });
 }
 
+function formatCurrency(value) {
+    if (value === null || value === undefined || value === "") {
+        return "N/A";
+    }
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return escapeHTML(value);
+    }
+
+    return "KSh " + number.toLocaleString("en-KE");
+}
+
+function normaliseStatus(status, fallback = "unknown") {
+    return String(status || fallback).toLowerCase().trim();
+}
+
 function statusBadge(status) {
-    const value = String(status || "unknown").toLowerCase();
+    const value = normaliseStatus(status);
 
     return `
         <span class="status-badge status-${escapeHTML(value)}">
@@ -82,18 +112,18 @@ function showToast(message, type = "info") {
         toast.id = "adminToast";
 
         toast.style.cssText = `
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 99999;
-            padding: 14px 19px;
-            border-radius: 11px;
-            color: white;
-            font-size: 13px;
-            font-weight: 600;
-            max-width: 350px;
-            box-shadow: 0 10px 30px rgba(0,0,0,.14);
-            transition: opacity .2s;
+            position:fixed;
+            bottom:24px;
+            right:24px;
+            z-index:99999;
+            padding:14px 19px;
+            border-radius:11px;
+            color:white;
+            font-size:13px;
+            font-weight:600;
+            max-width:350px;
+            box-shadow:0 10px 30px rgba(0,0,0,.14);
+            transition:opacity .2s;
         `;
 
         document.body.appendChild(toast);
@@ -137,7 +167,7 @@ function actionButton(label, action, id, color = "") {
     return `
         <button
             type="button"
-            class="admin-action-btn ${color}"
+            class="admin-action-btn ${escapeHTML(color)}"
             data-action="${escapeHTML(action)}"
             data-id="${escapeHTML(id)}"
         >
@@ -168,6 +198,17 @@ function getRecordDate(record) {
     const date = new Date(record.created_at);
 
     return isNaN(date.getTime()) ? null : date;
+}
+
+function sortNewest(records) {
+    return records.slice().sort((a, b) => {
+        return new Date(b.created_at || 0) -
+            new Date(a.created_at || 0);
+    });
+}
+
+function confirmAction(message) {
+    return window.confirm(message);
 }
 
 /* =========================================================
@@ -222,9 +263,7 @@ async function handleLogin(event) {
         loginButton.textContent = "Signing in...";
     }
 
-    if (message) {
-        message.textContent = "";
-    }
+    if (message) message.textContent = "";
 
     try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -243,6 +282,8 @@ async function handleLogin(event) {
                 "This account is not authorized to access the TROVIA Admin."
             );
         }
+
+        adminState.user = data.user;
 
         showDashboard(data.user);
 
@@ -280,6 +321,7 @@ async function handleLogout() {
         return;
     }
 
+    adminState.user = null;
     location.reload();
 }
 
@@ -307,6 +349,9 @@ async function fetchTable(tableName) {
 }
 
 async function loadAllAdminData() {
+    if (adminState.loading) return;
+
+    adminState.loading = true;
     adminState.errors = [];
 
     const refreshButton = document.getElementById("refreshAdmin");
@@ -361,6 +406,8 @@ async function loadAllAdminData() {
         showToast("Unable to load admin data.", "error");
 
     } finally {
+        adminState.loading = false;
+
         if (refreshButton) {
             refreshButton.disabled = false;
             refreshButton.innerHTML = originalRefreshHTML;
@@ -374,11 +421,11 @@ async function loadAllAdminData() {
 
 function renderOverview() {
     const approvedListings = adminState.listings.filter(
-        listing => listing.status === "approved"
+        listing => normaliseStatus(listing.status) === "approved"
     ).length;
 
     const pendingListings = adminState.listings.filter(
-        listing => !listing.status || listing.status === "pending"
+        listing => normaliseStatus(listing.status, "pending") === "pending"
     ).length;
 
     const approvedProperties = adminState.properties.filter(
@@ -425,28 +472,15 @@ function renderPendingOverview(pendingProperties) {
     if (!container) return;
 
     const pendingListings = adminState.listings.filter(
-        listing => !listing.status || listing.status === "pending"
+        listing => normaliseStatus(listing.status, "pending") === "pending"
     );
 
     const pendingPropertyRecords = adminState.properties.filter(
         property => property.is_approved !== true
     );
 
-    const recentListings = pendingListings
-        .slice()
-        .sort((a, b) => {
-            return new Date(b.created_at || 0) -
-                new Date(a.created_at || 0);
-        })
-        .slice(0, 5);
-
-    const recentProperties = pendingPropertyRecords
-        .slice()
-        .sort((a, b) => {
-            return new Date(b.created_at || 0) -
-                new Date(a.created_at || 0);
-        })
-        .slice(0, 5);
+    const recentListings = sortNewest(pendingListings).slice(0, 5);
+    const recentProperties = sortNewest(pendingPropertyRecords).slice(0, 5);
 
     const totalPending = pendingListings.length + pendingProperties;
 
@@ -517,17 +551,11 @@ function renderReportsOverview() {
 
     const openReports = adminState.reports.filter(report => {
         return !["resolved", "dismissed"].includes(
-            String(report.status || "open").toLowerCase()
+            normaliseStatus(report.status, "open")
         );
     });
 
-    const recentReports = openReports
-        .slice()
-        .sort((a, b) => {
-            return new Date(b.created_at || 0) -
-                new Date(a.created_at || 0);
-        })
-        .slice(0, 5);
+    const recentReports = sortNewest(openReports).slice(0, 5);
 
     if (recentReports.length === 0) {
         container.innerHTML = `
@@ -570,22 +598,12 @@ function renderMarketplace() {
     if (!table) return;
 
     if (adminState.listings.length === 0) {
-        setTableMessage(
-            "marketplace-table",
-            "No marketplace listings found.",
-            6
-        );
+        setTableMessage("marketplace-table", "No marketplace listings found.", 6);
         return;
     }
 
-    const sortedListings = adminState.listings.slice().sort((a, b) => {
-        return new Date(b.created_at || 0) -
-            new Date(a.created_at || 0);
-    });
-
-    table.innerHTML = sortedListings.map(listing => {
-        const status = String(listing.status || "pending").toLowerCase();
-
+    table.innerHTML = sortNewest(adminState.listings).map(listing => {
+        const status = normaliseStatus(listing.status, "pending");
         const buttons = [];
 
         if (status === "pending") {
@@ -597,13 +615,14 @@ function renderMarketplace() {
             buttons.push(
                 actionButton("Suspend", "listing-suspend", listing.id, "reject")
             );
-        } else if (status === "suspended" || status === "rejected") {
+        } else if (["suspended", "rejected"].includes(status)) {
             buttons.push(
                 actionButton("Approve", "listing-approve", listing.id, "approve")
             );
         }
 
         buttons.push(
+            actionButton("Add note", "note-listing", listing.id),
             actionButton("Delete", "listing-delete", listing.id, "delete")
         );
 
@@ -612,26 +631,11 @@ function renderMarketplace() {
                 <td>
                     <strong>${escapeHTML(listing.title || "Untitled listing")}</strong>
                 </td>
-
-                <td>
-                    ${escapeHTML(listing.category_slug || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(listing.price ?? "N/A")}
-                </td>
-
-                <td>
-                    ${statusBadge(status)}
-                </td>
-
-                <td>
-                    ${formatDate(listing.created_at)}
-                </td>
-
-                <td>
-                    ${actionButtons(...buttons)}
-                </td>
+                <td>${escapeHTML(listing.category_slug || "N/A")}</td>
+                <td>${formatCurrency(listing.price)}</td>
+                <td>${statusBadge(status)}</td>
+                <td>${formatDate(listing.created_at)}</td>
+                <td>${actionButtons(...buttons)}</td>
             </tr>
         `;
     }).join("");
@@ -647,20 +651,11 @@ function renderProperties() {
     if (!table) return;
 
     if (adminState.properties.length === 0) {
-        setTableMessage(
-            "properties-table",
-            "No properties found.",
-            6
-        );
+        setTableMessage("properties-table", "No properties found.", 6);
         return;
     }
 
-    const sortedProperties = adminState.properties.slice().sort((a, b) => {
-        return new Date(b.created_at || 0) -
-            new Date(a.created_at || 0);
-    });
-
-    table.innerHTML = sortedProperties.map(property => {
+    table.innerHTML = sortNewest(adminState.properties).map(property => {
         const approved = property.is_approved === true;
 
         const buttons = approved
@@ -679,33 +674,14 @@ function renderProperties() {
 
         return `
             <tr>
+                <td><strong>${escapeHTML(property.title || "Untitled property")}</strong></td>
+                <td>${escapeHTML(property.location || "N/A")}</td>
                 <td>
-                    <strong>${escapeHTML(property.title || "Untitled property")}</strong>
+                    ${escapeHTML(property.property_category || property.house_type || "N/A")}
                 </td>
-
-                <td>
-                    ${escapeHTML(property.location || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(
-                        property.property_category ||
-                        property.house_type ||
-                        "N/A"
-                    )}
-                </td>
-
-                <td>
-                    ${escapeHTML(price ?? "N/A")}
-                </td>
-
-                <td>
-                    ${statusBadge(approved ? "approved" : "pending")}
-                </td>
-
-                <td>
-                    ${actionButtons(...buttons)}
-                </td>
+                <td>${formatCurrency(price)}</td>
+                <td>${statusBadge(approved ? "approved" : "pending")}</td>
+                <td>${actionButtons(...buttons)}</td>
             </tr>
         `;
     }).join("");
@@ -721,24 +697,21 @@ function renderProviders() {
     if (!table) return;
 
     if (adminState.providers.length === 0) {
-        setTableMessage(
-            "providers-table",
-            "No service provider profiles found.",
-            5
-        );
+        setTableMessage("providers-table", "No service provider profiles found.", 5);
         return;
     }
 
-    table.innerHTML = adminState.providers.map(provider => {
-        const status = provider.approval_status || "pending";
-
+    table.innerHTML = sortNewest(adminState.providers).map(provider => {
+        const status = normaliseStatus(provider.approval_status, "pending");
         const buttons = [];
 
         if (status !== "approved") {
             buttons.push(
                 actionButton("Approve", "provider-approve", provider.id, "approve")
             );
-        } else {
+        }
+
+        if (status !== "rejected") {
             buttons.push(
                 actionButton("Reject", "provider-reject", provider.id, "reject")
             );
@@ -750,25 +723,11 @@ function renderProviders() {
 
         return `
             <tr>
-                <td>
-                    ${escapeHTML(provider.business_name || "Unnamed provider")}
-                </td>
-
-                <td>
-                    ${escapeHTML(provider.description || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(provider.service_area || "N/A")}
-                </td>
-
-                <td>
-                    ${statusBadge(status)}
-                </td>
-
-                <td>
-                    ${actionButtons(...buttons)}
-                </td>
+                <td>${escapeHTML(provider.business_name || "Unnamed provider")}</td>
+                <td>${escapeHTML(provider.description || "N/A")}</td>
+                <td>${escapeHTML(provider.service_area || "N/A")}</td>
+                <td>${statusBadge(status)}</td>
+                <td>${actionButtons(...buttons)}</td>
             </tr>
         `;
     }).join("");
@@ -784,22 +743,12 @@ function renderInquiries() {
     if (!table) return;
 
     if (adminState.inquiries.length === 0) {
-        setTableMessage(
-            "inquiries-table",
-            "No inquiries found.",
-            6
-        );
+        setTableMessage("inquiries-table", "No inquiries found.", 6);
         return;
     }
 
-    const sortedInquiries = adminState.inquiries.slice().sort((a, b) => {
-        return new Date(b.created_at || 0) -
-            new Date(a.created_at || 0);
-    });
-
-    table.innerHTML = sortedInquiries.map(inquiry => {
-        const status = inquiry.status || "new";
-
+    table.innerHTML = sortNewest(adminState.inquiries).map(inquiry => {
+        const status = normaliseStatus(inquiry.status, "new");
         const buttons = [];
 
         if (status === "new") {
@@ -808,9 +757,21 @@ function renderInquiries() {
             );
         }
 
-        if (status !== "contacted" && status !== "closed") {
+        if (!["contacted", "closed"].includes(status)) {
             buttons.push(
                 actionButton("Contacted", "inquiry-contacted", inquiry.id, "approve")
+            );
+        }
+
+        if (!["negotiating", "converted", "closed"].includes(status)) {
+            buttons.push(
+                actionButton("Negotiating", "inquiry-negotiating", inquiry.id)
+            );
+        }
+
+        if (!["converted", "closed"].includes(status)) {
+            buttons.push(
+                actionButton("Converted", "inquiry-converted", inquiry.id, "approve")
             );
         }
 
@@ -820,31 +781,18 @@ function renderInquiries() {
             );
         }
 
+        buttons.push(
+            actionButton("Add note", "note-inquiry", inquiry.id)
+        );
+
         return `
             <tr>
-                <td>
-                    ${escapeHTML(inquiry.customer_name || "Unknown")}
-                </td>
-
-                <td>
-                    ${escapeHTML(inquiry.customer_phone || "N/A")}
-                </td>
-
-                <td>
-                    ${escapeHTML(inquiry.message || "No message")}
-                </td>
-
-                <td>
-                    ${statusBadge(status)}
-                </td>
-
-                <td>
-                    ${formatDate(inquiry.created_at)}
-                </td>
-
-                <td>
-                    ${buttons.length ? actionButtons(...buttons) : "No actions"}
-                </td>
+                <td>${escapeHTML(inquiry.customer_name || "Unknown")}</td>
+                <td>${escapeHTML(inquiry.customer_phone || "N/A")}</td>
+                <td>${escapeHTML(inquiry.message || "No message")}</td>
+                <td>${statusBadge(status)}</td>
+                <td>${formatDate(inquiry.created_at)}</td>
+                <td>${actionButtons(...buttons)}</td>
             </tr>
         `;
     }).join("");
@@ -860,23 +808,42 @@ function renderTransactions() {
     if (!table) return;
 
     if (adminState.transactions.length === 0) {
-        setTableMessage(
-            "transactions-table",
-            "No transactions found.",
-            5
-        );
+        setTableMessage("transactions-table", "No transactions found.", 6);
         return;
     }
 
-    table.innerHTML = adminState.transactions.map(transaction => `
-        <tr>
-            <td>${escapeHTML(transaction.id)}</td>
-            <td>${escapeHTML(transaction.listing_id || "N/A")}</td>
-            <td>${escapeHTML(transaction.customer_id || "N/A")}</td>
-            <td>${statusBadge(transaction.status)}</td>
-            <td>${formatDate(transaction.created_at)}</td>
-        </tr>
-    `).join("");
+    table.innerHTML = sortNewest(adminState.transactions).map(transaction => {
+        const status = normaliseStatus(transaction.status, "initiated");
+        const buttons = [];
+
+        TRANSACTION_STATUSES.forEach(nextStatus => {
+            if (nextStatus !== status) {
+                buttons.push(
+                    actionButton(
+                        nextStatus.replace(/_/g, " "),
+                        "transaction-status",
+                        transaction.id,
+                        "neutral"
+                    )
+                );
+            }
+        });
+
+        buttons.push(
+            actionButton("Add note", "note-transaction", transaction.id)
+        );
+
+        return `
+            <tr>
+                <td>${escapeHTML(transaction.id)}</td>
+                <td>${escapeHTML(transaction.listing_id || "N/A")}</td>
+                <td>${escapeHTML(transaction.customer_id || "N/A")}</td>
+                <td>${statusBadge(status)}</td>
+                <td>${formatDate(transaction.created_at)}</td>
+                <td>${actionButtons(...buttons)}</td>
+            </tr>
+        `;
+    }).join("");
 }
 
 /* =========================================================
@@ -889,25 +856,15 @@ function renderReports() {
     if (!table) return;
 
     if (adminState.reports.length === 0) {
-        setTableMessage(
-            "reports-table",
-            "No reports found.",
-            6
-        );
+        setTableMessage("reports-table", "No reports found.", 6);
         return;
     }
 
-    const sortedReports = adminState.reports.slice().sort((a, b) => {
-        return new Date(b.created_at || 0) -
-            new Date(a.created_at || 0);
-    });
-
-    table.innerHTML = sortedReports.map(report => {
-        const status = report.status || "open";
-
+    table.innerHTML = sortNewest(adminState.reports).map(report => {
+        const status = normaliseStatus(report.status, "open");
         const buttons = [];
 
-        if (status === "open") {
+        if (status !== "investigating") {
             buttons.push(
                 actionButton("Investigate", "report-investigate", report.id, "approve")
             );
@@ -925,6 +882,10 @@ function renderReports() {
             );
         }
 
+        buttons.push(
+            actionButton("Add note", "note-report", report.id)
+        );
+
         return `
             <tr>
                 <td>${escapeHTML(report.id)}</td>
@@ -932,12 +893,57 @@ function renderReports() {
                 <td>${escapeHTML(report.details || "No details")}</td>
                 <td>${statusBadge(status)}</td>
                 <td>${formatDate(report.created_at)}</td>
-                <td>
-                    ${buttons.length ? actionButtons(...buttons) : "No actions"}
-                </td>
+                <td>${actionButtons(...buttons)}</td>
             </tr>
         `;
     }).join("");
+}
+
+/* =========================================================
+   ADMIN NOTES
+   ========================================================= */
+
+async function addAdminNote(entityType, entityId) {
+    const note = window.prompt("Enter your admin note:");
+
+    if (note === null) return;
+
+    const cleanNote = note.trim();
+
+    if (!cleanNote) {
+        showToast("Please enter a note before saving.", "error");
+        return;
+    }
+
+    if (!adminState.user) {
+        showToast("Your admin session could not be verified.", "error");
+        return;
+    }
+
+    const allowedTypes = [
+        "listing",
+        "inquiry",
+        "transaction",
+        "report"
+    ];
+
+    if (!allowedTypes.includes(entityType)) {
+        showToast("This note type is not supported.", "error");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("marketplace_admin_notes")
+        .insert({
+            entity_type: entityType,
+            entity_id: entityId,
+            admin_user_id: adminState.user.id,
+            note: cleanNote
+        });
+
+    if (error) throw error;
+
+    showToast("Admin note saved successfully.", "success");
 }
 
 /* =========================================================
@@ -972,8 +978,7 @@ function renderStatusChart() {
     const statuses = {};
 
     adminState.listings.forEach(listing => {
-        const status = String(listing.status || "pending").toLowerCase();
-
+        const status = normaliseStatus(listing.status, "pending");
         statuses[status] = (statuses[status] || 0) + 1;
     });
 
@@ -982,7 +987,6 @@ function renderStatusChart() {
 
     adminCharts.status = new Chart(canvas, {
         type: "doughnut",
-
         data: {
             labels: labels.length ? labels : ["No listings"],
             datasets: [{
@@ -992,17 +996,16 @@ function renderStatusChart() {
                     "#a0a98f",
                     "#d5b77c",
                     "#c84b43",
-                    "#9a9b91"
+                    "#9a9b91",
+                    "#7d928b"
                 ],
                 borderWidth: 2,
                 borderColor: "#ffffff"
             }]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
             plugins: {
                 legend: {
                     position: "bottom",
@@ -1031,7 +1034,6 @@ function renderCategoryChart() {
 
     adminState.listings.forEach(listing => {
         const category = listing.category_slug || "Uncategorized";
-
         categories[category] = (categories[category] || 0) + 1;
     });
 
@@ -1040,10 +1042,8 @@ function renderCategoryChart() {
 
     adminCharts.categories = new Chart(canvas, {
         type: "bar",
-
         data: {
             labels: labels.length ? labels : ["No listings"],
-
             datasets: [{
                 label: "Listings",
                 data: values.length ? values : [0],
@@ -1052,17 +1052,14 @@ function renderCategoryChart() {
                 maxBarThickness: 45
             }]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
             plugins: {
                 legend: {
                     display: false
                 }
             },
-
             scales: {
                 x: {
                     grid: {
@@ -1075,7 +1072,6 @@ function renderCategoryChart() {
                         }
                     }
                 },
-
                 y: {
                     beginAtZero: true,
                     ticks: {
@@ -1139,10 +1135,8 @@ function renderActivityChart() {
 
     adminCharts.activity = new Chart(canvas, {
         type: "line",
-
         data: {
             labels,
-
             datasets: [
                 {
                     label: "Marketplace listings",
@@ -1170,11 +1164,9 @@ function renderActivityChart() {
                 }
             ]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
             plugins: {
                 legend: {
                     position: "bottom",
@@ -1188,7 +1180,6 @@ function renderActivityChart() {
                     }
                 }
             },
-
             scales: {
                 x: {
                     grid: {
@@ -1201,7 +1192,6 @@ function renderActivityChart() {
                         }
                     }
                 },
-
                 y: {
                     beginAtZero: true,
                     ticks: {
@@ -1256,7 +1246,6 @@ function renderDatabaseErrors() {
             font-size:12px;
         ">
             <strong>Some database records could not be loaded.</strong>
-
             <ul style="padding-left:20px;line-height:1.8;">
                 ${adminState.errors.map(error => `
                     <li>
@@ -1309,6 +1298,10 @@ async function deleteRecord(table, id) {
     return data;
 }
 
+/* =========================================================
+   ACTION HANDLER
+   ========================================================= */
+
 async function performAdminAction(action, id) {
     try {
         switch (action) {
@@ -1334,10 +1327,7 @@ async function performAdminAction(action, id) {
                 break;
 
             case "listing-delete":
-                if (!confirm("Permanently delete this marketplace listing?")) {
-                    return;
-                }
-
+                if (!confirmAction("Permanently delete this marketplace listing?")) return;
                 await deleteRecord("marketplace_listings", id);
                 break;
 
@@ -1356,14 +1346,11 @@ async function performAdminAction(action, id) {
                 break;
 
             case "property-delete":
-                if (!confirm("Permanently delete this property?")) {
-                    return;
-                }
-
+                if (!confirmAction("Permanently delete this property?")) return;
                 await deleteRecord("properties", id);
                 break;
 
-            /* SERVICE PROVIDERS */
+            /* PROVIDERS */
 
             case "provider-approve":
                 await updateRecord("provider_profiles", id, {
@@ -1378,10 +1365,7 @@ async function performAdminAction(action, id) {
                 break;
 
             case "provider-delete":
-                if (!confirm("Permanently delete this provider profile?")) {
-                    return;
-                }
-
+                if (!confirmAction("Permanently delete this provider profile?")) return;
                 await deleteRecord("provider_profiles", id);
                 break;
 
@@ -1399,11 +1383,64 @@ async function performAdminAction(action, id) {
                 });
                 break;
 
+            case "inquiry-negotiating":
+                await updateRecord("marketplace_inquiries", id, {
+                    status: "negotiating"
+                });
+                break;
+
+            case "inquiry-converted":
+                await updateRecord("marketplace_inquiries", id, {
+                    status: "converted"
+                });
+                break;
+
             case "inquiry-close":
                 await updateRecord("marketplace_inquiries", id, {
                     status: "closed"
                 });
                 break;
+
+            /* TRANSACTIONS */
+
+            case "transaction-status": {
+                const transaction = adminState.transactions.find(
+                    item => String(item.id) === String(id)
+                );
+
+                if (!transaction) {
+                    throw new Error("Transaction not found.");
+                }
+
+                const currentStatus = normaliseStatus(
+                    transaction.status,
+                    "initiated"
+                );
+
+                const choices = TRANSACTION_STATUSES.filter(
+                    status => status !== currentStatus
+                );
+
+                const selected = window.prompt(
+                    "Enter the new transaction status:\n\n" +
+                    choices.join(", "),
+                    choices[0] || ""
+                );
+
+                if (selected === null) return;
+
+                const newStatus = selected.trim().toLowerCase();
+
+                if (!TRANSACTION_STATUSES.includes(newStatus)) {
+                    throw new Error("Invalid transaction status.");
+                }
+
+                await updateRecord("marketplace_transactions", id, {
+                    status: newStatus
+                });
+
+                break;
+            }
 
             /* REPORTS */
 
@@ -1424,6 +1461,24 @@ async function performAdminAction(action, id) {
                     status: "dismissed"
                 });
                 break;
+
+            /* ADMIN NOTES */
+
+            case "note-listing":
+                await addAdminNote("listing", id);
+                return;
+
+            case "note-inquiry":
+                await addAdminNote("inquiry", id);
+                return;
+
+            case "note-transaction":
+                await addAdminNote("transaction", id);
+                return;
+
+            case "note-report":
+                await addAdminNote("report", id);
+                return;
 
             default:
                 throw new Error("Unknown admin action.");
@@ -1456,6 +1511,8 @@ document.addEventListener("click", async event => {
     const id = button.dataset.id;
 
     if (!action || !id) return;
+
+    if (button.disabled) return;
 
     button.disabled = true;
 
@@ -1502,9 +1559,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (!authorized) {
             await supabaseClient.auth.signOut();
-            showToast("Your account is not authorized for admin access.", "error");
+
+            showToast(
+                "Your account is not authorized for admin access.",
+                "error"
+            );
+
             return;
         }
+
+        adminState.user = session.user;
 
         showDashboard(session.user);
 
@@ -1522,9 +1586,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 window.TROVIA_ADMIN = {
     refresh: loadAllAdminData,
-    state: adminState
+    state: adminState,
+    logout: handleLogout
 };
 
-/* Keep the previous access name working if another script uses it. */
+/* Keep the previous access name working. */
 
 window.PLUG_ADMIN = window.TROVIA_ADMIN;
