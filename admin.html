@@ -3,17 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TROVIA | Administration</title>
-
+    <title>TROVIA | Admin Control Centre</title>
     <meta name="theme-color" content="#ffffff">
     <meta name="description" content="TROVIA administration and marketplace management dashboard.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="admin.css">
 </head>
 
@@ -22,25 +18,20 @@
 <div class="admin-layout">
 
     <!-- SIDEBAR -->
-
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
             <div class="brand-icon">T</div>
-
             <div class="brand-text">
                 <h2>TROVIA</h2>
                 <small>ADMINISTRATION</small>
             </div>
-
-            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
-                &times;
-            </button>
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">&times;</button>
         </div>
 
         <div class="nav-label">WORKSPACE</div>
 
-        <nav class="sidebar-navigation">
+        <nav class="sidebar-navigation" aria-label="Admin navigation">
 
             <button class="nav-btn active" data-section="overview" type="button">
                 <span class="nav-icon">▦</span>
@@ -85,9 +76,7 @@
 
             <div class="sidebar-promo">
                 <div class="promo-symbol">✦</div>
-
                 <p>Every connection creates an opportunity.</p>
-
                 <small>Find It. Connect. Get It Done.</small>
             </div>
 
@@ -101,64 +90,49 @@
     </aside>
 
     <!-- MAIN CONTENT -->
-
     <main class="main-content">
 
         <!-- TOP BAR -->
-
         <header class="topbar">
 
             <div class="topbar-left">
 
-                <button
-                    class="mobile-menu"
-                    id="mobileMenu"
-                    type="button"
-                    aria-label="Open navigation">
+                <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">
                     ☰
                 </button>
 
                 <div>
                     <div class="breadcrumb">TROVIA / ADMIN</div>
-
                     <h1 id="pageTitle">Overview</h1>
-
                     <p>Welcome to your marketplace control centre.</p>
                 </div>
 
             </div>
 
             <div class="topbar-right">
-
                 <span class="admin-pill">
                     <span class="online-dot"></span>
                     Administrator
                 </span>
-
                 <div class="admin-avatar">T</div>
-
             </div>
 
         </header>
 
         <!-- LOGIN -->
-
         <section id="loginBox" class="login-container">
 
             <div class="login-card">
 
                 <div class="login-logo">T</div>
-
                 <span class="login-overline">SECURE ACCESS</span>
 
                 <h2>Welcome back.</h2>
-
                 <p>Sign in to manage your TROVIA marketplace.</p>
 
                 <form id="loginForm">
 
                     <label for="email">Email address</label>
-
                     <input
                         type="email"
                         id="email"
@@ -184,10 +158,12 @@
                             class="password-toggle"
                             data-password-target="password"
                             aria-label="Show password">
+
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
                                 <circle cx="12" cy="12" r="3"></circle>
                             </svg>
+
                         </button>
 
                     </div>
@@ -211,11 +187,9 @@
         </section>
 
         <!-- DASHBOARD -->
-
         <section id="dashboard" style="display:none;">
 
             <!-- WELCOME PANEL -->
-
             <div class="welcome-panel">
 
                 <div class="welcome-content">
@@ -243,21 +217,17 @@
             </div>
 
             <!-- OVERVIEW -->
-
             <section id="overview" class="admin-section active-section">
 
                 <div class="section-heading">
-
                     <div>
                         <span class="section-overline">DASHBOARD</span>
                         <h2>Marketplace Overview</h2>
                         <p>Your marketplace performance at a glance.</p>
                     </div>
-
                 </div>
 
                 <!-- STATISTICS -->
-
                 <div class="stats-grid">
 
                     <div class="stat-card">
@@ -265,7 +235,6 @@
                             <div class="stat-icon olive">◈</div>
                             <span class="stat-category">INVENTORY</span>
                         </div>
-
                         <div class="stat-label">Total Listings</div>
                         <div class="stat-number" id="stat-listings">0</div>
                         <div class="stat-foot">Marketplace inventory</div>
@@ -276,7 +245,6 @@
                             <div class="stat-icon green">✓</div>
                             <span class="stat-category">LIVE</span>
                         </div>
-
                         <div class="stat-label">Approved Listings</div>
                         <div class="stat-number" id="stat-approved-listings">0</div>
                         <div class="stat-foot">Live marketplace listings</div>
@@ -287,7 +255,6 @@
                             <div class="stat-icon amber">◷</div>
                             <span class="stat-category">REVIEW</span>
                         </div>
-
                         <div class="stat-label">Pending Listings</div>
                         <div class="stat-number" id="stat-pending-listings">0</div>
                         <div class="stat-foot">Awaiting review</div>
@@ -298,7 +265,6 @@
                             <div class="stat-icon charcoal">⌂</div>
                             <span class="stat-category">PROPERTY</span>
                         </div>
-
                         <div class="stat-label">Properties</div>
                         <div class="stat-number" id="stat-properties">0</div>
                         <div class="stat-foot">Property inventory</div>
@@ -309,7 +275,6 @@
                             <div class="stat-icon purple">♙</div>
                             <span class="stat-category">NETWORK</span>
                         </div>
-
                         <div class="stat-label">Providers</div>
                         <div class="stat-number" id="stat-providers">0</div>
                         <div class="stat-foot">Service provider profiles</div>
@@ -320,7 +285,6 @@
                             <div class="stat-icon blue">✉</div>
                             <span class="stat-category">CUSTOMERS</span>
                         </div>
-
                         <div class="stat-label">Inquiries</div>
                         <div class="stat-number" id="stat-inquiries">0</div>
                         <div class="stat-foot">Customer interest</div>
@@ -331,7 +295,6 @@
                             <div class="stat-icon pink">⇄</div>
                             <span class="stat-category">ACTIVITY</span>
                         </div>
-
                         <div class="stat-label">Transactions</div>
                         <div class="stat-number" id="stat-transactions">0</div>
                         <div class="stat-foot">Transaction records</div>
@@ -342,7 +305,6 @@
                             <div class="stat-icon red">⚑</div>
                             <span class="stat-category">ATTENTION</span>
                         </div>
-
                         <div class="stat-label">Reports</div>
                         <div class="stat-number" id="stat-reports">0</div>
                         <div class="stat-foot">User reports</div>
@@ -351,62 +313,50 @@
                 </div>
 
                 <!-- CHARTS -->
-
                 <div class="charts-grid">
 
                     <div class="chart-card">
-
                         <div class="chart-heading">
                             <div>
                                 <h3>Listing Status</h3>
                                 <p>Moderation breakdown</p>
                             </div>
                         </div>
-
                         <div class="chart-container">
                             <canvas id="statusChart"></canvas>
                         </div>
-
                     </div>
 
                     <div class="chart-card">
-
                         <div class="chart-heading">
                             <div>
                                 <h3>Marketplace Categories</h3>
                                 <p>Listings by category</p>
                             </div>
                         </div>
-
                         <div class="chart-container">
                             <canvas id="categoryChart"></canvas>
                         </div>
-
                     </div>
 
                     <div class="chart-card wide-chart">
-
                         <div class="chart-heading">
                             <div>
                                 <h3>Marketplace Activity</h3>
                                 <p>New listings and inquiries over the last 7 days</p>
                             </div>
                         </div>
-
                         <div class="chart-container activity-chart">
                             <canvas id="activityChart"></canvas>
                         </div>
-
                     </div>
 
                 </div>
 
                 <!-- OVERVIEW PANELS -->
-
                 <div class="overview-bottom-grid">
 
                     <div class="panel-card">
-
                         <div class="panel-heading">
                             <div>
                                 <h3>Pending Approvals</h3>
@@ -421,11 +371,9 @@
                         <div id="pendingOverview">
                             <p class="empty-text">Loading...</p>
                         </div>
-
                     </div>
 
                     <div class="panel-card">
-
                         <div class="panel-heading">
                             <div>
                                 <h3>Reports Overview</h3>
@@ -440,7 +388,6 @@
                         <div id="reportsOverview">
                             <p class="empty-text">Loading...</p>
                         </div>
-
                     </div>
 
                 </div>
@@ -448,7 +395,6 @@
             </section>
 
             <!-- MARKETPLACE -->
-
             <section id="marketplace" class="admin-section">
 
                 <div class="section-heading">
@@ -460,7 +406,6 @@
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>All Listings</h3>
@@ -469,7 +414,6 @@
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -483,20 +427,15 @@
                             </thead>
 
                             <tbody id="marketplace-table">
-                                <tr>
-                                    <td colspan="6">Loading...</td>
-                                </tr>
+                                <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
 
             <!-- PROPERTIES -->
-
             <section id="properties" class="admin-section">
 
                 <div class="section-heading">
@@ -508,7 +447,6 @@
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>Property Inventory</h3>
@@ -517,7 +455,6 @@
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -531,20 +468,15 @@
                             </thead>
 
                             <tbody id="properties-table">
-                                <tr>
-                                    <td colspan="6">Loading...</td>
-                                </tr>
+                                <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
 
             <!-- PROVIDERS -->
-
             <section id="providers" class="admin-section">
 
                 <div class="section-heading">
@@ -556,7 +488,6 @@
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>Provider Applications</h3>
@@ -565,7 +496,6 @@
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -578,20 +508,15 @@
                             </thead>
 
                             <tbody id="providers-table">
-                                <tr>
-                                    <td colspan="5">Loading...</td>
-                                </tr>
+                                <tr><td colspan="5">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
 
             <!-- INQUIRIES -->
-
             <section id="inquiries" class="admin-section">
 
                 <div class="section-heading">
@@ -603,7 +528,6 @@
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>Customer Messages</h3>
@@ -612,7 +536,6 @@
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -626,41 +549,34 @@
                             </thead>
 
                             <tbody id="inquiries-table">
-                                <tr>
-                                    <td colspan="6">Loading...</td>
-                                </tr>
+                                <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
 
             <!-- TRANSACTIONS -->
-
             <section id="transactions" class="admin-section">
 
                 <div class="section-heading">
                     <div>
                         <span class="section-overline">BUSINESS ACTIVITY</span>
                         <h2>Transactions</h2>
-                        <p>Monitor transaction records and status.</p>
+                        <p>Monitor transaction records and update their progress.</p>
                     </div>
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>Transaction Records</h3>
-                            <p>Review marketplace transaction information.</p>
+                            <p>Review and manage marketplace transaction statuses.</p>
                         </div>
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -669,24 +585,20 @@
                                     <th>Customer ID</th>
                                     <th>Status</th>
                                     <th>Date</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
 
                             <tbody id="transactions-table">
-                                <tr>
-                                    <td colspan="5">Loading...</td>
-                                </tr>
+                                <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
 
             <!-- REPORTS -->
-
             <section id="reports" class="admin-section">
 
                 <div class="section-heading">
@@ -698,7 +610,6 @@
                 </div>
 
                 <div class="table-card">
-
                     <div class="table-heading">
                         <div>
                             <h3>Submitted Reports</h3>
@@ -707,7 +618,6 @@
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -721,14 +631,10 @@
                             </thead>
 
                             <tbody id="reports-table">
-                                <tr>
-                                    <td colspan="6">Loading...</td>
-                                </tr>
+                                <tr><td colspan="6">Loading...</td></tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </div>
 
             </section>
@@ -736,18 +642,13 @@
         </section>
 
         <!-- FOOTER -->
-
         <footer class="admin-footer">
-
             <p>
                 <strong>TROVIA</strong>
-                ADMINISTRATION
-                ·
+                ADMINISTRATION ·
                 <span id="adminYear"></span>
             </p>
-
             <p>Find It. Connect. Get It Done.</p>
-
         </footer>
 
     </main>
@@ -755,21 +656,16 @@
 </div>
 
 <!-- MOBILE SIDEBAR OVERLAY -->
-
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- LIBRARIES -->
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- ADMIN APPLICATION -->
-
 <script src="admin.js"></script>
 
 <!-- PAGE NAVIGATION -->
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -833,17 +729,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    if (mobileMenu) {
-        mobileMenu.addEventListener('click', openSidebar);
-    }
-
-    if (sidebarClose) {
-        sidebarClose.addEventListener('click', closeSidebar);
-    }
-
-    if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', closeSidebar);
-    }
+    if (mobileMenu) mobileMenu.addEventListener('click', openSidebar);
+    if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
 
     document.querySelectorAll('[data-password-target]').forEach(function (button) {
 
@@ -855,7 +743,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!input) return;
 
             const showing = input.type === 'text';
-
             input.type = showing ? 'password' : 'text';
 
             button.setAttribute(
