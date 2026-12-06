@@ -6,7 +6,7 @@
 
 <title>Post a Listing | TROVIA</title>
 <meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA.">
-<meta name="theme-color" content="#66745A">
+<meta name="theme-color" content="#FF7139">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,18 +18,22 @@
 :root{
   --white:#FFFFFF;
   --background:#FFFFFF;
-  --surface:#F5F4EF;
-  --surface-two:#EEEDE6;
-  --olive:#66745A;
-  --olive-dark:#536247;
-  --sage:#A0A98F;
-  --sage-light:#E9EDE4;
+  --surface:#F7F5EF;
+  --surface-two:#F0EDE5;
+
+  --olive:#FF7139;
+  --olive-dark:#E85D2A;
+  --sage:#FFB18F;
+  --sage-light:#FFF0E8;
+
   --ink:#252525;
   --muted:#77776F;
-  --border:#E8E7DF;
+  --border:#EAE7E0;
+
   --green:#25D366;
   --green-dark:#168A42;
   --red:#A33D3D;
+
   --shadow:0 10px 30px rgba(37,37,37,.045);
   --shadow-hover:0 15px 35px rgba(37,37,37,.075);
   --radius:16px;
@@ -100,6 +104,7 @@ header{
   color:white;
   padding:10px 16px;
   border-radius:9px;
+  transition:.2s;
 }
 
 .header-links .header-cta:hover{
@@ -119,7 +124,7 @@ header{
 .hero{
   position:relative;
   overflow:hidden;
-  background:linear-gradient(125deg,#FFFFFF 0%,#F5F4EF 100%);
+  background:linear-gradient(125deg,#FFFFFF 0%,#FFF3EC 100%);
   border:1px solid var(--border);
   border-radius:22px;
   padding:42px;
@@ -132,7 +137,7 @@ header{
   width:240px;
   height:240px;
   border-radius:50%;
-  background:rgba(102,116,90,.10);
+  background:rgba(255,113,57,.12);
   right:-75px;
   top:-100px;
 }
@@ -271,7 +276,7 @@ input,select,textarea{
 input:focus,select:focus,textarea:focus{
   outline:none;
   border-color:var(--olive);
-  box-shadow:0 0 0 3px rgba(102,116,90,.12);
+  box-shadow:0 0 0 3px rgba(255,113,57,.13);
 }
 
 input::placeholder,textarea::placeholder{color:#A2A29B}
@@ -279,7 +284,7 @@ textarea{min-height:120px;resize:vertical}
 
 input[type=file]{
   padding:11px;
-  background:#FAFAF7;
+  background:#FAF8F4;
 }
 
 .form-grid{
@@ -344,7 +349,7 @@ input[type=file]{
   font-size:15px;
   font-weight:800;
   transition:.2s;
-  box-shadow:0 5px 14px rgba(102,116,90,.14);
+  box-shadow:0 5px 14px rgba(255,113,57,.18);
 }
 
 .primary:hover{
@@ -501,7 +506,7 @@ input[type=file]{
   display:inline-block;
   padding:5px 10px;
   border-radius:20px;
-  background:#F4F0E4;
+  background:#FFF2DC;
   color:#856322;
   font-size:11px;
   font-weight:800;
@@ -527,7 +532,7 @@ input[type=file]{
   padding:27px 18px;
   color:var(--muted);
   font-size:13px;
-  background:#FAFAF7;
+  background:#FAF8F4;
   border:1px dashed var(--border);
   border-radius:11px;
 }
@@ -559,7 +564,7 @@ input[type=file]{
   color:var(--olive-dark);
   font-size:13px;
   margin-bottom:17px;
-  border:1px solid #DDE3D5;
+  border:1px solid #FFE0D0;
 }
 
 /* FOOTER */
@@ -922,7 +927,11 @@ const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 const AUTH_REDIRECT_URL =
   "https://primespaces.github.io/prime-cribs/post.html";
 
+/* STORAGE BUCKETS
+   The existing bucket name is tried first.
+*/
 const STORAGE_BUCKET_CANDIDATES = [
+  "Property Photos",
   "Property-photos",
   "Property -photos"
 ];
@@ -976,7 +985,7 @@ function friendlyError(error){
   const message = error?.message || "An unexpected error occurred.";
 
   if(/bucket.*not found|bucket.*does not exist/i.test(message)){
-    return "Neither of the configured photo storage buckets could be found. Check their exact IDs in Supabase Storage.";
+    return "The photo storage bucket could not be found. Check that its exact name is Property Photos in Supabase Storage.";
   }
 
   if(/row-level security|permission denied|not allowed/i.test(message)){
@@ -1075,7 +1084,7 @@ function showRegister(){
 $("loginTab").addEventListener("click",showLogin);
 $("registerTab").addEventListener("click",showRegister);
 
-/* REGISTRATION - UPDATED EMAIL REDIRECT */
+/* REGISTRATION */
 
 $("registerForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -1117,14 +1126,14 @@ $("registerForm").addEventListener("submit",async event=>{
       currentUser = data.user;
       await showDashboard(currentUser);
     }else{
+      $("registerForm").reset();
+      showLogin();
+
       showMessage(
         $("authMessage"),
         "Account created successfully. Please check your email and click the TROVIA verification link. You will be returned to the TROVIA account page after verification.",
         "success"
       );
-
-      $("registerForm").reset();
-      showLogin();
     }
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
@@ -1375,7 +1384,7 @@ async function uploadListingPhotos(files,userId){
   }
 
   throw new Error(
-    "Photo upload failed using both configured buckets. Check the exact bucket IDs and Storage upload policies. Details: " +
+    "Photo upload failed using the configured buckets. Check the exact bucket ID and Storage upload policies. Details: " +
     (lastError?.message || "No available bucket accepted the photos.")
   );
 }
