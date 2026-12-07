@@ -1049,7 +1049,7 @@ document.addEventListener("DOMContentLoaded", async function(){
 /* SUPABASE */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_Lw0KRPGi";
+const SUPABASE_ANON_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 
 const $ = id => document.getElementById(id);
 const resultsContainer = $("market-results");
@@ -1923,7 +1923,7 @@ async function loadListings(){
 
       db.from("properties")
         .select("*")
-        .eq("is_approved",true)
+        .eq("status","approved")
         .order("created_at",{ascending:false})
     ]);
 
