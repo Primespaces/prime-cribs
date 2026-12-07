@@ -1,14 +1,12 @@
 /* =========================================================
    TROVIA — ADMIN CONTROL CENTRE V2
-   VERSION 1 — ADMIN_USERS AUTHORIZATION
+   VERSION 2 — USER_ROLES AUTHORIZATION
    ========================================================= */
 
 /* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
-
-const ADMIN_UID = "08cd010d-6a9f-4fa4-b430-74ddbaf34107";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -184,7 +182,8 @@ function getRecordDate(record) {
 
 function sortNewest(records) {
     return records.slice().sort((a, b) =>
-        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        new Date(b.created_at || 0) -
+        new Date(a.created_at || 0)
     );
 }
 
@@ -193,49 +192,39 @@ function confirmAction(message) {
 }
 
 /* =========================================================
-   AUTHENTICATION — VERSION 1
+   AUTHENTICATION — VERSION 2
+   Checks the authenticated user's admin role.
    ========================================================= */
 
 async function checkAdmin(user) {
-    console.log("TROVIA: Starting admin verification.");
+    console.log("TROVIA: Checking user_roles authorization.");
+    console.log("Authenticated user:", user?.id);
 
-    if (!user) {
+    if (!user || !user.id) {
         console.error("TROVIA: No authenticated user.");
         return false;
     }
 
-    console.log("Authenticated user ID:", user.id);
-    console.log("Expected admin ID:", ADMIN_UID);
-    console.log("IDs match:", user.id === ADMIN_UID);
-
-    if (user.id !== ADMIN_UID) {
-        console.error("TROVIA: Admin ID does not match.");
-        return false;
-    }
-
     const { data, error } = await supabaseClient
-        .from("admin_users")
-        .select("user_id, email")
+        .from("user_roles")
+        .select("role")
         .eq("user_id", user.id)
+        .eq("role", "admin")
         .maybeSingle();
 
-    console.log("Admin database record:", data);
-    console.log("Admin database error:", error);
+    console.log("TROVIA role record:", data);
+    console.log("TROVIA role error:", error);
 
     if (error) {
-        console.error("TROVIA admin verification error:", error);
+        console.error("TROVIA role verification failed:", error);
+
         throw new Error(
-            "Admin database verification failed: " + error.message
+            "Could not verify your admin role: " + error.message
         );
     }
 
-    if (!data) {
-        console.error("TROVIA: No matching admin record was returned.");
-        return false;
-    }
-
-    if (data.user_id !== user.id) {
-        console.error("TROVIA: Admin record ID mismatch.");
+    if (!data || data.role !== "admin") {
+        console.error("TROVIA: Admin role not found.");
         return false;
     }
 
@@ -428,10 +417,6 @@ function renderOverview() {
         listing => normaliseStatus(listing.status, "pending") === "pending"
     ).length;
 
-    const approvedProperties = adminState.properties.filter(
-        property => property.is_approved === true
-    ).length;
-
     const pendingProperties = adminState.properties.filter(
         property => property.is_approved !== true
     ).length;
@@ -447,7 +432,9 @@ function renderOverview() {
         "stat-reports": adminState.reports.length
     };
 
-    Object.entries(elements).forEach(([id, value]) => updateText(id, value));
+    Object.entries(elements).forEach(([id, value]) => {
+        updateText(id, value);
+    });
 
     renderPendingOverview(pendingProperties);
     renderReportsOverview();
@@ -1197,6 +1184,7 @@ async function performAdminAction(action, id) {
                 if (!transaction) throw new Error("Transaction not found.");
 
                 const currentStatus = normaliseStatus(transaction.status, "initiated");
+
                 const choices = TRANSACTION_STATUSES.filter(
                     status => status !== currentStatus
                 );
@@ -1214,7 +1202,9 @@ async function performAdminAction(action, id) {
                     throw new Error("Invalid transaction status.");
                 }
 
-                await updateRecord("marketplace_transactions", id, { status: newStatus });
+                await updateRecord("marketplace_transactions", id, {
+                    status: newStatus
+                });
                 break;
             }
 
