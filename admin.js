@@ -1,6 +1,6 @@
 /* =========================================================
    TROVIA — ADMIN CONTROL CENTRE V2
-   Complete admin.js replacement
+   Updated complete admin.js
    ========================================================= */
 
 /* SUPABASE CONFIGURATION */
@@ -8,7 +8,9 @@
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 
-const ADMIN_UID = "f597ad7c-8548-4f6a-89b5-8a2b48e28f5e";
+/* VERIFIED ADMIN USER ID */
+
+const ADMIN_UID = "08cd010d-6a9f-4fa4-b430-74ddbaf34107";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
