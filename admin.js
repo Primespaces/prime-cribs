@@ -1,14 +1,12 @@
 /* =========================================================
    TROVIA — ADMIN CONTROL CENTRE V2
-   Updated complete admin.js
+   VERSION 1 — ADMIN_USERS AUTHORIZATION
    ========================================================= */
 
 /* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
-
-/* VERIFIED ADMIN USER ID */
 
 const ADMIN_UID = "08cd010d-6a9f-4fa4-b430-74ddbaf34107";
 
@@ -17,9 +15,7 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-/* =========================================================
-   ADMIN STATE
-   ========================================================= */
+/* ADMIN STATE */
 
 const adminState = {
     user: null,
@@ -49,9 +45,7 @@ const TRANSACTION_STATUSES = [
     "disputed"
 ];
 
-/* =========================================================
-   UTILITIES
-   ========================================================= */
+/* UTILITIES */
 
 function escapeHTML(value) {
     if (value === null || value === undefined) return "";
@@ -85,9 +79,7 @@ function formatCurrency(value) {
 
     const number = Number(value);
 
-    if (!Number.isFinite(number)) {
-        return escapeHTML(value);
-    }
+    if (!Number.isFinite(number)) return escapeHTML(value);
 
     return "KSh " + number.toLocaleString("en-KE");
 }
@@ -125,7 +117,6 @@ function showToast(message, type = "info") {
             font-weight:600;
             max-width:350px;
             box-shadow:0 10px 30px rgba(0,0,0,.14);
-            transition:opacity .2s;
         `;
 
         document.body.appendChild(toast);
@@ -138,16 +129,11 @@ function showToast(message, type = "info") {
 
     toast.textContent = message;
     toast.style.display = "block";
-    toast.style.opacity = "1";
 
     clearTimeout(toast.hideTimer);
 
     toast.hideTimer = setTimeout(() => {
-        toast.style.opacity = "0";
-
-        setTimeout(() => {
-            toast.style.display = "none";
-        }, 250);
+        toast.style.display = "none";
     }, 3500);
 }
 
@@ -179,19 +165,13 @@ function actionButton(label, action, id, color = "") {
 }
 
 function actionButtons(...buttons) {
-    return `
-        <div class="admin-actions">
-            ${buttons.join("")}
-        </div>
-    `;
+    return `<div class="admin-actions">${buttons.join("")}</div>`;
 }
 
 function updateText(id, value) {
     const element = document.getElementById(id);
 
-    if (element) {
-        element.textContent = value;
-    }
+    if (element) element.textContent = value;
 }
 
 function getRecordDate(record) {
@@ -203,10 +183,9 @@ function getRecordDate(record) {
 }
 
 function sortNewest(records) {
-    return records.slice().sort((a, b) => {
-        return new Date(b.created_at || 0) -
-            new Date(a.created_at || 0);
-    });
+    return records.slice().sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
 }
 
 function confirmAction(message) {
@@ -214,26 +193,53 @@ function confirmAction(message) {
 }
 
 /* =========================================================
-   AUTHENTICATION
+   AUTHENTICATION — VERSION 1
    ========================================================= */
 
 async function checkAdmin(user) {
-    if (!user || user.id !== ADMIN_UID) {
+    console.log("TROVIA: Starting admin verification.");
+
+    if (!user) {
+        console.error("TROVIA: No authenticated user.");
+        return false;
+    }
+
+    console.log("Authenticated user ID:", user.id);
+    console.log("Expected admin ID:", ADMIN_UID);
+    console.log("IDs match:", user.id === ADMIN_UID);
+
+    if (user.id !== ADMIN_UID) {
+        console.error("TROVIA: Admin ID does not match.");
         return false;
     }
 
     const { data, error } = await supabaseClient
         .from("admin_users")
-        .select("user_id")
+        .select("user_id, email")
         .eq("user_id", user.id)
         .maybeSingle();
 
+    console.log("Admin database record:", data);
+    console.log("Admin database error:", error);
+
     if (error) {
-        console.error("Admin verification error:", error);
+        console.error("TROVIA admin verification error:", error);
+        throw new Error(
+            "Admin database verification failed: " + error.message
+        );
+    }
+
+    if (!data) {
+        console.error("TROVIA: No matching admin record was returned.");
         return false;
     }
 
-    return !!data;
+    if (data.user_id !== user.id) {
+        console.error("TROVIA: Admin record ID mismatch.");
+        return false;
+    }
+
+    return true;
 }
 
 async function handleLogin(event) {
@@ -250,9 +256,7 @@ async function handleLogin(event) {
     const password = passwordInput.value;
 
     if (!email || !password) {
-        if (message) {
-            message.textContent = "Enter your email and password.";
-        }
+        if (message) message.textContent = "Enter your email and password.";
         return;
     }
 
@@ -288,11 +292,10 @@ async function handleLogin(event) {
         adminState.user = data.user;
 
         showDashboard(data.user);
-
         await loadAllAdminData();
 
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("TROVIA login error:", error);
 
         if (message) {
             message.textContent = error.message || "Login failed.";
@@ -327,9 +330,7 @@ async function handleLogout() {
     location.reload();
 }
 
-/* =========================================================
-   DATABASE LOADING
-   ========================================================= */
+/* DATABASE LOADING */
 
 async function fetchTable(tableName) {
     const { data, error } = await supabaseClient
@@ -357,7 +358,6 @@ async function loadAllAdminData() {
     adminState.errors = [];
 
     const refreshButton = document.getElementById("refreshAdmin");
-
     const originalRefreshHTML = refreshButton
         ? refreshButton.innerHTML
         : "";
@@ -417,9 +417,7 @@ async function loadAllAdminData() {
     }
 }
 
-/* =========================================================
-   OVERVIEW STATISTICS
-   ========================================================= */
+/* OVERVIEW STATISTICS */
 
 function renderOverview() {
     const approvedListings = adminState.listings.filter(
@@ -438,31 +436,18 @@ function renderOverview() {
         property => property.is_approved !== true
     ).length;
 
-    const stats = {
-        listings: adminState.listings.length,
-        approvedListings,
-        pendingListings,
-        properties: adminState.properties.length,
-        providers: adminState.providers.length,
-        inquiries: adminState.inquiries.length,
-        transactions: adminState.transactions.length,
-        reports: adminState.reports.length
-    };
-
     const elements = {
-        "stat-listings": stats.listings,
-        "stat-approved-listings": stats.approvedListings,
-        "stat-pending-listings": stats.pendingListings,
-        "stat-properties": stats.properties,
-        "stat-providers": stats.providers,
-        "stat-inquiries": stats.inquiries,
-        "stat-transactions": stats.transactions,
-        "stat-reports": stats.reports
+        "stat-listings": adminState.listings.length,
+        "stat-approved-listings": approvedListings,
+        "stat-pending-listings": pendingListings,
+        "stat-properties": adminState.properties.length,
+        "stat-providers": adminState.providers.length,
+        "stat-inquiries": adminState.inquiries.length,
+        "stat-transactions": adminState.transactions.length,
+        "stat-reports": adminState.reports.length
     };
 
-    Object.entries(elements).forEach(([id, value]) => {
-        updateText(id, value);
-    });
+    Object.entries(elements).forEach(([id, value]) => updateText(id, value));
 
     renderPendingOverview(pendingProperties);
     renderReportsOverview();
@@ -484,9 +469,7 @@ function renderPendingOverview(pendingProperties) {
     const recentListings = sortNewest(pendingListings).slice(0, 5);
     const recentProperties = sortNewest(pendingPropertyRecords).slice(0, 5);
 
-    const totalPending = pendingListings.length + pendingProperties;
-
-    if (totalPending === 0) {
+    if (pendingListings.length + pendingProperties === 0) {
         container.innerHTML = `
             <p class="empty-text">
                 There are no pending listings or properties requiring approval.
@@ -499,21 +482,10 @@ function renderPendingOverview(pendingProperties) {
 
     recentListings.forEach(listing => {
         html += `
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                gap:12px;
-                padding:12px 0;
-                border-bottom:1px solid #eeede6;
-            ">
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eeede6;">
                 <div>
-                    <strong style="font-size:12px;">
-                        ${escapeHTML(listing.title || "Untitled listing")}
-                    </strong>
-                    <div style="font-size:10px;color:#85877f;margin-top:4px;">
-                        Marketplace listing · ${formatDate(listing.created_at)}
-                    </div>
+                    <strong>${escapeHTML(listing.title || "Untitled listing")}</strong>
+                    <div>Marketplace listing · ${formatDate(listing.created_at)}</div>
                 </div>
                 ${statusBadge("pending")}
             </div>
@@ -522,21 +494,10 @@ function renderPendingOverview(pendingProperties) {
 
     recentProperties.forEach(property => {
         html += `
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                gap:12px;
-                padding:12px 0;
-                border-bottom:1px solid #eeede6;
-            ">
+            <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eeede6;">
                 <div>
-                    <strong style="font-size:12px;">
-                        ${escapeHTML(property.title || "Untitled property")}
-                    </strong>
-                    <div style="font-size:10px;color:#85877f;margin-top:4px;">
-                        Property · ${formatDate(property.created_at)}
-                    </div>
+                    <strong>${escapeHTML(property.title || "Untitled property")}</strong>
+                    <div>Property · ${formatDate(property.created_at)}</div>
                 </div>
                 ${statusBadge("pending")}
             </div>
@@ -551,55 +512,38 @@ function renderReportsOverview() {
 
     if (!container) return;
 
-    const openReports = adminState.reports.filter(report => {
-        return !["resolved", "dismissed"].includes(
+    const openReports = adminState.reports.filter(report =>
+        !["resolved", "dismissed"].includes(
             normaliseStatus(report.status, "open")
-        );
-    });
+        )
+    );
 
     const recentReports = sortNewest(openReports).slice(0, 5);
 
-    if (recentReports.length === 0) {
-        container.innerHTML = `
-            <p class="empty-text">
-                No outstanding reports at the moment.
-            </p>
-        `;
+    if (!recentReports.length) {
+        container.innerHTML = `<p class="empty-text">No outstanding reports at the moment.</p>`;
         return;
     }
 
     container.innerHTML = recentReports.map(report => `
-        <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            gap:12px;
-            padding:12px 0;
-            border-bottom:1px solid #eeede6;
-        ">
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eeede6;">
             <div>
-                <strong style="font-size:12px;">
-                    ${escapeHTML(report.reason || "User report")}
-                </strong>
-                <div style="font-size:10px;color:#85877f;margin-top:4px;">
-                    ${formatDate(report.created_at)}
-                </div>
+                <strong>${escapeHTML(report.reason || "User report")}</strong>
+                <div>${formatDate(report.created_at)}</div>
             </div>
             ${statusBadge(report.status || "open")}
         </div>
     `).join("");
 }
 
-/* =========================================================
-   MARKETPLACE LISTINGS
-   ========================================================= */
+/* MARKETPLACE LISTINGS */
 
 function renderMarketplace() {
     const table = document.getElementById("marketplace-table");
 
     if (!table) return;
 
-    if (adminState.listings.length === 0) {
+    if (!adminState.listings.length) {
         setTableMessage("marketplace-table", "No marketplace listings found.", 6);
         return;
     }
@@ -617,7 +561,7 @@ function renderMarketplace() {
             buttons.push(
                 actionButton("Suspend", "listing-suspend", listing.id, "reject")
             );
-        } else if (["suspended", "rejected"].includes(status)) {
+        } else {
             buttons.push(
                 actionButton("Approve", "listing-approve", listing.id, "approve")
             );
@@ -630,9 +574,7 @@ function renderMarketplace() {
 
         return `
             <tr>
-                <td>
-                    <strong>${escapeHTML(listing.title || "Untitled listing")}</strong>
-                </td>
+                <td><strong>${escapeHTML(listing.title || "Untitled listing")}</strong></td>
                 <td>${escapeHTML(listing.category_slug || "N/A")}</td>
                 <td>${formatCurrency(listing.price)}</td>
                 <td>${statusBadge(status)}</td>
@@ -643,16 +585,14 @@ function renderMarketplace() {
     }).join("");
 }
 
-/* =========================================================
-   PROPERTIES
-   ========================================================= */
+/* PROPERTIES */
 
 function renderProperties() {
     const table = document.getElementById("properties-table");
 
     if (!table) return;
 
-    if (adminState.properties.length === 0) {
+    if (!adminState.properties.length) {
         setTableMessage("properties-table", "No properties found.", 6);
         return;
     }
@@ -678,9 +618,7 @@ function renderProperties() {
             <tr>
                 <td><strong>${escapeHTML(property.title || "Untitled property")}</strong></td>
                 <td>${escapeHTML(property.location || "N/A")}</td>
-                <td>
-                    ${escapeHTML(property.property_category || property.house_type || "N/A")}
-                </td>
+                <td>${escapeHTML(property.property_category || property.house_type || "N/A")}</td>
                 <td>${formatCurrency(price)}</td>
                 <td>${statusBadge(approved ? "approved" : "pending")}</td>
                 <td>${actionButtons(...buttons)}</td>
@@ -689,16 +627,14 @@ function renderProperties() {
     }).join("");
 }
 
-/* =========================================================
-   SERVICE PROVIDERS
-   ========================================================= */
+/* SERVICE PROVIDERS */
 
 function renderProviders() {
     const table = document.getElementById("providers-table");
 
     if (!table) return;
 
-    if (adminState.providers.length === 0) {
+    if (!adminState.providers.length) {
         setTableMessage("providers-table", "No service provider profiles found.", 5);
         return;
     }
@@ -708,20 +644,14 @@ function renderProviders() {
         const buttons = [];
 
         if (status !== "approved") {
-            buttons.push(
-                actionButton("Approve", "provider-approve", provider.id, "approve")
-            );
+            buttons.push(actionButton("Approve", "provider-approve", provider.id, "approve"));
         }
 
         if (status !== "rejected") {
-            buttons.push(
-                actionButton("Reject", "provider-reject", provider.id, "reject")
-            );
+            buttons.push(actionButton("Reject", "provider-reject", provider.id, "reject"));
         }
 
-        buttons.push(
-            actionButton("Delete", "provider-delete", provider.id, "delete")
-        );
+        buttons.push(actionButton("Delete", "provider-delete", provider.id, "delete"));
 
         return `
             <tr>
@@ -735,16 +665,14 @@ function renderProviders() {
     }).join("");
 }
 
-/* =========================================================
-   INQUIRIES
-   ========================================================= */
+/* INQUIRIES */
 
 function renderInquiries() {
     const table = document.getElementById("inquiries-table");
 
     if (!table) return;
 
-    if (adminState.inquiries.length === 0) {
+    if (!adminState.inquiries.length) {
         setTableMessage("inquiries-table", "No inquiries found.", 6);
         return;
     }
@@ -754,38 +682,26 @@ function renderInquiries() {
         const buttons = [];
 
         if (status === "new") {
-            buttons.push(
-                actionButton("Review", "inquiry-review", inquiry.id, "approve")
-            );
+            buttons.push(actionButton("Review", "inquiry-review", inquiry.id, "approve"));
         }
 
         if (!["contacted", "closed"].includes(status)) {
-            buttons.push(
-                actionButton("Contacted", "inquiry-contacted", inquiry.id, "approve")
-            );
+            buttons.push(actionButton("Contacted", "inquiry-contacted", inquiry.id, "approve"));
         }
 
         if (!["negotiating", "converted", "closed"].includes(status)) {
-            buttons.push(
-                actionButton("Negotiating", "inquiry-negotiating", inquiry.id)
-            );
+            buttons.push(actionButton("Negotiating", "inquiry-negotiating", inquiry.id));
         }
 
         if (!["converted", "closed"].includes(status)) {
-            buttons.push(
-                actionButton("Converted", "inquiry-converted", inquiry.id, "approve")
-            );
+            buttons.push(actionButton("Converted", "inquiry-converted", inquiry.id, "approve"));
         }
 
         if (status !== "closed") {
-            buttons.push(
-                actionButton("Close", "inquiry-close", inquiry.id, "reject")
-            );
+            buttons.push(actionButton("Close", "inquiry-close", inquiry.id, "reject"));
         }
 
-        buttons.push(
-            actionButton("Add note", "note-inquiry", inquiry.id)
-        );
+        buttons.push(actionButton("Add note", "note-inquiry", inquiry.id));
 
         return `
             <tr>
@@ -800,16 +716,14 @@ function renderInquiries() {
     }).join("");
 }
 
-/* =========================================================
-   TRANSACTIONS
-   ========================================================= */
+/* TRANSACTIONS */
 
 function renderTransactions() {
     const table = document.getElementById("transactions-table");
 
     if (!table) return;
 
-    if (adminState.transactions.length === 0) {
+    if (!adminState.transactions.length) {
         setTableMessage("transactions-table", "No transactions found.", 6);
         return;
     }
@@ -820,20 +734,16 @@ function renderTransactions() {
 
         TRANSACTION_STATUSES.forEach(nextStatus => {
             if (nextStatus !== status) {
-                buttons.push(
-                    actionButton(
-                        nextStatus.replace(/_/g, " "),
-                        "transaction-status",
-                        transaction.id,
-                        "neutral"
-                    )
-                );
+                buttons.push(actionButton(
+                    nextStatus.replace(/_/g, " "),
+                    "transaction-status",
+                    transaction.id,
+                    "neutral"
+                ));
             }
         });
 
-        buttons.push(
-            actionButton("Add note", "note-transaction", transaction.id)
-        );
+        buttons.push(actionButton("Add note", "note-transaction", transaction.id));
 
         return `
             <tr>
@@ -848,16 +758,14 @@ function renderTransactions() {
     }).join("");
 }
 
-/* =========================================================
-   REPORTS
-   ========================================================= */
+/* REPORTS */
 
 function renderReports() {
     const table = document.getElementById("reports-table");
 
     if (!table) return;
 
-    if (adminState.reports.length === 0) {
+    if (!adminState.reports.length) {
         setTableMessage("reports-table", "No reports found.", 6);
         return;
     }
@@ -867,26 +775,18 @@ function renderReports() {
         const buttons = [];
 
         if (status !== "investigating") {
-            buttons.push(
-                actionButton("Investigate", "report-investigate", report.id, "approve")
-            );
+            buttons.push(actionButton("Investigate", "report-investigate", report.id, "approve"));
         }
 
         if (status !== "resolved") {
-            buttons.push(
-                actionButton("Resolve", "report-resolve", report.id, "approve")
-            );
+            buttons.push(actionButton("Resolve", "report-resolve", report.id, "approve"));
         }
 
         if (status !== "dismissed") {
-            buttons.push(
-                actionButton("Dismiss", "report-dismiss", report.id, "reject")
-            );
+            buttons.push(actionButton("Dismiss", "report-dismiss", report.id, "reject"));
         }
 
-        buttons.push(
-            actionButton("Add note", "note-report", report.id)
-        );
+        buttons.push(actionButton("Add note", "note-report", report.id));
 
         return `
             <tr>
@@ -901,9 +801,7 @@ function renderReports() {
     }).join("");
 }
 
-/* =========================================================
-   ADMIN NOTES
-   ========================================================= */
+/* ADMIN NOTES */
 
 async function addAdminNote(entityType, entityId) {
     const note = window.prompt("Enter your admin note:");
@@ -922,12 +820,7 @@ async function addAdminNote(entityType, entityId) {
         return;
     }
 
-    const allowedTypes = [
-        "listing",
-        "inquiry",
-        "transaction",
-        "report"
-    ];
+    const allowedTypes = ["listing", "inquiry", "transaction", "report"];
 
     if (!allowedTypes.includes(entityType)) {
         showToast("This note type is not supported.", "error");
@@ -948,9 +841,7 @@ async function addAdminNote(entityType, entityId) {
     showToast("Admin note saved successfully.", "success");
 }
 
-/* =========================================================
-   DASHBOARD CHARTS
-   ========================================================= */
+/* CHARTS */
 
 function destroyChart(chartName) {
     if (adminCharts[chartName]) {
@@ -972,7 +863,6 @@ function renderCharts() {
 
 function renderStatusChart() {
     const canvas = document.getElementById("statusChart");
-
     if (!canvas) return;
 
     destroyChart("status");
@@ -994,12 +884,8 @@ function renderStatusChart() {
             datasets: [{
                 data: values.length ? values : [1],
                 backgroundColor: [
-                    "#66745a",
-                    "#a0a98f",
-                    "#d5b77c",
-                    "#c84b43",
-                    "#9a9b91",
-                    "#7d928b"
+                    "#66745a", "#a0a98f", "#d5b77c",
+                    "#c84b43", "#9a9b91", "#7d928b"
                 ],
                 borderWidth: 2,
                 borderColor: "#ffffff"
@@ -1014,10 +900,7 @@ function renderStatusChart() {
                     labels: {
                         usePointStyle: true,
                         padding: 18,
-                        font: {
-                            family: "DM Sans",
-                            size: 11
-                        }
+                        font: { family: "DM Sans", size: 11 }
                     }
                 }
             }
@@ -1027,7 +910,6 @@ function renderStatusChart() {
 
 function renderCategoryChart() {
     const canvas = document.getElementById("categoryChart");
-
     if (!canvas) return;
 
     destroyChart("categories");
@@ -1057,35 +939,19 @@ function renderCategoryChart() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
+            plugins: { legend: { display: false } },
             scales: {
                 x: {
-                    grid: {
-                        display: false
-                    },
-                    ticks: {
-                        font: {
-                            family: "DM Sans",
-                            size: 10
-                        }
-                    }
+                    grid: { display: false },
+                    ticks: { font: { family: "DM Sans", size: 10 } }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: {
                         precision: 0,
-                        font: {
-                            family: "DM Sans",
-                            size: 10
-                        }
+                        font: { family: "DM Sans", size: 10 }
                     },
-                    grid: {
-                        color: "#eeede6"
-                    }
+                    grid: { color: "#eeede6" }
                 }
             }
         }
@@ -1094,7 +960,6 @@ function renderCategoryChart() {
 
 function renderActivityChart() {
     const canvas = document.getElementById("activityChart");
-
     if (!canvas) return;
 
     destroyChart("activity");
@@ -1106,29 +971,21 @@ function renderActivityChart() {
 
     for (let i = 6; i >= 0; i--) {
         const date = new Date();
-
         date.setHours(0, 0, 0, 0);
         date.setDate(date.getDate() - i);
 
         const nextDate = new Date(date);
         nextDate.setDate(nextDate.getDate() + 1);
 
-        labels.push(
-            date.toLocaleDateString("en-KE", {
-                day: "numeric",
-                month: "short"
-            })
-        );
+        labels.push(date.toLocaleDateString("en-KE", {
+            day: "numeric",
+            month: "short"
+        }));
 
-        const countForDay = records => {
-            return records.filter(record => {
-                const recordDate = getRecordDate(record);
-
-                return recordDate &&
-                    recordDate >= date &&
-                    recordDate < nextDate;
-            }).length;
-        };
+        const countForDay = records => records.filter(record => {
+            const recordDate = getRecordDate(record);
+            return recordDate && recordDate >= date && recordDate < nextDate;
+        }).length;
 
         listingCounts.push(countForDay(adminState.listings));
         propertyCounts.push(countForDay(adminState.properties));
@@ -1168,53 +1025,35 @@ function renderActivityChart() {
         },
         options: {
             responsive: true,
-            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     position: "bottom",
                     labels: {
                         usePointStyle: true,
                         padding: 16,
-                        font: {
-                            family: "DM Sans",
-                            size: 10
-                        }
+                        font: { family: "DM Sans", size: 10 }
                     }
                 }
             },
             scales: {
                 x: {
-                    grid: {
-                        display: false
-                    },
-                    ticks: {
-                        font: {
-                            family: "DM Sans",
-                            size: 10
-                        }
-                    }
+                    grid: { display: false },
+                    ticks: { font: { family: "DM Sans", size: 10 } }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: {
                         precision: 0,
-                        font: {
-                            family: "DM Sans",
-                            size: 10
-                        }
+                        font: { family: "DM Sans", size: 10 }
                     },
-                    grid: {
-                        color: "#eeede6"
-                    }
+                    grid: { color: "#eeede6" }
                 }
             }
         }
     });
 }
 
-/* =========================================================
-   DATABASE ERRORS
-   ========================================================= */
+/* DATABASE ERRORS */
 
 function renderDatabaseErrors() {
     let errorContainer = document.getElementById("adminDatabaseErrors");
@@ -1225,44 +1064,29 @@ function renderDatabaseErrors() {
 
         const dashboard = document.getElementById("dashboard");
 
-        if (dashboard) {
-            dashboard.prepend(errorContainer);
-        }
+        if (dashboard) dashboard.prepend(errorContainer);
     }
 
     if (!errorContainer) return;
 
-    if (adminState.errors.length === 0) {
+    if (!adminState.errors.length) {
         errorContainer.innerHTML = "";
         return;
     }
 
     errorContainer.innerHTML = `
-        <div style="
-            margin:15px 0;
-            padding:16px;
-            background:#faecea;
-            color:#a9443d;
-            border:1px solid #efd2ce;
-            border-radius:12px;
-            font-size:12px;
-        ">
+        <div style="margin:15px 0;padding:16px;background:#faecea;color:#a9443d;border:1px solid #efd2ce;border-radius:12px;font-size:12px;">
             <strong>Some database records could not be loaded.</strong>
             <ul style="padding-left:20px;line-height:1.8;">
                 ${adminState.errors.map(error => `
-                    <li>
-                        ${escapeHTML(error.table)}:
-                        ${escapeHTML(error.message)}
-                    </li>
+                    <li>${escapeHTML(error.table)}: ${escapeHTML(error.message)}</li>
                 `).join("")}
             </ul>
         </div>
     `;
 }
 
-/* =========================================================
-   DATABASE ACTIONS
-   ========================================================= */
+/* DATABASE ACTIONS */
 
 async function updateRecord(table, id, updates) {
     const { data, error } = await supabaseClient
@@ -1274,9 +1098,7 @@ async function updateRecord(table, id, updates) {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-        throw new Error(
-            "No record updated. Check database permissions or record ID."
-        );
+        throw new Error("No record updated. Check database permissions or record ID.");
     }
 
     return data;
@@ -1292,40 +1114,28 @@ async function deleteRecord(table, id) {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-        throw new Error(
-            "No record deleted. Check database permissions or record ID."
-        );
+        throw new Error("No record deleted. Check database permissions or record ID.");
     }
 
     return data;
 }
 
-/* =========================================================
-   ACTION HANDLER
-   ========================================================= */
+/* ACTION HANDLER */
 
 async function performAdminAction(action, id) {
     try {
         switch (action) {
 
-            /* MARKETPLACE */
-
             case "listing-approve":
-                await updateRecord("marketplace_listings", id, {
-                    status: "approved"
-                });
+                await updateRecord("marketplace_listings", id, { status: "approved" });
                 break;
 
             case "listing-reject":
-                await updateRecord("marketplace_listings", id, {
-                    status: "rejected"
-                });
+                await updateRecord("marketplace_listings", id, { status: "rejected" });
                 break;
 
             case "listing-suspend":
-                await updateRecord("marketplace_listings", id, {
-                    status: "suspended"
-                });
+                await updateRecord("marketplace_listings", id, { status: "suspended" });
                 break;
 
             case "listing-delete":
@@ -1333,18 +1143,12 @@ async function performAdminAction(action, id) {
                 await deleteRecord("marketplace_listings", id);
                 break;
 
-            /* PROPERTIES */
-
             case "property-approve":
-                await updateRecord("properties", id, {
-                    is_approved: true
-                });
+                await updateRecord("properties", id, { is_approved: true });
                 break;
 
             case "property-unapprove":
-                await updateRecord("properties", id, {
-                    is_approved: false
-                });
+                await updateRecord("properties", id, { is_approved: false });
                 break;
 
             case "property-delete":
@@ -1352,18 +1156,12 @@ async function performAdminAction(action, id) {
                 await deleteRecord("properties", id);
                 break;
 
-            /* PROVIDERS */
-
             case "provider-approve":
-                await updateRecord("provider_profiles", id, {
-                    approval_status: "approved"
-                });
+                await updateRecord("provider_profiles", id, { approval_status: "approved" });
                 break;
 
             case "provider-reject":
-                await updateRecord("provider_profiles", id, {
-                    approval_status: "rejected"
-                });
+                await updateRecord("provider_profiles", id, { approval_status: "rejected" });
                 break;
 
             case "provider-delete":
@@ -1371,61 +1169,40 @@ async function performAdminAction(action, id) {
                 await deleteRecord("provider_profiles", id);
                 break;
 
-            /* INQUIRIES */
-
             case "inquiry-review":
-                await updateRecord("marketplace_inquiries", id, {
-                    status: "reviewing"
-                });
+                await updateRecord("marketplace_inquiries", id, { status: "reviewing" });
                 break;
 
             case "inquiry-contacted":
-                await updateRecord("marketplace_inquiries", id, {
-                    status: "contacted"
-                });
+                await updateRecord("marketplace_inquiries", id, { status: "contacted" });
                 break;
 
             case "inquiry-negotiating":
-                await updateRecord("marketplace_inquiries", id, {
-                    status: "negotiating"
-                });
+                await updateRecord("marketplace_inquiries", id, { status: "negotiating" });
                 break;
 
             case "inquiry-converted":
-                await updateRecord("marketplace_inquiries", id, {
-                    status: "converted"
-                });
+                await updateRecord("marketplace_inquiries", id, { status: "converted" });
                 break;
 
             case "inquiry-close":
-                await updateRecord("marketplace_inquiries", id, {
-                    status: "closed"
-                });
+                await updateRecord("marketplace_inquiries", id, { status: "closed" });
                 break;
-
-            /* TRANSACTIONS */
 
             case "transaction-status": {
                 const transaction = adminState.transactions.find(
                     item => String(item.id) === String(id)
                 );
 
-                if (!transaction) {
-                    throw new Error("Transaction not found.");
-                }
+                if (!transaction) throw new Error("Transaction not found.");
 
-                const currentStatus = normaliseStatus(
-                    transaction.status,
-                    "initiated"
-                );
-
+                const currentStatus = normaliseStatus(transaction.status, "initiated");
                 const choices = TRANSACTION_STATUSES.filter(
                     status => status !== currentStatus
                 );
 
                 const selected = window.prompt(
-                    "Enter the new transaction status:\n\n" +
-                    choices.join(", "),
+                    "Enter the new transaction status:\n\n" + choices.join(", "),
                     choices[0] || ""
                 );
 
@@ -1437,34 +1214,21 @@ async function performAdminAction(action, id) {
                     throw new Error("Invalid transaction status.");
                 }
 
-                await updateRecord("marketplace_transactions", id, {
-                    status: newStatus
-                });
-
+                await updateRecord("marketplace_transactions", id, { status: newStatus });
                 break;
             }
 
-            /* REPORTS */
-
             case "report-investigate":
-                await updateRecord("user_reports", id, {
-                    status: "investigating"
-                });
+                await updateRecord("user_reports", id, { status: "investigating" });
                 break;
 
             case "report-resolve":
-                await updateRecord("user_reports", id, {
-                    status: "resolved"
-                });
+                await updateRecord("user_reports", id, { status: "resolved" });
                 break;
 
             case "report-dismiss":
-                await updateRecord("user_reports", id, {
-                    status: "dismissed"
-                });
+                await updateRecord("user_reports", id, { status: "dismissed" });
                 break;
-
-            /* ADMIN NOTES */
 
             case "note-listing":
                 await addAdminNote("listing", id);
@@ -1487,22 +1251,15 @@ async function performAdminAction(action, id) {
         }
 
         showToast("Action completed successfully.", "success");
-
         await loadAllAdminData();
 
     } catch (error) {
         console.error("Admin action failed:", error);
-
-        showToast(
-            error.message || "Action failed.",
-            "error"
-        );
+        showToast(error.message || "Action failed.", "error");
     }
 }
 
-/* =========================================================
-   EVENT LISTENERS
-   ========================================================= */
+/* EVENT LISTENERS */
 
 document.addEventListener("click", async event => {
     const button = event.target.closest("[data-action]");
@@ -1512,24 +1269,18 @@ document.addEventListener("click", async event => {
     const action = button.dataset.action;
     const id = button.dataset.id;
 
-    if (!action || !id) return;
-
-    if (button.disabled) return;
+    if (!action || !id || button.disabled) return;
 
     button.disabled = true;
 
     try {
         await performAdminAction(action, id);
     } finally {
-        if (button.isConnected) {
-            button.disabled = false;
-        }
+        if (button.isConnected) button.disabled = false;
     }
 });
 
-/* =========================================================
-   INITIALIZATION
-   ========================================================= */
+/* INITIALIZATION */
 
 document.addEventListener("DOMContentLoaded", async () => {
     const loginForm = document.getElementById("loginForm");
@@ -1573,25 +1324,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         adminState.user = session.user;
 
         showDashboard(session.user);
-
         await loadAllAdminData();
 
     } catch (error) {
         console.error("Admin initialization error:", error);
-        showToast("Unable to verify your admin session.", "error");
+        showToast(error.message || "Unable to verify your admin session.", "error");
     }
 });
 
-/* =========================================================
-   EXTERNAL ACCESS
-   ========================================================= */
+/* EXTERNAL ACCESS */
 
 window.TROVIA_ADMIN = {
     refresh: loadAllAdminData,
     state: adminState,
     logout: handleLogout
 };
-
-/* Keep the previous access name working. */
 
 window.PLUG_ADMIN = window.TROVIA_ADMIN;
