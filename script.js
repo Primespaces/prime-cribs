@@ -4,16 +4,20 @@
  * MAIN FRONTEND APPLICATION
  * =====================================================
  *
- * Features:
+ * Homepage features:
  * - Supabase connection
- * - Approved properties
- * - Rent and Sale
+ * - Approved property loading
+ * - Rent and sale properties
  * - Property search
- * - Filters and sorting
+ * - Location and property-type filters
+ * - Sorting
  * - Property photos
  * - Favourites
  * - WhatsApp contact
  * - Marketplace category navigation
+ *
+ * Marketplace listings and customer inquiries are
+ * handled separately by marketplace.html.
  *
  * This script does not create, delete or reset
  * database tables or records.
@@ -34,7 +38,7 @@ const PROPERTY_STORAGE_BUCKET = 'property-photos';
 let supabaseClient = null;
 
 try {
-    if (window.supabase) {
+    if (window.supabase && window.supabase.createClient) {
         supabaseClient = window.supabase.createClient(
             SUPABASE_URL,
             SUPABASE_ANON_KEY
@@ -79,34 +83,59 @@ const state = {
 
 const FAVOURITES_KEY = 'trovia_favourites';
 
-try {
-    const newSaved = localStorage.getItem(FAVOURITES_KEY);
+function loadFavourites() {
+    try {
+        const newSaved = localStorage.getItem(
+            FAVOURITES_KEY
+        );
 
-    const oldSaved = localStorage.getItem(
-        'prime_cribs_favourites'
-    );
+        const oldSaved = localStorage.getItem(
+            'prime_cribs_favourites'
+        );
 
-    const savedFavourites = JSON.parse(
-        newSaved || oldSaved || '[]'
-    );
+        const saved = JSON.parse(
+            newSaved || oldSaved || '[]'
+        );
 
-    state.favourites = Array.isArray(savedFavourites)
-        ? [...new Set(savedFavourites.map(String))]
-        : [];
+        state.favourites = Array.isArray(saved)
+            ? [...new Set(saved.map(String))]
+            : [];
 
-    localStorage.setItem(
-        FAVOURITES_KEY,
-        JSON.stringify(state.favourites)
-    );
+        localStorage.setItem(
+            FAVOURITES_KEY,
+            JSON.stringify(state.favourites)
+        );
 
-} catch (error) {
-    console.error(
-        'TROVIA: Unable to load favourites:',
-        error
-    );
+    } catch (error) {
+        console.error(
+            'TROVIA: Unable to load favourites:',
+            error
+        );
 
-    state.favourites = [];
+        state.favourites = [];
+    }
 }
+
+function saveFavourites() {
+    try {
+        localStorage.setItem(
+            FAVOURITES_KEY,
+            JSON.stringify(state.favourites)
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            'TROVIA: Unable to save favourites:',
+            error
+        );
+
+        return false;
+    }
+}
+
+loadFavourites();
 
 // =====================================================
 // 4. PAGE ELEMENTS
@@ -145,7 +174,13 @@ function getElements() {
 // =====================================================
 
 function initializeTrovia() {
-    console.log('TROVIA application initialized.');
+    if (window.__troviaHomepageInitialized) {
+        return;
+    }
+
+    window.__troviaHomepageInitialized = true;
+
+    console.log('TROVIA homepage initialized.');
 
     setupSearchListeners();
 
@@ -153,8 +188,6 @@ function initializeTrovia() {
 
     fetchApprovedProperties();
 }
-
-// Handle both normal page loading and late script loading.
 
 if (document.readyState === 'loading') {
     document.addEventListener(
@@ -173,16 +206,12 @@ if (document.readyState === 'loading') {
 function setupSearchListeners() {
     const el = getElements();
 
-    // FIX: Connect the homepage Search button.
-
     if (el.searchButton) {
         el.searchButton.addEventListener(
             'click',
             searchHouses
         );
     }
-
-    // Listing type filter.
 
     if (el.listingType) {
         el.listingType.addEventListener(
@@ -198,8 +227,6 @@ function setupSearchListeners() {
         );
     }
 
-    // Search location using Enter.
-
     if (el.location) {
         el.location.addEventListener(
             'keydown',
@@ -212,8 +239,6 @@ function setupSearchListeners() {
             }
         );
     }
-
-    // Property type filter.
 
     if (el.houseType) {
         el.houseType.addEventListener(
@@ -229,13 +254,12 @@ function setupSearchListeners() {
         );
     }
 
-    // Sorting.
-
     if (el.sortSelect) {
         el.sortSelect.addEventListener(
             'change',
             function (event) {
-                state.currentSort = event.target.value || 'newest';
+                state.currentSort =
+                    event.target.value || 'newest';
 
                 applyFiltersAndSort();
             }
@@ -282,13 +306,14 @@ function setupMarketplaceListeners() {
 
                     const elements = getElements();
 
-                    if (category.toLowerCase() === 'property') {
-                        if (elements.propertySection) {
-                            elements.propertySection.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start'
-                            });
-                        }
+                    if (
+                        normalize(category) === 'property' &&
+                        elements.propertySection
+                    ) {
+                        elements.propertySection.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
 
                         return;
                     }
@@ -315,13 +340,13 @@ function setMarketplaceCategory(category) {
     const el = getElements();
 
     const categoryNames = {
-        'All':
+        'all':
             'Discover products, services, properties and opportunities.',
 
         'property':
             'Explore available rental and sale properties.',
 
-        'buy-sell':
+        'buy sell':
             'Buy and sell new and pre-owned items on TROVIA.',
 
         'services':
@@ -336,7 +361,6 @@ function setMarketplaceCategory(category) {
 
     if (el.marketplaceSubtitle) {
         el.marketplaceSubtitle.textContent =
-            categoryNames[category] ||
             categoryNames[normalize(category)] ||
             'Discover more opportunities on TROVIA.';
     }
@@ -344,7 +368,8 @@ function setMarketplaceCategory(category) {
     document.querySelectorAll('.plug-category').forEach(
         function (button) {
             const isActive =
-                normalize(button.dataset.category) === normalize(category);
+                normalize(button.dataset.category) ===
+                normalize(category);
 
             button.classList.toggle('active', isActive);
 
@@ -371,11 +396,6 @@ function performMarketplaceSearch() {
         state.marketplaceSearch = '';
 
         applyFiltersAndSort();
-
-        if (el.marketplaceSubtitle) {
-            el.marketplaceSubtitle.textContent =
-                'Discover products, services, properties and opportunities.';
-        }
 
         showToast('Enter something to search for.');
 
@@ -423,7 +443,7 @@ function performMarketplaceSearch() {
 }
 
 // =====================================================
-// 10. FETCH APPROVED PROPERTIES
+// 10. FETCH APPROVED PROPERTIES FROM SUPABASE
 // =====================================================
 
 async function fetchApprovedProperties() {
@@ -437,39 +457,58 @@ async function fetchApprovedProperties() {
         return;
     }
 
-    if (state.loading) return;
+    if (state.loading) {
+        return;
+    }
 
     state.loading = true;
 
     if (el.propertyGrid) {
         el.propertyGrid.innerHTML = `
-            <div class="search-status"
-                 style="grid-column:1/-1;text-align:center;padding:35px;">
+            <div class="search-status">
 
                 <h3>Loading available properties...</h3>
 
-                <p>Please wait while we load the latest listings.</p>
+                <p>
+                    Please wait while we load the latest approved listings.
+                </p>
 
             </div>
         `;
     }
 
     try {
+        /*
+         * IMPORTANT:
+         * The properties table uses is_approved.
+         * Only records approved by the administrator
+         * are requested for public display.
+         */
+
         const { data, error } = await supabaseClient
             .from('properties')
             .select('*')
             .eq('is_approved', true)
             .order('created_at', { ascending: false });
 
-        if (error) throw error;
+        if (error) {
+            throw error;
+        }
 
         state.properties = Array.isArray(data)
-            ? data
+            ? data.filter(function (property) {
+                return property.is_approved === true;
+            })
             : [];
 
         console.log(
-            'TROVIA approved properties:',
+            'TROVIA: Approved properties loaded:',
             state.properties.length
+        );
+
+        console.log(
+            'TROVIA: Property records:',
+            state.properties
         );
 
         state.loading = false;
@@ -488,8 +527,7 @@ async function fetchApprovedProperties() {
 
         if (el.propertyGrid) {
             el.propertyGrid.innerHTML = `
-                <div class="no-results-card"
-                     style="grid-column:1/-1;text-align:center;padding:35px;">
+                <div class="no-results-card">
 
                     <h3>Unable to load properties</h3>
 
@@ -670,7 +708,8 @@ function getPropertyListingType(property) {
 // =====================================================
 
 function getPropertyPrice(property) {
-    const listingType = getPropertyListingType(property);
+    const listingType =
+        getPropertyListingType(property);
 
     const rawPrice = listingType === 'sale'
         ? (property.sale_price ?? property.sell_price)
@@ -716,7 +755,9 @@ function getPropertyPhotos(property) {
 
     photos = [...new Set(
         photos
-            .map(photo => String(photo || '').trim())
+            .map(function (photo) {
+                return String(photo || '').trim();
+            })
             .filter(Boolean)
     )];
 
@@ -725,17 +766,19 @@ function getPropertyPhotos(property) {
             return photo;
         }
 
-        if (supabaseClient) {
-            const cleanPath = photo.replace(/^\/+/, '');
-
-            const { data } = supabaseClient.storage
-                .from(PROPERTY_STORAGE_BUCKET)
-                .getPublicUrl(cleanPath);
-
-            return data.publicUrl || '';
+        if (!supabaseClient) {
+            return '';
         }
 
-        return '';
+        const cleanPath = photo.replace(/^\/+/, '');
+
+        const { data } = supabaseClient.storage
+            .from(PROPERTY_STORAGE_BUCKET)
+            .getPublicUrl(cleanPath);
+
+        return data && data.publicUrl
+            ? data.publicUrl
+            : '';
 
     }).filter(Boolean);
 }
@@ -757,10 +800,10 @@ function applyFiltersAndSort() {
     const generalQuery =
         normalize(state.marketplaceSearch);
 
-    state.filteredProperties = state.properties.filter(
-        function (property) {
+    state.filteredProperties =
+        state.properties.filter(function (property) {
 
-            // Only show approved properties.
+            // Never display unapproved properties.
 
             if (property.is_approved !== true) {
                 return false;
@@ -818,14 +861,12 @@ function applyFiltersAndSort() {
                 matchesHouseType &&
                 matchesGeneralSearch
             );
-        }
-    );
+        });
 
     // SORT RESULTS
 
     state.filteredProperties.sort(function (a, b) {
         const priceA = getPropertyPrice(a);
-
         const priceB = getPropertyPrice(b);
 
         if (
@@ -980,7 +1021,7 @@ function createPropertyCard(property) {
             </div>
         `
         : `
-            <div style="height:210px;background:#f1f0eb;display:flex;align-items:center;justify-content:center;color:#66745a;">
+            <div style="height:210px;background:#FFF0E8;display:flex;align-items:center;justify-content:center;color:#E45726;">
 
                 <div style="text-align:center;">
 
@@ -1004,7 +1045,8 @@ function createPropertyCard(property) {
 
             <button
                 type="button"
-                onclick="toggleFavourite('${escapeHTML(propertyId)}')"
+                class="favourite-toggle"
+                data-property-id="${escapeHTML(propertyId)}"
                 aria-label="${isFavourite ? 'Remove from' : 'Add to'} favourites"
                 aria-pressed="${isFavourite}"
                 style="float:right;border:none;background:transparent;font-size:21px;cursor:pointer;">
@@ -1046,6 +1088,18 @@ function createPropertyCard(property) {
         </div>
     `;
 
+    const favouriteButton =
+        card.querySelector('.favourite-toggle');
+
+    if (favouriteButton) {
+        favouriteButton.addEventListener(
+            'click',
+            function () {
+                toggleFavourite(propertyId);
+            }
+        );
+    }
+
     return card;
 }
 
@@ -1067,8 +1121,7 @@ function renderProperties() {
             Boolean(state.marketplaceSearch);
 
         el.propertyGrid.innerHTML = `
-            <div class="no-results-card"
-                 style="grid-column:1/-1;text-align:center;padding:45px 20px;">
+            <div class="no-results-card">
 
                 <h3>
                     ${isGeneralSearch
@@ -1084,8 +1137,7 @@ function renderProperties() {
 
                 <button
                     type="button"
-                    onclick="resetSearch()"
-                    style="margin-top:20px;padding:13px 25px;border:none;border-radius:7px;background:#66745a;color:#ffffff;font-weight:600;cursor:pointer;">
+                    onclick="resetSearch()">
 
                     Clear Search
 
@@ -1132,9 +1184,7 @@ function resetSearch() {
     }
 
     state.filters.listingType = '';
-
     state.filters.location = '';
-
     state.filters.houseType = '';
 
     state.marketplaceSearch = '';
@@ -1173,18 +1223,9 @@ function toggleFavourite(propertyId) {
         showToast('Removed from favourites.');
     }
 
-    try {
-        localStorage.setItem(
-            FAVOURITES_KEY,
-            JSON.stringify(state.favourites)
-        );
+    const saved = saveFavourites();
 
-    } catch (error) {
-        console.error(
-            'TROVIA: Unable to save favourites:',
-            error
-        );
-
+    if (!saved) {
         showToast(
             'Unable to save favourites on this device.'
         );
@@ -1243,7 +1284,11 @@ function renderFavouritesView() {
                     onerror="this.style.display='none';"
                 >
             `
-            : '';
+            : `
+                <div style="height:160px;background:#FFF0E8;display:grid;place-items:center;">
+                    <span style="font-size:35px;">🏠</span>
+                </div>
+            `;
 
         const price = getPropertyPrice(property);
 
@@ -1266,7 +1311,8 @@ function renderFavouritesView() {
 
                 <button
                     type="button"
-                    onclick="toggleFavourite('${escapeHTML(property.id)}')">
+                    class="remove-favourite"
+                    style="border:0;background:transparent;font-weight:700;cursor:pointer;">
 
                     Remove Favourite ❤️
 
@@ -1274,6 +1320,16 @@ function renderFavouritesView() {
 
             </div>
         `;
+
+        const removeButton =
+            card.querySelector('.remove-favourite');
+
+        removeButton.addEventListener(
+            'click',
+            function () {
+                toggleFavourite(property.id);
+            }
+        );
 
         el.favouritesGrid.appendChild(card);
     });
@@ -1296,7 +1352,7 @@ function showToast(message) {
             bottom:25px;
             left:50%;
             transform:translateX(-50%);
-            background:#252525;
+            background:#292B29;
             color:#ffffff;
             padding:14px 22px;
             border-radius:10px;
@@ -1333,7 +1389,7 @@ function showMessage(message) {
 
     if (el.propertyGrid) {
         el.propertyGrid.innerHTML = `
-            <div style="grid-column:1/-1;text-align:center;padding:35px 20px;">
+            <div class="no-results-card">
 
                 <p>${escapeHTML(message)}</p>
 
@@ -1365,4 +1421,4 @@ function escapeHTML(value) {
 // 27. APPLICATION READY
 // =====================================================
 
-console.log('TROVIA application ready.');
+console.log('TROVIA application script loaded.');
