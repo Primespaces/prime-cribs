@@ -1,6 +1,7 @@
 /* =========================================================
-   TROVIA — ADMIN CONTROL CENTRE V2
-   VERSION 2 — USER_ROLES AUTHORIZATION
+   TROVIA — ADMIN CONTROL CENTRE V3
+   Inquiry Management + Follow-up History
+   Existing V2 functionality preserved
    ========================================================= */
 
 /* SUPABASE CONFIGURATION */
@@ -21,10 +22,12 @@ const adminState = {
     properties: [],
     providers: [],
     inquiries: [],
+    inquiryNotes: [],
     transactions: [],
     reports: [],
     errors: [],
-    loading: false
+    loading: false,
+    activeInquiry: null
 };
 
 const adminCharts = {
@@ -41,6 +44,15 @@ const TRANSACTION_STATUSES = [
     "completed",
     "cancelled",
     "disputed"
+];
+
+const INQUIRY_STATUSES = [
+    "new",
+    "reviewing",
+    "contacted",
+    "negotiating",
+    "converted",
+    "closed"
 ];
 
 /* UTILITIES */
@@ -67,6 +79,22 @@ function formatDate(value) {
         year: "numeric",
         month: "short",
         day: "numeric"
+    });
+}
+
+function formatDateTime(value) {
+    if (!value) return "N/A";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "N/A";
+
+    return date.toLocaleString("en-KE", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
     });
 }
 
@@ -192,8 +220,7 @@ function confirmAction(message) {
 }
 
 /* =========================================================
-   AUTHENTICATION — VERSION 2
-   Checks the authenticated user's admin role.
+   AUTHENTICATION
    ========================================================= */
 
 async function checkAdmin(user) {
@@ -217,7 +244,6 @@ async function checkAdmin(user) {
 
     if (error) {
         console.error("TROVIA role verification failed:", error);
-
         throw new Error(
             "Could not verify your admin role: " + error.message
         );
@@ -245,7 +271,9 @@ async function handleLogin(event) {
     const password = passwordInput.value;
 
     if (!email || !password) {
-        if (message) message.textContent = "Enter your email and password.";
+        if (message) {
+            message.textContent = "Enter your email and password.";
+        }
         return;
     }
 
@@ -319,7 +347,9 @@ async function handleLogout() {
     location.reload();
 }
 
-/* DATABASE LOADING */
+/* =========================================================
+   DATABASE LOADING
+   ========================================================= */
 
 async function fetchTable(tableName) {
     const { data, error } = await supabaseClient
@@ -363,7 +393,8 @@ async function loadAllAdminData() {
             fetchTable("provider_profiles"),
             fetchTable("marketplace_inquiries"),
             fetchTable("marketplace_transactions"),
-            fetchTable("user_reports")
+            fetchTable("user_reports"),
+            fetchTable("marketplace_admin_notes")
         ]);
 
         adminState.listings = results[0];
@@ -372,6 +403,10 @@ async function loadAllAdminData() {
         adminState.inquiries = results[3];
         adminState.transactions = results[4];
         adminState.reports = results[5];
+
+        adminState.inquiryNotes = results[6].filter(note =>
+            normaliseStatus(note.entity_type) === "inquiry"
+        );
 
         renderOverview();
         renderMarketplace();
@@ -382,6 +417,13 @@ async function loadAllAdminData() {
         renderReports();
         renderDatabaseErrors();
         renderCharts();
+
+        if (
+            adminState.activeInquiry &&
+            document.getElementById("inquiryDetailsModal")
+        ) {
+            renderInquiryDetails(adminState.activeInquiry);
+        }
 
         if (adminState.errors.length === 0) {
             showToast("TROVIA data refreshed successfully.", "success");
@@ -406,7 +448,9 @@ async function loadAllAdminData() {
     }
 }
 
-/* OVERVIEW STATISTICS */
+/* =========================================================
+   OVERVIEW STATISTICS
+   ========================================================= */
 
 function renderOverview() {
     const approvedListings = adminState.listings.filter(
@@ -508,7 +552,9 @@ function renderReportsOverview() {
     const recentReports = sortNewest(openReports).slice(0, 5);
 
     if (!recentReports.length) {
-        container.innerHTML = `<p class="empty-text">No outstanding reports at the moment.</p>`;
+        container.innerHTML = `
+            <p class="empty-text">No outstanding reports at the moment.</p>
+        `;
         return;
     }
 
@@ -523,7 +569,9 @@ function renderReportsOverview() {
     `).join("");
 }
 
-/* MARKETPLACE LISTINGS */
+/* =========================================================
+   MARKETPLACE LISTINGS
+   ========================================================= */
 
 function renderMarketplace() {
     const table = document.getElementById("marketplace-table");
@@ -531,7 +579,11 @@ function renderMarketplace() {
     if (!table) return;
 
     if (!adminState.listings.length) {
-        setTableMessage("marketplace-table", "No marketplace listings found.", 6);
+        setTableMessage(
+            "marketplace-table",
+            "No marketplace listings found.",
+            6
+        );
         return;
     }
 
@@ -572,7 +624,9 @@ function renderMarketplace() {
     }).join("");
 }
 
-/* PROPERTIES */
+/* =========================================================
+   PROPERTIES
+   ========================================================= */
 
 function renderProperties() {
     const table = document.getElementById("properties-table");
@@ -614,7 +668,9 @@ function renderProperties() {
     }).join("");
 }
 
-/* SERVICE PROVIDERS */
+/* =========================================================
+   SERVICE PROVIDERS
+   ========================================================= */
 
 function renderProviders() {
     const table = document.getElementById("providers-table");
@@ -622,23 +678,37 @@ function renderProviders() {
     if (!table) return;
 
     if (!adminState.providers.length) {
-        setTableMessage("providers-table", "No service provider profiles found.", 5);
+        setTableMessage(
+            "providers-table",
+            "No service provider profiles found.",
+            5
+        );
         return;
     }
 
     table.innerHTML = sortNewest(adminState.providers).map(provider => {
-        const status = normaliseStatus(provider.approval_status, "pending");
+        const status = normaliseStatus(
+            provider.approval_status,
+            "pending"
+        );
+
         const buttons = [];
 
         if (status !== "approved") {
-            buttons.push(actionButton("Approve", "provider-approve", provider.id, "approve"));
+            buttons.push(
+                actionButton("Approve", "provider-approve", provider.id, "approve")
+            );
         }
 
         if (status !== "rejected") {
-            buttons.push(actionButton("Reject", "provider-reject", provider.id, "reject"));
+            buttons.push(
+                actionButton("Reject", "provider-reject", provider.id, "reject")
+            );
         }
 
-        buttons.push(actionButton("Delete", "provider-delete", provider.id, "delete"));
+        buttons.push(
+            actionButton("Delete", "provider-delete", provider.id, "delete")
+        );
 
         return `
             <tr>
@@ -652,7 +722,25 @@ function renderProviders() {
     }).join("");
 }
 
-/* INQUIRIES */
+/* =========================================================
+   INQUIRY MANAGEMENT
+   ========================================================= */
+
+function getInquiryListing(inquiry) {
+    if (!inquiry) return null;
+
+    return adminState.listings.find(listing =>
+        String(listing.id) === String(inquiry.listing_id)
+    ) || null;
+}
+
+function getInquiryNotes(inquiryId) {
+    return sortNewest(
+        adminState.inquiryNotes.filter(note =>
+            String(note.entity_id) === String(inquiryId)
+        )
+    );
+}
 
 function renderInquiries() {
     const table = document.getElementById("inquiries-table");
@@ -660,41 +748,67 @@ function renderInquiries() {
     if (!table) return;
 
     if (!adminState.inquiries.length) {
-        setTableMessage("inquiries-table", "No inquiries found.", 6);
+        setTableMessage(
+            "inquiries-table",
+            "No inquiries found.",
+            6
+        );
         return;
     }
 
     table.innerHTML = sortNewest(adminState.inquiries).map(inquiry => {
         const status = normaliseStatus(inquiry.status, "new");
-        const buttons = [];
+        const listing = getInquiryListing(inquiry);
+
+        const buttons = [
+            actionButton("View details", "inquiry-details", inquiry.id, "approve")
+        ];
 
         if (status === "new") {
-            buttons.push(actionButton("Review", "inquiry-review", inquiry.id, "approve"));
+            buttons.push(
+                actionButton("Review", "inquiry-review", inquiry.id)
+            );
         }
 
         if (!["contacted", "closed"].includes(status)) {
-            buttons.push(actionButton("Contacted", "inquiry-contacted", inquiry.id, "approve"));
+            buttons.push(
+                actionButton("Contacted", "inquiry-contacted", inquiry.id)
+            );
         }
 
         if (!["negotiating", "converted", "closed"].includes(status)) {
-            buttons.push(actionButton("Negotiating", "inquiry-negotiating", inquiry.id));
+            buttons.push(
+                actionButton("Negotiating", "inquiry-negotiating", inquiry.id)
+            );
         }
 
         if (!["converted", "closed"].includes(status)) {
-            buttons.push(actionButton("Converted", "inquiry-converted", inquiry.id, "approve"));
+            buttons.push(
+                actionButton("Connected", "inquiry-converted", inquiry.id, "approve")
+            );
         }
 
         if (status !== "closed") {
-            buttons.push(actionButton("Close", "inquiry-close", inquiry.id, "reject"));
+            buttons.push(
+                actionButton("Close", "inquiry-close", inquiry.id, "reject")
+            );
         }
 
-        buttons.push(actionButton("Add note", "note-inquiry", inquiry.id));
+        const customer = inquiry.customer_name || "Unknown";
+        const phone = inquiry.customer_phone || "N/A";
 
         return `
             <tr>
-                <td>${escapeHTML(inquiry.customer_name || "Unknown")}</td>
-                <td>${escapeHTML(inquiry.customer_phone || "N/A")}</td>
-                <td>${escapeHTML(inquiry.message || "No message")}</td>
+                <td>${escapeHTML(customer)}</td>
+                <td>${escapeHTML(phone)}</td>
+                <td>
+                    <div style="max-width:240px;white-space:normal;">
+                        ${escapeHTML(inquiry.message || "No message")}
+                    </div>
+                    <small style="display:block;margin-top:5px;color:#777;">
+                        ${escapeHTML(listing?.title || "Listing unavailable")}
+                    </small>
+                </td>
                 <td>${statusBadge(status)}</td>
                 <td>${formatDate(inquiry.created_at)}</td>
                 <td>${actionButtons(...buttons)}</td>
@@ -703,7 +817,474 @@ function renderInquiries() {
     }).join("");
 }
 
-/* TRANSACTIONS */
+/* INQUIRY DETAILS MODAL */
+
+function ensureInquiryModal() {
+    if (document.getElementById("inquiryDetailsModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "inquiryDetailsModal";
+
+    modal.style.cssText = `
+        display:none;
+        position:fixed;
+        inset:0;
+        z-index:99990;
+        background:rgba(20,25,18,.65);
+        padding:20px;
+        overflow-y:auto;
+        align-items:center;
+        justify-content:center;
+    `;
+
+    modal.innerHTML = `
+        <div
+            id="inquiryModalPanel"
+            style="
+                background:#fff;
+                width:100%;
+                max-width:760px;
+                max-height:92vh;
+                overflow-y:auto;
+                border-radius:18px;
+                padding:24px;
+                box-shadow:0 20px 70px rgba(0,0,0,.22);
+            "
+        >
+            <div style="
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                gap:15px;
+                border-bottom:1px solid #eee;
+                padding-bottom:15px;
+                margin-bottom:20px;
+            ">
+                <div>
+                    <h2 style="margin:0;font-size:21px;color:#263022;">
+                        Inquiry details
+                    </h2>
+                    <p style="margin:5px 0 0;color:#777;font-size:12px;">
+                        Customer, listing and follow-up management
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    data-modal-close
+                    aria-label="Close inquiry details"
+                    style="
+                        border:0;
+                        background:#f1f1ed;
+                        width:38px;
+                        height:38px;
+                        border-radius:50%;
+                        font-size:22px;
+                        cursor:pointer;
+                    "
+                >&times;</button>
+            </div>
+
+            <div id="inquiryModalContent"></div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal || event.target.closest("[data-modal-close]")) {
+            closeInquiryDetails();
+        }
+    });
+}
+
+function openInquiryDetails(inquiryId) {
+    const inquiry = adminState.inquiries.find(item =>
+        String(item.id) === String(inquiryId)
+    );
+
+    if (!inquiry) {
+        showToast("Inquiry could not be found.", "error");
+        return;
+    }
+
+    adminState.activeInquiry = inquiry.id;
+
+    ensureInquiryModal();
+    renderInquiryDetails(inquiry.id);
+
+    const modal = document.getElementById("inquiryDetailsModal");
+
+    if (modal) {
+        modal.style.display = "flex";
+        document.body.style.overflow = "hidden";
+    }
+}
+
+function closeInquiryDetails() {
+    const modal = document.getElementById("inquiryDetailsModal");
+
+    if (modal) modal.style.display = "none";
+
+    document.body.style.overflow = "";
+    adminState.activeInquiry = null;
+}
+
+function safePhoneLink(phone) {
+    const clean = String(phone || "").trim();
+
+    if (!clean) return "";
+
+    if (!/^[0-9+\s().-]+$/.test(clean)) return "";
+
+    const digits = clean.replace(/[^\d+]/g, "");
+
+    if (!digits) return "";
+
+    return `
+        <a
+            href="tel:${escapeHTML(digits)}"
+            style="color:#64734f;font-weight:700;text-decoration:none;"
+        >
+            ${escapeHTML(clean)}
+        </a>
+    `;
+}
+
+function renderInquiryDetails(inquiryId) {
+    const inquiry = adminState.inquiries.find(item =>
+        String(item.id) === String(inquiryId)
+    );
+
+    const content = document.getElementById("inquiryModalContent");
+
+    if (!inquiry || !content) return;
+
+    const listing = getInquiryListing(inquiry);
+    const status = normaliseStatus(inquiry.status, "new");
+    const notes = getInquiryNotes(inquiry.id);
+
+    const phone = inquiry.customer_phone || "";
+    const phoneLink = safePhoneLink(phone);
+
+    const whatsappNumber = String(phone).replace(/\D/g, "");
+    const whatsappLink = whatsappNumber
+        ? `https://wa.me/${encodeURIComponent(whatsappNumber)}`
+        : "";
+
+    const listingHTML = listing
+        ? `
+            <div style="
+                background:#f7f7f2;
+                border:1px solid #e9e9df;
+                padding:16px;
+                border-radius:12px;
+                margin:15px 0;
+            ">
+                <div style="font-size:11px;color:#777;text-transform:uppercase;font-weight:700;letter-spacing:.5px;">
+                    Related marketplace listing
+                </div>
+
+                <h3 style="margin:8px 0;color:#293125;font-size:17px;">
+                    ${escapeHTML(listing.title || "Untitled listing")}
+                </h3>
+
+                <div style="font-size:13px;color:#666;line-height:1.8;">
+                    <div><strong>Category:</strong> ${escapeHTML(listing.category_slug || "N/A")}</div>
+                    <div><strong>Location:</strong> ${escapeHTML(listing.location || "N/A")}</div>
+                    <div><strong>Price:</strong> ${formatCurrency(listing.price)}</div>
+                    <div><strong>Listing status:</strong> ${escapeHTML(listing.status || "N/A")}</div>
+                </div>
+            </div>
+        `
+        : `
+            <div style="
+                background:#fff6e8;
+                border:1px solid #f1dfbd;
+                padding:14px;
+                border-radius:10px;
+                margin:15px 0;
+                font-size:13px;
+                color:#765c2e;
+            ">
+                The related marketplace listing could not be found.
+                <br>
+                Listing ID: ${escapeHTML(inquiry.listing_id || "Not provided")}
+            </div>
+        `;
+
+    const notesHTML = notes.length
+        ? notes.map(note => `
+            <div style="
+                border-left:3px solid #a1aa8e;
+                background:#f8f8f5;
+                padding:12px 14px;
+                margin-bottom:10px;
+                border-radius:0 9px 9px 0;
+            ">
+                <div style="
+                    font-size:11px;
+                    color:#777;
+                    margin-bottom:7px;
+                ">
+                    ${formatDateTime(note.created_at)}
+                </div>
+
+                <div style="
+                    font-size:13px;
+                    line-height:1.6;
+                    color:#333;
+                    white-space:pre-wrap;
+                    overflow-wrap:anywhere;
+                ">${escapeHTML(note.note)}</div>
+            </div>
+        `).join("")
+        : `
+            <p style="font-size:13px;color:#888;">
+                No follow-up notes have been recorded for this inquiry yet.
+            </p>
+        `;
+
+    content.innerHTML = `
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:10px;
+        ">
+            <div>
+                <div style="font-size:11px;color:#777;text-transform:uppercase;">
+                    Current inquiry status
+                </div>
+                <div style="margin-top:7px;">
+                    ${statusBadge(status)}
+                </div>
+            </div>
+
+            <div style="font-size:12px;color:#777;">
+                Received: ${formatDateTime(inquiry.created_at)}
+            </div>
+        </div>
+
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+            gap:12px;
+            margin-top:20px;
+        ">
+            <div style="background:#fafaf7;padding:14px;border-radius:10px;">
+                <div style="font-size:11px;color:#888;margin-bottom:6px;">CUSTOMER NAME</div>
+                <strong style="font-size:14px;">${escapeHTML(inquiry.customer_name || "Unknown")}</strong>
+            </div>
+
+            <div style="background:#fafaf7;padding:14px;border-radius:10px;">
+                <div style="font-size:11px;color:#888;margin-bottom:6px;">PHONE NUMBER</div>
+                <strong style="font-size:14px;">${phoneLink || escapeHTML(phone || "Not provided")}</strong>
+            </div>
+        </div>
+
+        <div style="margin-top:17px;">
+            <div style="font-size:11px;color:#888;margin-bottom:7px;text-transform:uppercase;">
+                Customer message
+            </div>
+
+            <div style="
+                background:#fafaf7;
+                padding:15px;
+                border-radius:10px;
+                font-size:13px;
+                line-height:1.7;
+                white-space:pre-wrap;
+                overflow-wrap:anywhere;
+            ">${escapeHTML(inquiry.message || "No message provided.")}</div>
+        </div>
+
+        ${listingHTML}
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            gap:9px;
+            margin:17px 0 22px;
+        ">
+            ${
+                phoneLink
+                    ? `<a href="tel:${escapeHTML(phone.replace(/[^\d+]/g, ""))}" style="display:inline-block;padding:10px 15px;background:#66745a;color:#fff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">Call customer</a>`
+                    : ""
+            }
+
+            ${
+                whatsappLink
+                    ? `<a href="${escapeHTML(whatsappLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 15px;background:#eaf3e6;color:#425a38;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">WhatsApp customer</a>`
+                    : ""
+            }
+        </div>
+
+        <div style="border-top:1px solid #eee;padding-top:19px;">
+            <h3 style="margin:0 0 12px;font-size:16px;color:#293125;">
+                Manage inquiry status
+            </h3>
+
+            <div style="
+                display:flex;
+                flex-wrap:wrap;
+                gap:8px;
+            ">
+                ${INQUIRY_STATUSES.map(nextStatus => `
+                    <button
+                        type="button"
+                        data-inquiry-status="${escapeHTML(nextStatus)}"
+                        data-id="${escapeHTML(inquiry.id)}"
+                        ${nextStatus === status ? "disabled" : ""}
+                        style="
+                            border:1px solid #deded5;
+                            background:${nextStatus === status ? "#e9ecdf" : "#fff"};
+                            color:#39432f;
+                            border-radius:8px;
+                            padding:9px 12px;
+                            font-size:11px;
+                            font-weight:700;
+                            cursor:pointer;
+                        "
+                    >
+                        ${escapeHTML(
+                            nextStatus === "converted"
+                                ? "Connected"
+                                : nextStatus.replace(/_/g, " ")
+                        )}
+                    </button>
+                `).join("")}
+            </div>
+        </div>
+
+        <div style="border-top:1px solid #eee;margin-top:22px;padding-top:19px;">
+            <h3 style="margin:0 0 12px;font-size:16px;color:#293125;">
+                Record a follow-up
+            </h3>
+
+            <form id="inquiryFollowupForm">
+                <textarea
+                    id="inquiryFollowupText"
+                    required
+                    maxlength="5000"
+                    placeholder="Example: Called the customer, discussed the price, and agreed to follow up tomorrow."
+                    style="
+                        width:100%;
+                        min-height:105px;
+                        box-sizing:border-box;
+                        padding:13px;
+                        border:1px solid #deded5;
+                        border-radius:10px;
+                        resize:vertical;
+                        font-family:inherit;
+                        font-size:13px;
+                        line-height:1.5;
+                    "
+                ></textarea>
+
+                <button
+                    type="submit"
+                    id="saveInquiryFollowup"
+                    style="
+                        margin-top:10px;
+                        padding:11px 17px;
+                        background:#66745a;
+                        color:white;
+                        border:0;
+                        border-radius:8px;
+                        font-size:12px;
+                        font-weight:700;
+                        cursor:pointer;
+                    "
+                >
+                    Save follow-up note
+                </button>
+            </form>
+        </div>
+
+        <div style="border-top:1px solid #eee;margin-top:22px;padding-top:19px;">
+            <h3 style="margin:0 0 13px;font-size:16px;color:#293125;">
+                Follow-up history (${notes.length})
+            </h3>
+
+            <div id="inquiryNotesHistory">
+                ${notesHTML}
+            </div>
+        </div>
+    `;
+}
+
+/* SAVE INQUIRY FOLLOW-UP */
+
+async function saveInquiryFollowup(event) {
+    event.preventDefault();
+
+    const inquiryId = adminState.activeInquiry;
+
+    if (!inquiryId || !adminState.user) {
+        showToast("Your admin session could not be verified.", "error");
+        return;
+    }
+
+    const textarea = document.getElementById("inquiryFollowupText");
+    const saveButton = document.getElementById("saveInquiryFollowup");
+
+    if (!textarea || !saveButton) return;
+
+    const note = textarea.value.trim();
+
+    if (!note) {
+        showToast("Enter a follow-up note first.", "error");
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const { error } = await supabaseClient
+            .from("marketplace_admin_notes")
+            .insert({
+                entity_type: "inquiry",
+                entity_id: inquiryId,
+                admin_user_id: adminState.user.id,
+                note
+            });
+
+        if (error) throw error;
+
+        const { data, error: notesError } = await supabaseClient
+            .from("marketplace_admin_notes")
+            .select("*")
+            .eq("entity_type", "inquiry");
+
+        if (notesError) throw notesError;
+
+        adminState.inquiryNotes = data || [];
+
+        const currentInquiry = adminState.activeInquiry;
+
+        showToast("Follow-up note saved successfully.", "success");
+
+        renderInquiryDetails(currentInquiry);
+
+    } catch (error) {
+        console.error("Follow-up note error:", error);
+        showToast(error.message || "Could not save follow-up note.", "error");
+
+    } finally {
+        if (saveButton.isConnected) {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save follow-up note";
+        }
+    }
+}
+
+/* =========================================================
+   TRANSACTIONS
+   ========================================================= */
 
 function renderTransactions() {
     const table = document.getElementById("transactions-table");
@@ -711,7 +1292,11 @@ function renderTransactions() {
     if (!table) return;
 
     if (!adminState.transactions.length) {
-        setTableMessage("transactions-table", "No transactions found.", 6);
+        setTableMessage(
+            "transactions-table",
+            "No transactions found.",
+            6
+        );
         return;
     }
 
@@ -730,7 +1315,9 @@ function renderTransactions() {
             }
         });
 
-        buttons.push(actionButton("Add note", "note-transaction", transaction.id));
+        buttons.push(
+            actionButton("Add note", "note-transaction", transaction.id)
+        );
 
         return `
             <tr>
@@ -745,7 +1332,9 @@ function renderTransactions() {
     }).join("");
 }
 
-/* REPORTS */
+/* =========================================================
+   REPORTS
+   ========================================================= */
 
 function renderReports() {
     const table = document.getElementById("reports-table");
@@ -762,18 +1351,26 @@ function renderReports() {
         const buttons = [];
 
         if (status !== "investigating") {
-            buttons.push(actionButton("Investigate", "report-investigate", report.id, "approve"));
+            buttons.push(
+                actionButton("Investigate", "report-investigate", report.id, "approve")
+            );
         }
 
         if (status !== "resolved") {
-            buttons.push(actionButton("Resolve", "report-resolve", report.id, "approve"));
+            buttons.push(
+                actionButton("Resolve", "report-resolve", report.id, "approve")
+            );
         }
 
         if (status !== "dismissed") {
-            buttons.push(actionButton("Dismiss", "report-dismiss", report.id, "reject"));
+            buttons.push(
+                actionButton("Dismiss", "report-dismiss", report.id, "reject")
+            );
         }
 
-        buttons.push(actionButton("Add note", "note-report", report.id));
+        buttons.push(
+            actionButton("Add note", "note-report", report.id)
+        );
 
         return `
             <tr>
@@ -788,7 +1385,9 @@ function renderReports() {
     }).join("");
 }
 
-/* ADMIN NOTES */
+/* =========================================================
+   ADMIN NOTES
+   ========================================================= */
 
 async function addAdminNote(entityType, entityId) {
     const note = window.prompt("Enter your admin note:");
@@ -807,7 +1406,12 @@ async function addAdminNote(entityType, entityId) {
         return;
     }
 
-    const allowedTypes = ["listing", "inquiry", "transaction", "report"];
+    const allowedTypes = [
+        "listing",
+        "inquiry",
+        "transaction",
+        "report"
+    ];
 
     if (!allowedTypes.includes(entityType)) {
         showToast("This note type is not supported.", "error");
@@ -825,10 +1429,27 @@ async function addAdminNote(entityType, entityId) {
 
     if (error) throw error;
 
+    if (entityType === "inquiry") {
+        const { data, error: notesError } = await supabaseClient
+            .from("marketplace_admin_notes")
+            .select("*")
+            .eq("entity_type", "inquiry");
+
+        if (notesError) throw notesError;
+
+        adminState.inquiryNotes = data || [];
+
+        if (adminState.activeInquiry === entityId) {
+            renderInquiryDetails(entityId);
+        }
+    }
+
     showToast("Admin note saved successfully.", "success");
 }
 
-/* CHARTS */
+/* =========================================================
+   CHARTS
+   ========================================================= */
 
 function destroyChart(chartName) {
     if (adminCharts[chartName]) {
@@ -850,6 +1471,7 @@ function renderCharts() {
 
 function renderStatusChart() {
     const canvas = document.getElementById("statusChart");
+
     if (!canvas) return;
 
     destroyChart("status");
@@ -871,8 +1493,12 @@ function renderStatusChart() {
             datasets: [{
                 data: values.length ? values : [1],
                 backgroundColor: [
-                    "#66745a", "#a0a98f", "#d5b77c",
-                    "#c84b43", "#9a9b91", "#7d928b"
+                    "#66745a",
+                    "#a0a98f",
+                    "#d5b77c",
+                    "#c84b43",
+                    "#9a9b91",
+                    "#7d928b"
                 ],
                 borderWidth: 2,
                 borderColor: "#ffffff"
@@ -887,7 +1513,10 @@ function renderStatusChart() {
                     labels: {
                         usePointStyle: true,
                         padding: 18,
-                        font: { family: "DM Sans", size: 11 }
+                        font: {
+                            family: "DM Sans",
+                            size: 11
+                        }
                     }
                 }
             }
@@ -897,6 +1526,7 @@ function renderStatusChart() {
 
 function renderCategoryChart() {
     const canvas = document.getElementById("categoryChart");
+
     if (!canvas) return;
 
     destroyChart("categories");
@@ -926,19 +1556,35 @@ function renderCategoryChart() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
             scales: {
                 x: {
-                    grid: { display: false },
-                    ticks: { font: { family: "DM Sans", size: 10 } }
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: {
                         precision: 0,
-                        font: { family: "DM Sans", size: 10 }
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
                     },
-                    grid: { color: "#eeede6" }
+                    grid: {
+                        color: "#eeede6"
+                    }
                 }
             }
         }
@@ -947,6 +1593,7 @@ function renderCategoryChart() {
 
 function renderActivityChart() {
     const canvas = document.getElementById("activityChart");
+
     if (!canvas) return;
 
     destroyChart("activity");
@@ -958,6 +1605,7 @@ function renderActivityChart() {
 
     for (let i = 6; i >= 0; i--) {
         const date = new Date();
+
         date.setHours(0, 0, 0, 0);
         date.setDate(date.getDate() - i);
 
@@ -971,7 +1619,10 @@ function renderActivityChart() {
 
         const countForDay = records => records.filter(record => {
             const recordDate = getRecordDate(record);
-            return recordDate && recordDate >= date && recordDate < nextDate;
+
+            return recordDate &&
+                recordDate >= date &&
+                recordDate < nextDate;
         }).length;
 
         listingCounts.push(countForDay(adminState.listings));
@@ -1018,29 +1669,46 @@ function renderActivityChart() {
                     labels: {
                         usePointStyle: true,
                         padding: 16,
-                        font: { family: "DM Sans", size: 10 }
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
                     }
                 }
             },
             scales: {
                 x: {
-                    grid: { display: false },
-                    ticks: { font: { family: "DM Sans", size: 10 } }
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
+                    }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: {
                         precision: 0,
-                        font: { family: "DM Sans", size: 10 }
+                        font: {
+                            family: "DM Sans",
+                            size: 10
+                        }
                     },
-                    grid: { color: "#eeede6" }
+                    grid: {
+                        color: "#eeede6"
+                    }
                 }
             }
         }
     });
 }
 
-/* DATABASE ERRORS */
+/* =========================================================
+   DATABASE ERRORS
+   ========================================================= */
 
 function renderDatabaseErrors() {
     let errorContainer = document.getElementById("adminDatabaseErrors");
@@ -1062,18 +1730,32 @@ function renderDatabaseErrors() {
     }
 
     errorContainer.innerHTML = `
-        <div style="margin:15px 0;padding:16px;background:#faecea;color:#a9443d;border:1px solid #efd2ce;border-radius:12px;font-size:12px;">
+        <div style="
+            margin:15px 0;
+            padding:16px;
+            background:#faecea;
+            color:#a9443d;
+            border:1px solid #efd2ce;
+            border-radius:12px;
+            font-size:12px;
+        ">
             <strong>Some database records could not be loaded.</strong>
+
             <ul style="padding-left:20px;line-height:1.8;">
                 ${adminState.errors.map(error => `
-                    <li>${escapeHTML(error.table)}: ${escapeHTML(error.message)}</li>
+                    <li>
+                        ${escapeHTML(error.table)}:
+                        ${escapeHTML(error.message)}
+                    </li>
                 `).join("")}
             </ul>
         </div>
     `;
 }
 
-/* DATABASE ACTIONS */
+/* =========================================================
+   DATABASE ACTIONS
+   ========================================================= */
 
 async function updateRecord(table, id, updates) {
     const { data, error } = await supabaseClient
@@ -1085,7 +1767,9 @@ async function updateRecord(table, id, updates) {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-        throw new Error("No record updated. Check database permissions or record ID.");
+        throw new Error(
+            "No record updated. Check database permissions or record ID."
+        );
     }
 
     return data;
@@ -1101,79 +1785,144 @@ async function deleteRecord(table, id) {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-        throw new Error("No record deleted. Check database permissions or record ID.");
+        throw new Error(
+            "No record deleted. Check database permissions or record ID."
+        );
     }
 
     return data;
 }
 
-/* ACTION HANDLER */
+/* =========================================================
+   ADMIN ACTION HANDLER
+   ========================================================= */
 
 async function performAdminAction(action, id) {
     try {
         switch (action) {
 
+            case "inquiry-details":
+                openInquiryDetails(id);
+                return;
+
             case "listing-approve":
-                await updateRecord("marketplace_listings", id, { status: "approved" });
+                await updateRecord(
+                    "marketplace_listings",
+                    id,
+                    { status: "approved" }
+                );
                 break;
 
             case "listing-reject":
-                await updateRecord("marketplace_listings", id, { status: "rejected" });
+                await updateRecord(
+                    "marketplace_listings",
+                    id,
+                    { status: "rejected" }
+                );
                 break;
 
             case "listing-suspend":
-                await updateRecord("marketplace_listings", id, { status: "suspended" });
+                await updateRecord(
+                    "marketplace_listings",
+                    id,
+                    { status: "suspended" }
+                );
                 break;
 
             case "listing-delete":
-                if (!confirmAction("Permanently delete this marketplace listing?")) return;
+                if (!confirmAction(
+                    "Permanently delete this marketplace listing?"
+                )) return;
+
                 await deleteRecord("marketplace_listings", id);
                 break;
 
             case "property-approve":
-                await updateRecord("properties", id, { is_approved: true });
+                await updateRecord(
+                    "properties",
+                    id,
+                    { is_approved: true }
+                );
                 break;
 
             case "property-unapprove":
-                await updateRecord("properties", id, { is_approved: false });
+                await updateRecord(
+                    "properties",
+                    id,
+                    { is_approved: false }
+                );
                 break;
 
             case "property-delete":
-                if (!confirmAction("Permanently delete this property?")) return;
+                if (!confirmAction(
+                    "Permanently delete this property?"
+                )) return;
+
                 await deleteRecord("properties", id);
                 break;
 
             case "provider-approve":
-                await updateRecord("provider_profiles", id, { approval_status: "approved" });
+                await updateRecord(
+                    "provider_profiles",
+                    id,
+                    { approval_status: "approved" }
+                );
                 break;
 
             case "provider-reject":
-                await updateRecord("provider_profiles", id, { approval_status: "rejected" });
+                await updateRecord(
+                    "provider_profiles",
+                    id,
+                    { approval_status: "rejected" }
+                );
                 break;
 
             case "provider-delete":
-                if (!confirmAction("Permanently delete this provider profile?")) return;
+                if (!confirmAction(
+                    "Permanently delete this provider profile?"
+                )) return;
+
                 await deleteRecord("provider_profiles", id);
                 break;
 
             case "inquiry-review":
-                await updateRecord("marketplace_inquiries", id, { status: "reviewing" });
+                await updateRecord(
+                    "marketplace_inquiries",
+                    id,
+                    { status: "reviewing" }
+                );
                 break;
 
             case "inquiry-contacted":
-                await updateRecord("marketplace_inquiries", id, { status: "contacted" });
+                await updateRecord(
+                    "marketplace_inquiries",
+                    id,
+                    { status: "contacted" }
+                );
                 break;
 
             case "inquiry-negotiating":
-                await updateRecord("marketplace_inquiries", id, { status: "negotiating" });
+                await updateRecord(
+                    "marketplace_inquiries",
+                    id,
+                    { status: "negotiating" }
+                );
                 break;
 
             case "inquiry-converted":
-                await updateRecord("marketplace_inquiries", id, { status: "converted" });
+                await updateRecord(
+                    "marketplace_inquiries",
+                    id,
+                    { status: "converted" }
+                );
                 break;
 
             case "inquiry-close":
-                await updateRecord("marketplace_inquiries", id, { status: "closed" });
+                await updateRecord(
+                    "marketplace_inquiries",
+                    id,
+                    { status: "closed" }
+                );
                 break;
 
             case "transaction-status": {
@@ -1181,16 +1930,22 @@ async function performAdminAction(action, id) {
                     item => String(item.id) === String(id)
                 );
 
-                if (!transaction) throw new Error("Transaction not found.");
+                if (!transaction) {
+                    throw new Error("Transaction not found.");
+                }
 
-                const currentStatus = normaliseStatus(transaction.status, "initiated");
+                const currentStatus = normaliseStatus(
+                    transaction.status,
+                    "initiated"
+                );
 
                 const choices = TRANSACTION_STATUSES.filter(
                     status => status !== currentStatus
                 );
 
                 const selected = window.prompt(
-                    "Enter the new transaction status:\n\n" + choices.join(", "),
+                    "Enter the new transaction status:\n\n" +
+                    choices.join(", "),
                     choices[0] || ""
                 );
 
@@ -1202,22 +1957,37 @@ async function performAdminAction(action, id) {
                     throw new Error("Invalid transaction status.");
                 }
 
-                await updateRecord("marketplace_transactions", id, {
-                    status: newStatus
-                });
+                await updateRecord(
+                    "marketplace_transactions",
+                    id,
+                    { status: newStatus }
+                );
+
                 break;
             }
 
             case "report-investigate":
-                await updateRecord("user_reports", id, { status: "investigating" });
+                await updateRecord(
+                    "user_reports",
+                    id,
+                    { status: "investigating" }
+                );
                 break;
 
             case "report-resolve":
-                await updateRecord("user_reports", id, { status: "resolved" });
+                await updateRecord(
+                    "user_reports",
+                    id,
+                    { status: "resolved" }
+                );
                 break;
 
             case "report-dismiss":
-                await updateRecord("user_reports", id, { status: "dismissed" });
+                await updateRecord(
+                    "user_reports",
+                    id,
+                    { status: "dismissed" }
+                );
                 break;
 
             case "note-listing":
@@ -1249,9 +2019,50 @@ async function performAdminAction(action, id) {
     }
 }
 
-/* EVENT LISTENERS */
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
 
 document.addEventListener("click", async event => {
+
+    /* Inquiry modal status buttons */
+
+    const statusButton = event.target.closest("[data-inquiry-status]");
+
+    if (statusButton) {
+        const id = statusButton.dataset.id;
+        const status = statusButton.dataset.inquiryStatus;
+
+        if (!id || !INQUIRY_STATUSES.includes(status)) return;
+
+        statusButton.disabled = true;
+
+        try {
+            await updateRecord(
+                "marketplace_inquiries",
+                id,
+                { status }
+            );
+
+            showToast("Inquiry status updated.", "success");
+
+            await loadAllAdminData();
+
+        } catch (error) {
+            console.error("Inquiry status update error:", error);
+            showToast(error.message || "Could not update inquiry.", "error");
+
+        } finally {
+            if (statusButton.isConnected) {
+                statusButton.disabled = false;
+            }
+        }
+
+        return;
+    }
+
+    /* Main dashboard action buttons */
+
     const button = event.target.closest("[data-action]");
 
     if (!button) return;
@@ -1265,12 +2076,33 @@ document.addEventListener("click", async event => {
 
     try {
         await performAdminAction(action, id);
+
     } finally {
-        if (button.isConnected) button.disabled = false;
+        if (button.isConnected) {
+            button.disabled = false;
+        }
     }
 });
 
-/* INITIALIZATION */
+/* Inquiry follow-up form */
+
+document.addEventListener("submit", async event => {
+    if (event.target.id !== "inquiryFollowupForm") return;
+
+    await saveInquiryFollowup(event);
+});
+
+/* Close modal with Escape key */
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeInquiryDetails();
+    }
+});
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
     const loginForm = document.getElementById("loginForm");
@@ -1318,16 +2150,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch (error) {
         console.error("Admin initialization error:", error);
-        showToast(error.message || "Unable to verify your admin session.", "error");
+
+        showToast(
+            error.message || "Unable to verify your admin session.",
+            "error"
+        );
     }
 });
 
-/* EXTERNAL ACCESS */
+/* =========================================================
+   EXTERNAL ACCESS
+   ========================================================= */
 
 window.TROVIA_ADMIN = {
     refresh: loadAllAdminData,
     state: adminState,
-    logout: handleLogout
+    logout: handleLogout,
+    openInquiry: openInquiryDetails,
+    closeInquiry: closeInquiryDetails
 };
 
 window.PLUG_ADMIN = window.TROVIA_ADMIN;
