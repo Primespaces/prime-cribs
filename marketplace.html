@@ -25,9 +25,9 @@ html{scroll-behavior:smooth}
 body{font-family:"DM Sans",sans-serif;background:white;color:var(--charcoal);line-height:1.6}
 body.modal-open{overflow:hidden}
 a{color:inherit;text-decoration:none}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(243,107,53,.3);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(243,107,53,.3);outline-offset:3px}
 .container{width:min(1180px,92%);margin:auto}
 
 header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(15px)}
@@ -156,6 +156,86 @@ footer{padding:35px 0 23px;background:#292B29;color:#DADDD5;text-align:center;fo
 .whatsapp-button:focus-visible{outline:3px solid rgba(33,140,84,.25);outline-offset:3px}
 .contact-unavailable{padding:13px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:12px}
 .modal-disclaimer{margin-top:12px;color:var(--muted);font-size:10px;line-height:1.6}
+
+/* CUSTOMER INQUIRY FORM */
+.inquiry-form{
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px solid var(--border);
+}
+.inquiry-form h3{
+    font-family:Manrope,sans-serif;
+    font-size:17px;
+    margin-bottom:5px;
+}
+.inquiry-intro{
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:15px;
+}
+.inquiry-form label{
+    display:block;
+    margin:12px 0 5px;
+    font-size:12px;
+    font-weight:800;
+}
+.inquiry-form input,
+.inquiry-form textarea{
+    display:block;
+    width:100%;
+    padding:12px 13px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#fff;
+    color:var(--charcoal);
+    font-size:13px;
+    outline:none;
+}
+.inquiry-form input:focus,
+.inquiry-form textarea:focus{
+    border-color:var(--orange);
+    box-shadow:0 0 0 3px rgba(243,107,53,.10);
+}
+.inquiry-form textarea{
+    min-height:105px;
+    resize:vertical;
+}
+.inquiry-submit{
+    display:block;
+    width:100%;
+    margin-top:16px;
+    padding:14px 18px;
+    border:0;
+    border-radius:9px;
+    background:var(--orange);
+    color:white;
+    font-size:13px;
+    font-weight:800;
+    transition:.2s;
+}
+.inquiry-submit:hover{background:var(--orange-dark)}
+.inquiry-submit:disabled{opacity:.6;cursor:not-allowed}
+.inquiry-feedback{
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    border-radius:9px;
+    font-size:12px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+.inquiry-feedback.success{
+    display:block;
+    color:#176E41;
+    background:#EAF7EF;
+    border:1px solid #CDEBD7;
+}
+.inquiry-feedback.error{
+    display:block;
+    color:#A52A20;
+    background:#FFF0EE;
+    border:1px solid #F4D1CC;
+}
 
 @media(max-width:850px){.category-grid{grid-template-columns:repeat(3,1fr)}nav{gap:17px}nav a{font-size:12px}}
 @media(max-width:760px){
@@ -483,10 +563,7 @@ const baseMapZoom = 7;
 /*
  * DATABASE FETCH
  *
- * We deliberately do not add a status filter or created_at ordering
- * to the REST request. This avoids assuming that both tables have
- * identical columns. Existing Supabase RLS policies remain responsible
- * for controlling which records the public can read.
+ * Public read policies control which listings can be retrieved.
  */
 
 async function fetchApprovedTable(tableName){
@@ -642,8 +719,6 @@ function resolvePhoto(path,isProperty){
 
     const encodedPath = clean.split("/").map(encodeURIComponent).join("/");
 
-    // Use the primary expected public bucket path.
-    // If the image is missing, the card's onerror fallback is displayed.
     return `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(buckets[0])}/${encodedPath}`;
 }
 
@@ -1020,6 +1095,122 @@ function createWhatsAppLink(item){
     return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
+/* CUSTOMER INQUIRY SUBMISSION */
+
+async function submitCustomerInquiry(item,form){
+    const feedback = $("inquiry-feedback");
+    const submitButton = $("inquiry-submit-button");
+
+    const name = $("inquiry-name").value.trim();
+    const phone = $("inquiry-phone").value.trim();
+    const message = $("inquiry-message").value.trim();
+
+    feedback.className = "inquiry-feedback";
+    feedback.textContent = "";
+
+    if(name.length < 2){
+        feedback.className = "inquiry-feedback error";
+        feedback.textContent = "Please enter your full name.";
+        $("inquiry-name").focus();
+        return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g,"");
+
+    if(phoneDigits.length < 9 || phoneDigits.length > 15){
+        feedback.className = "inquiry-feedback error";
+        feedback.textContent = "Please enter a valid phone number.";
+        $("inquiry-phone").focus();
+        return;
+    }
+
+    if(message.length < 5){
+        feedback.className = "inquiry-feedback error";
+        feedback.textContent = "Please enter a message of at least 5 characters.";
+        $("inquiry-message").focus();
+        return;
+    }
+
+    const propertyListing = isPropertyListing(item);
+
+    /*
+     * marketplace_inquiries.listing_id references
+     * marketplace_listings.id.
+     *
+     * Property records are stored in the separate properties table.
+     * We therefore do not put a properties.id into this foreign key.
+     */
+
+    const inquiryMessage = propertyListing
+        ? `Property inquiry: ${item.title || "Untitled property"}\nLocation: ${item.location || "Not provided"}\n\nCustomer message: ${message}`
+        : message;
+
+    const inquiryData = {
+        listing_id:propertyListing ? null : item.id,
+        customer_name:name,
+        customer_phone:phone,
+        message:inquiryMessage,
+        status:"new"
+    };
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending inquiry...";
+
+    try{
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/marketplace_inquiries`,
+            {
+                method:"POST",
+                headers:{
+                    "apikey":SUPABASE_ANON_KEY,
+                    "Authorization":`Bearer ${SUPABASE_ANON_KEY}`,
+                    "Content-Type":"application/json",
+                    "Accept":"application/json",
+                    "Prefer":"return=minimal"
+                },
+                body:JSON.stringify(inquiryData)
+            }
+        );
+
+        if(!response.ok){
+            const responseText = await response.text();
+            let errorMessage = responseText;
+
+            try{
+                const errorData = JSON.parse(responseText);
+                errorMessage =
+                    errorData.message ||
+                    errorData.details ||
+                    errorData.hint ||
+                    responseText;
+            }catch(_){}
+
+            throw new Error(
+                errorMessage || `Database request failed (${response.status}).`
+            );
+        }
+
+        feedback.className = "inquiry-feedback success";
+        feedback.textContent =
+            "Your inquiry has been submitted successfully! Thank you for contacting TROVIA. Our team can now follow up on your request.";
+
+        form.reset();
+
+        submitButton.textContent = "Inquiry Sent ✓";
+
+    }catch(error){
+        console.error("TROVIA inquiry submission failed:",error);
+
+        feedback.className = "inquiry-feedback error";
+        feedback.textContent =
+            "We could not submit your inquiry. " +
+            (error.message || "Please try again.");
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Try Again";
+    }
+}
+
 /* DETAILS MODAL */
 
 function openDetails(item){
@@ -1049,6 +1240,7 @@ function openDetails(item){
             <h3>Interested in this listing?</h3>
             <div class="contact-unavailable">
                 The advertiser has not provided a contact number for this listing yet.
+                You can still send an inquiry using the form below.
             </div>
         </div>
     `;
@@ -1057,19 +1249,81 @@ function openDetails(item){
         <div class="modal-category">
             ${escapeHTML(categoryLabel(listingCategory(item)))}
         </div>
+
         <h2 id="modal-title">${escapeHTML(item.title || "Untitled listing")}</h2>
+
         <img src="${escapeHTML(photo)}"
             alt="${escapeHTML(item.title || "Listing photo")}"
             onerror="this.onerror=null;this.src='${fallback}'">
+
         <div class="modal-price">${escapeHTML(formatPrice(item))}</div>
+
         <div class="modal-location">
             📍 ${escapeHTML(item.location || "Location not provided")}
         </div>
+
         <p class="modal-description">
             ${escapeHTML(item.description || "No additional description provided.")}
         </p>
+
         ${contactSection}
+
+        <form class="inquiry-form" id="customer-inquiry-form">
+            <h3>Make an Inquiry</h3>
+            <p class="inquiry-intro">
+                Interested in this listing? Send us your details and message.
+            </p>
+
+            <label for="inquiry-name">Your full name</label>
+            <input
+                type="text"
+                id="inquiry-name"
+                name="customer_name"
+                maxlength="100"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required>
+
+            <label for="inquiry-phone">Phone number</label>
+            <input
+                type="tel"
+                id="inquiry-phone"
+                name="customer_phone"
+                maxlength="20"
+                placeholder="e.g. 0712345678"
+                autocomplete="tel"
+                required>
+
+            <label for="inquiry-message">Your message</label>
+            <textarea
+                id="inquiry-message"
+                name="message"
+                maxlength="2000"
+                placeholder="Hello, I'm interested in this listing. Please share more information."
+                required></textarea>
+
+            <button
+                type="submit"
+                class="inquiry-submit"
+                id="inquiry-submit-button">
+                Send Inquiry
+            </button>
+
+            <div
+                id="inquiry-feedback"
+                class="inquiry-feedback"
+                role="status"
+                aria-live="polite">
+            </div>
+        </form>
     `;
+
+    const inquiryForm = $("customer-inquiry-form");
+
+    inquiryForm.addEventListener("submit",async function(event){
+        event.preventDefault();
+        await submitCustomerInquiry(item,inquiryForm);
+    });
 
     modalBackdrop.classList.add("show");
     document.body.classList.add("modal-open");
