@@ -154,88 +154,22 @@ footer{padding:35px 0 23px;background:#292B29;color:#DADDD5;text-align:center;fo
 .whatsapp-button{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;padding:14px 18px;background:#218C54;color:white;border:0;border-radius:10px;font-size:13px;font-weight:800;transition:.2s}
 .whatsapp-button:hover{background:#176E41;transform:translateY(-1px)}
 .whatsapp-button:focus-visible{outline:3px solid rgba(33,140,84,.25);outline-offset:3px}
-.contact-unavailable{padding:13px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:12px}
 .modal-disclaimer{margin-top:12px;color:var(--muted);font-size:10px;line-height:1.6}
 
 /* CUSTOMER INQUIRY FORM */
-.inquiry-form{
-    margin-top:22px;
-    padding-top:20px;
-    border-top:1px solid var(--border);
-}
-.inquiry-form h3{
-    font-family:Manrope,sans-serif;
-    font-size:17px;
-    margin-bottom:5px;
-}
-.inquiry-intro{
-    color:var(--muted);
-    font-size:12px;
-    margin-bottom:15px;
-}
-.inquiry-form label{
-    display:block;
-    margin:12px 0 5px;
-    font-size:12px;
-    font-weight:800;
-}
-.inquiry-form input,
-.inquiry-form textarea{
-    display:block;
-    width:100%;
-    padding:12px 13px;
-    border:1px solid var(--border);
-    border-radius:9px;
-    background:#fff;
-    color:var(--charcoal);
-    font-size:13px;
-    outline:none;
-}
-.inquiry-form input:focus,
-.inquiry-form textarea:focus{
-    border-color:var(--orange);
-    box-shadow:0 0 0 3px rgba(243,107,53,.10);
-}
-.inquiry-form textarea{
-    min-height:105px;
-    resize:vertical;
-}
-.inquiry-submit{
-    display:block;
-    width:100%;
-    margin-top:16px;
-    padding:14px 18px;
-    border:0;
-    border-radius:9px;
-    background:var(--orange);
-    color:white;
-    font-size:13px;
-    font-weight:800;
-    transition:.2s;
-}
+.inquiry-form{margin-top:22px;padding-top:20px;border-top:1px solid var(--border)}
+.inquiry-form h3{font-family:Manrope,sans-serif;font-size:17px;margin-bottom:5px}
+.inquiry-intro{color:var(--muted);font-size:12px;margin-bottom:15px}
+.inquiry-form label{display:block;margin:12px 0 5px;font-size:12px;font-weight:800}
+.inquiry-form input,.inquiry-form textarea{display:block;width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--charcoal);font-size:13px;outline:none}
+.inquiry-form input:focus,.inquiry-form textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(243,107,53,.10)}
+.inquiry-form textarea{min-height:105px;resize:vertical}
+.inquiry-submit{display:block;width:100%;margin-top:16px;padding:14px 18px;border:0;border-radius:9px;background:var(--orange);color:white;font-size:13px;font-weight:800;transition:.2s}
 .inquiry-submit:hover{background:var(--orange-dark)}
 .inquiry-submit:disabled{opacity:.6;cursor:not-allowed}
-.inquiry-feedback{
-    display:none;
-    margin-top:12px;
-    padding:12px;
-    border-radius:9px;
-    font-size:12px;
-    line-height:1.6;
-    overflow-wrap:anywhere;
-}
-.inquiry-feedback.success{
-    display:block;
-    color:#176E41;
-    background:#EAF7EF;
-    border:1px solid #CDEBD7;
-}
-.inquiry-feedback.error{
-    display:block;
-    color:#A52A20;
-    background:#FFF0EE;
-    border:1px solid #F4D1CC;
-}
+.inquiry-feedback{display:none;margin-top:12px;padding:12px;border-radius:9px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.inquiry-feedback.success{display:block;color:#176E41;background:#EAF7EF;border:1px solid #CDEBD7}
+.inquiry-feedback.error{display:block;color:#A52A20;background:#FFF0EE;border:1px solid #F4D1CC}
 
 @media(max-width:850px){.category-grid{grid-template-columns:repeat(3,1fr)}nav{gap:17px}nav a{font-size:12px}}
 @media(max-width:760px){
@@ -407,1083 +341,740 @@ nav a.nav-post{text-align:center}
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", async function(){
+document.addEventListener("DOMContentLoaded",async function(){
 "use strict";
 
-/* TROVIA SUPABASE CONNECTION */
-const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
+/* TROVIA CONNECTION AND CENTRAL WHATSAPP CONTACT */
+const SUPABASE_URL="https://djncwfwrjdvpcjwwzsui.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
+const TROVIA_WHATSAPP_NUMBER="254758871230";
 
-const $ = id => document.getElementById(id);
-const resultsContainer = $("market-results");
+const $=id=>document.getElementById(id);
+const resultsContainer=$("market-results");
 
 function escapeHTML(value){
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    })[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
 }
 
 function normalize(value){
-    return String(value ?? "").toLowerCase()
-        .replace(/[_-]/g," ")
-        .replace(/\s*&\s*/g," and ")
-        .replace(/\s+/g," ")
-        .trim();
+return String(value??"").toLowerCase().replace(/[_-]/g," ")
+.replace(/\s*&\s*/g," and ").replace(/\s+/g," ").trim();
 }
 
 function emptyState(title,message){
-    return `<div class="market-empty">
-        <div class="market-empty-icon">⌕</div>
-        <h3>${escapeHTML(title)}</h3>
-        <p>${escapeHTML(message)}</p>
-    </div>`;
+return `<div class="market-empty"><div class="market-empty-icon">⌕</div>
+<h3>${escapeHTML(title)}</h3><p>${escapeHTML(message)}</p></div>`;
 }
 
 function formatPrice(item){
-    const raw = item.price ?? item.rent ?? item.sale_price ?? item.sell_price;
-    if(raw === null || raw === undefined || raw === "") return "Price on request";
-    const number = Number(raw);
-    const amount = Number.isFinite(number) ? number.toLocaleString("en-KE") : escapeHTML(raw);
-    const type = item.price_type ? ` / ${escapeHTML(item.price_type)}` : (item.rent ? " / month" : "");
-    return `KSh ${amount}${type}`;
+const raw=item.price??item.rent??item.sale_price??item.sell_price;
+if(raw===null||raw===undefined||raw==="")return "Price on request";
+const number=Number(raw);
+const amount=Number.isFinite(number)?number.toLocaleString("en-KE"):escapeHTML(raw);
+const type=item.price_type?` / ${escapeHTML(item.price_type)}`:(item.rent?" / month":"");
+return `KSh ${amount}${type}`;
 }
 
 function numericPrice(item){
-    const raw = item.price ?? item.rent ?? item.sale_price ?? item.sell_price;
-    const number = Number(raw);
-    return Number.isFinite(number) && raw !== null && raw !== undefined && raw !== "" ? number : null;
+const raw=item.price??item.rent??item.sale_price??item.sell_price;
+const number=Number(raw);
+return Number.isFinite(number)&&raw!==null&&raw!==undefined&&raw!==""?number:null;
 }
 
 function categoryLabel(slug){
-    const labels = {
-        property:"Property",
-        "buy-sell":"Buy & Sell",
-        services:"Services",
-        hire:"Hire",
-        taskers:"Taskers"
-    };
-    const key = normalize(slug).replace(/\s/g,"-");
-    return labels[key] || String(slug || "Marketplace listing").replace(/[-_]/g," ");
+const labels={property:"Property","buy-sell":"Buy & Sell",services:"Services",hire:"Hire",taskers:"Taskers"};
+const key=normalize(slug).replace(/\s/g,"-");
+return labels[key]||String(slug||"Marketplace listing").replace(/[-_]/g," ");
 }
 
-const categoryAliases = {
-    property:["property","properties","real estate","property listing","house","houses","apartment","apartments","bedsitter","bedsitters","single room","single rooms","land","commercial space","commercial spaces"],
-    "buy-sell":["buy sell","buy and sell","buy sell products","buy sell items","product","products","electronics","phones","fashion","furniture","home living","home and living","other products"],
-    services:["service","services","service provider","service providers","beauty personal care","beauty and personal care","repairs","cleaning","design","professional services","other services"],
-    hire:["hire","rentals","rental equipment","equipment hire","equipment","tools","construction equipment","event equipment","vehicles","other items"],
-    taskers:["tasker","taskers","task","tasks","errands","deliveries","moving","shopping assistance","other tasks"]
+const categoryAliases={
+property:["property","properties","real estate","property listing","house","houses","apartment","apartments","bedsitter","bedsitters","single room","single rooms","land","commercial space","commercial spaces"],
+"buy-sell":["buy sell","buy and sell","buy sell products","buy sell items","product","products","electronics","phones","fashion","furniture","home living","home and living","other products"],
+services:["service","services","service provider","service providers","beauty personal care","beauty and personal care","repairs","cleaning","design","professional services","other services"],
+hire:["hire","rentals","rental equipment","equipment hire","equipment","tools","construction equipment","event equipment","vehicles","other items"],
+taskers:["tasker","taskers","task","tasks","errands","deliveries","moving","shopping assistance","other tasks"]
 };
 
 function categoryMatches(value,category){
-    const name = normalize(value);
-    return (categoryAliases[category] || []).some(alias => normalize(alias) === name);
+const name=normalize(value);
+return(categoryAliases[category]||[]).some(alias=>normalize(alias)===name);
 }
 
 function detectListingCategory(item){
-    const fields = [
-        item.category_slug,
-        item.main_category,
-        item.marketplace_category,
-        item.category,
-        item.listing_category,
-        item.listing_type,
-        item.property_category
-    ];
-
-    for(const field of fields){
-        for(const category of Object.keys(categoryAliases)){
-            if(categoryMatches(field,category)) return category;
-        }
-    }
-    return "";
+const fields=[item.category_slug,item.main_category,item.marketplace_category,item.category,item.listing_category,item.listing_type,item.property_category];
+for(const field of fields){
+for(const category of Object.keys(categoryAliases)){
+if(categoryMatches(field,category))return category;
+}
+}
+return "";
 }
 
-const menuToggle = $("menu-toggle");
-const mainNav = $("main-nav");
-const categoryCards = document.querySelectorAll(".market-category");
-const resultsTitle = $("market-results-title");
-const resultsSubtitle = $("market-results-subtitle");
-const resultsSection = $("market-results-section");
-const resultsCount = $("results-count");
-const searchInput = $("market-search");
-const searchButton = $("market-search-btn");
-const locationFilter = $("market-location");
-const subcategoryFilter = $("market-subcategory");
-const sortFilter = $("market-sort");
-const mapStatus = $("map-status");
-const locationButton = $("use-location-btn");
-const mapResetButton = $("map-reset-btn");
-const nearbySortButton = $("nearby-sort-btn");
-const clearFiltersButton = $("clear-filters-btn");
-const modalBackdrop = $("listing-modal-backdrop");
-const modalContent = $("modal-content");
+const menuToggle=$("menu-toggle");
+const mainNav=$("main-nav");
+const categoryCards=document.querySelectorAll(".market-category");
+const resultsTitle=$("market-results-title");
+const resultsSubtitle=$("market-results-subtitle");
+const resultsSection=$("market-results-section");
+const resultsCount=$("results-count");
+const searchInput=$("market-search");
+const searchButton=$("market-search-btn");
+const locationFilter=$("market-location");
+const subcategoryFilter=$("market-subcategory");
+const sortFilter=$("market-sort");
+const mapStatus=$("map-status");
+const locationButton=$("use-location-btn");
+const mapResetButton=$("map-reset-btn");
+const nearbySortButton=$("nearby-sort-btn");
+const clearFiltersButton=$("clear-filters-btn");
+const modalBackdrop=$("listing-modal-backdrop");
+const modalContent=$("modal-content");
 
-$("market-year").textContent = new Date().getFullYear();
+$("market-year").textContent=new Date().getFullYear();
 
-const categories = {
-    property:{
-        title:"Properties",
-        subtitle:"Find your next space.",
-        options:["Houses","Apartments","Bedsitters","Single Rooms","Land","Commercial Spaces","For Rent","For Sale"]
-    },
-    "buy-sell":{
-        title:"Buy & Sell",
-        subtitle:"Shop available items.",
-        options:["Electronics","Phones","Fashion","Home & Living","Furniture","Other Products"]
-    },
-    services:{
-        title:"Services",
-        subtitle:"Find trusted professionals.",
-        options:["Beauty & Personal Care","Repairs","Cleaning","Design","Professional Services","Other Services"]
-    },
-    hire:{
-        title:"Hire",
-        subtitle:"Find items to hire.",
-        options:["Tools","Construction Equipment","Electronics","Event Equipment","Vehicles","Other Items"]
-    },
-    taskers:{
-        title:"Taskers",
-        subtitle:"Get help with everyday tasks.",
-        options:["Errands","Deliveries","Cleaning","Moving","Shopping Assistance","Other Tasks"]
-    }
+const categories={
+property:{title:"Properties",subtitle:"Find your next space.",options:["Houses","Apartments","Bedsitters","Single Rooms","Land","Commercial Spaces","For Rent","For Sale"]},
+"buy-sell":{title:"Buy & Sell",subtitle:"Shop available items.",options:["Electronics","Phones","Fashion","Home & Living","Furniture","Other Products"]},
+services:{title:"Services",subtitle:"Find trusted professionals.",options:["Beauty & Personal Care","Repairs","Cleaning","Design","Professional Services","Other Services"]},
+hire:{title:"Hire",subtitle:"Find items to hire.",options:["Tools","Construction Equipment","Electronics","Event Equipment","Vehicles","Other Items"]},
+taskers:{title:"Taskers",subtitle:"Get help with everyday tasks.",options:["Errands","Deliveries","Cleaning","Moving","Shopping Assistance","Other Tasks"]}
 };
 
-let selectedCategory = "property";
-let marketplaceListings = [];
-let propertyListings = [];
-let searchTerm = "";
-let userCoords = null;
-let sortNearby = false;
-let map = null;
-let markerLayer = null;
+let selectedCategory="property";
+let marketplaceListings=[];
+let propertyListings=[];
+let searchTerm="";
+let userCoords=null;
+let sortNearby=false;
+let map=null;
+let markerLayer=null;
 
-const baseMapCenter = [-1.286389,36.817223];
-const baseMapZoom = 7;
+const baseMapCenter=[-1.286389,36.817223];
+const baseMapZoom=7;
 
-/*
- * DATABASE FETCH
- *
- * Public read policies control which listings can be retrieved.
- */
+/* DATABASE FETCH */
 
 async function fetchApprovedTable(tableName){
-    const endpoint = new URL(`${SUPABASE_URL}/rest/v1/${tableName}`);
-    endpoint.searchParams.set("select","*");
+const endpoint=new URL(`${SUPABASE_URL}/rest/v1/${tableName}`);
+endpoint.searchParams.set("select","*");
 
-    try{
-        const response = await fetch(endpoint.toString(),{
-            method:"GET",
-            headers:{
-                "apikey":SUPABASE_ANON_KEY,
-                "Accept":"application/json"
-            },
-            cache:"no-store"
-        });
+try{
+const response=await fetch(endpoint.toString(),{
+method:"GET",
+headers:{"apikey":SUPABASE_ANON_KEY,"Accept":"application/json"},
+cache:"no-store"
+});
 
-        const responseText = await response.text();
-        let responseData = null;
+const responseText=await response.text();
+let responseData=null;
+try{responseData=responseText?JSON.parse(responseText):[];}catch(_){responseData=null;}
 
-        try{
-            responseData = responseText ? JSON.parse(responseText) : [];
-        }catch(_){
-            responseData = null;
-        }
+if(!response.ok){
+const error={
+table:tableName,status:response.status,
+message:responseData?.message||responseData?.msg||responseData?.error||responseText||`HTTP ${response.status}`,
+details:responseData?.details||"",hint:responseData?.hint||"",code:responseData?.code||""
+};
+console.error("TROVIA database request failed:",error);
+return{data:[],error};
+}
 
-        if(!response.ok){
-            const error = {
-                table:tableName,
-                status:response.status,
-                message:responseData?.message ||
-                        responseData?.msg ||
-                        responseData?.error ||
-                        responseText ||
-                        `HTTP ${response.status}`,
-                details:responseData?.details || "",
-                hint:responseData?.hint || "",
-                code:responseData?.code || ""
-            };
+if(!Array.isArray(responseData)){
+const error={table:tableName,status:response.status,message:"The database returned an unexpected response instead of a list."};
+console.error("TROVIA response format error:",error);
+return{data:[],error};
+}
 
-            console.error("TROVIA database request failed:",error);
-            return {data:[],error};
-        }
+return{data:responseData,error:null};
 
-        if(!Array.isArray(responseData)){
-            const error = {
-                table:tableName,
-                status:response.status,
-                message:"The database returned an unexpected response instead of a list."
-            };
-
-            console.error("TROVIA response format error:",error);
-            return {data:[],error};
-        }
-
-        return {data:responseData,error:null};
-
-    }catch(error){
-        const requestError = {
-            table:tableName,
-            message:error.message || "Network request failed."
-        };
-
-        console.error("TROVIA network error:",requestError);
-        return {data:[],error:requestError};
-    }
+}catch(error){
+const requestError={table:tableName,message:error.message||"Network request failed."};
+console.error("TROVIA network error:",requestError);
+return{data:[],error:requestError};
+}
 }
 
 /* CATEGORY AND URL */
 
 function getRequestedCategory(){
-    const requested = new URLSearchParams(window.location.search).get("category");
-    if(!requested) return "property";
-
-    const normalized = normalize(requested).replace(/\s/g,"-");
-    return categories[normalized] ? normalized : "property";
+const requested=new URLSearchParams(window.location.search).get("category");
+if(!requested)return "property";
+const normalized=normalize(requested).replace(/\s/g,"-");
+return categories[normalized]?normalized:"property";
 }
 
 function updateCategoryURL(category){
-    const url = new URL(window.location.href);
-    url.searchParams.set("category",category);
-    window.history.replaceState({category},"",url.pathname + url.search + url.hash);
+const url=new URL(window.location.href);
+url.searchParams.set("category",category);
+window.history.replaceState({category},"",url.pathname+url.search+url.hash);
 }
 
 function isPropertyListing(item){
-    return propertyListings.some(property => String(property.id) === String(item.id));
+return propertyListings.some(property=>String(property.id)===String(item.id));
 }
 
 function listingCategory(item){
-    if(isPropertyListing(item)) return "property";
-    return detectListingCategory(item) ||
-        item.category_slug ||
-        item.category ||
-        item.listing_type ||
-        item.property_category ||
-        "Marketplace listing";
+if(isPropertyListing(item))return "property";
+return detectListingCategory(item)||item.category_slug||item.category||item.listing_type||item.property_category||"Marketplace listing";
 }
 
 /* IMAGES AND STORAGE */
 
-const fallbackPhotos = {
-    property:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85",
-    "buy-sell":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
-    services:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
-    hire:"https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=85",
-    taskers:"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85"
+const fallbackPhotos={
+property:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85",
+"buy-sell":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
+services:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
+hire:"https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=85",
+taskers:"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85"
 };
 
 function getPhotoPaths(item,isProperty){
-    let paths = [];
+let paths=[];
 
-    if(isProperty){
-        if(Array.isArray(item.photo_urls)) paths = paths.concat(item.photo_urls);
-
-        if(typeof item.photo_urls === "string" && item.photo_urls.trim()){
-            try{
-                const parsed = JSON.parse(item.photo_urls);
-                if(Array.isArray(parsed)) paths = paths.concat(parsed);
-                else paths.push(item.photo_urls);
-            }catch(_){
-                paths.push(item.photo_urls);
-            }
-        }
-
-        if(item.photo_url) paths.unshift(item.photo_url);
-
-    }else{
-        if(Array.isArray(item.photos)) paths = paths.concat(item.photos);
-
-        else if(typeof item.photos === "string" && item.photos.trim()){
-            try{
-                const parsed = JSON.parse(item.photos);
-                paths = Array.isArray(parsed) ? parsed : [item.photos];
-            }catch(_){
-                paths = [item.photos];
-            }
-        }
-
-        if(item.photo_url) paths.unshift(item.photo_url);
-        if(item.image_url) paths.unshift(item.image_url);
-    }
-
-    return [...new Set(paths.filter(path => typeof path === "string" && path.trim()))];
+if(isProperty){
+if(Array.isArray(item.photo_urls))paths=paths.concat(item.photo_urls);
+if(typeof item.photo_urls==="string"&&item.photo_urls.trim()){
+try{
+const parsed=JSON.parse(item.photo_urls);
+if(Array.isArray(parsed))paths=paths.concat(parsed);
+else paths.push(item.photo_urls);
+}catch(_){paths.push(item.photo_urls);}
+}
+if(item.photo_url)paths.unshift(item.photo_url);
+}else{
+if(Array.isArray(item.photos))paths=paths.concat(item.photos);
+else if(typeof item.photos==="string"&&item.photos.trim()){
+try{
+const parsed=JSON.parse(item.photos);
+paths=Array.isArray(parsed)?parsed:[item.photos];
+}catch(_){paths=[item.photos];}
+}
+if(item.photo_url)paths.unshift(item.photo_url);
+if(item.image_url)paths.unshift(item.image_url);
+}
+return[...new Set(paths.filter(path=>typeof path==="string"&&path.trim()))];
 }
 
 function resolvePhoto(path,isProperty){
-    if(!path) return "";
-    if(/^https?:\/\//i.test(path)) return path;
-
-    const clean = String(path).replace(/^\/+/,"");
-    const buckets = isProperty
-        ? ["Property-photos","Property -photos","property-photos","Property Photos","marketplace-photos"]
-        : ["marketplace-photos","Property-photos","Property -photos","property-photos","Property Photos"];
-
-    const encodedPath = clean.split("/").map(encodeURIComponent).join("/");
-
-    return `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(buckets[0])}/${encodedPath}`;
+if(!path)return "";
+if(/^https?:\/\//i.test(path))return path;
+const clean=String(path).replace(/^\/+/,"");
+const buckets=isProperty?
+["Property-photos","Property -photos","property-photos","Property Photos","marketplace-photos"]:
+["marketplace-photos","Property-photos","Property -photos","property-photos","Property Photos"];
+const encodedPath=clean.split("/").map(encodeURIComponent).join("/");
+return `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(buckets[0])}/${encodedPath}`;
 }
 
 function getPhoto(item,isProperty){
-    for(const path of getPhotoPaths(item,isProperty)){
-        const url = resolvePhoto(path,isProperty);
-        if(url) return url;
-    }
-    return "";
+for(const path of getPhotoPaths(item,isProperty)){
+const url=resolvePhoto(path,isProperty);
+if(url)return url;
+}
+return "";
 }
 
 function getFallbackPhoto(item){
-    const category = detectListingCategory(item);
-    return fallbackPhotos[category] || fallbackPhotos[selectedCategory] || fallbackPhotos.property;
+const category=detectListingCategory(item);
+return fallbackPhotos[category]||fallbackPhotos[selectedCategory]||fallbackPhotos.property;
 }
 
 /* LOCATION AND DISTANCE */
 
 function getCoordinates(item){
-    const lat = Number(item.latitude ?? item.lat);
-    const lng = Number(item.longitude ?? item.lng ?? item.long);
-
-    if(
-        Number.isFinite(lat) &&
-        Number.isFinite(lng) &&
-        lat >= -90 && lat <= 90 &&
-        lng >= -180 && lng <= 180 &&
-        (lat !== 0 || lng !== 0)
-    ){
-        return [lat,lng];
-    }
-    return null;
+const lat=Number(item.latitude??item.lat);
+const lng=Number(item.longitude??item.lng??item.long);
+if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&(lat!==0||lng!==0))return[lat,lng];
+return null;
 }
 
 function getPublicCoordinates(item){
-    const coords = getCoordinates(item);
-    if(!coords) return null;
-
-    if(isPropertyListing(item)){
-        return [
-            Math.round(coords[0] * 100) / 100,
-            Math.round(coords[1] * 100) / 100
-        ];
-    }
-
-    return coords;
+const coords=getCoordinates(item);
+if(!coords)return null;
+if(isPropertyListing(item))return[Math.round(coords[0]*100)/100,Math.round(coords[1]*100)/100];
+return coords;
 }
 
 function distanceKm(a,b){
-    const toRad = d => d * Math.PI / 180;
-    const [lat1,lon1] = a;
-    const [lat2,lon2] = b;
-    const dLat = toRad(lat2-lat1);
-    const dLon = toRad(lon2-lon1);
-
-    const value =
-        Math.sin(dLat/2)**2 +
-        Math.cos(toRad(lat1)) *
-        Math.cos(toRad(lat2)) *
-        Math.sin(dLon/2)**2;
-
-    return 6371 * 2 * Math.atan2(Math.sqrt(value),Math.sqrt(1-value));
+const toRad=d=>d*Math.PI/180;
+const[lat1,lon1]=a;
+const[lat2,lon2]=b;
+const dLat=toRad(lat2-lat1);
+const dLon=toRad(lon2-lon1);
+const value=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+return 6371*2*Math.atan2(Math.sqrt(value),Math.sqrt(1-value));
 }
 
 /* MAP */
 
 function setupMap(){
-    if(!window.L){
-        mapStatus.textContent = "Map unavailable. Listings are still below.";
-        $("plug-market-map").style.display = "none";
-        return;
-    }
-
-    map = L.map("plug-market-map").setView(baseMapCenter,baseMapZoom);
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-        maxZoom:19,
-        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-
-    markerLayer = L.layerGroup().addTo(map);
+if(!window.L){
+mapStatus.textContent="Map unavailable. Listings are still below.";
+$("plug-market-map").style.display="none";
+return;
+}
+map=L.map("plug-market-map").setView(baseMapCenter,baseMapZoom);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+maxZoom:19,
+attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+markerLayer=L.layerGroup().addTo(map);
 }
 
 function updateMap(items){
-    if(!map || !markerLayer) return;
+if(!map||!markerLayer)return;
+markerLayer.clearLayers();
+let markerCount=0;
 
-    markerLayer.clearLayers();
-    let markerCount = 0;
+items.forEach(item=>{
+const coords=getPublicCoordinates(item);
+if(!coords)return;
+const title=escapeHTML(item.title||"Marketplace listing");
+const price=escapeHTML(formatPrice(item));
+L.marker(coords).bindPopup(`<div class="map-popup-title">${title}</div><div class="map-popup-price">${price}</div>`).addTo(markerLayer);
+markerCount++;
+});
 
-    items.forEach(item => {
-        const coords = getPublicCoordinates(item);
-        if(!coords) return;
-
-        const title = escapeHTML(item.title || "Marketplace listing");
-        const price = escapeHTML(formatPrice(item));
-
-        L.marker(coords)
-            .bindPopup(`<div class="map-popup-title">${title}</div><div class="map-popup-price">${price}</div>`)
-            .addTo(markerLayer);
-
-        markerCount++;
-    });
-
-    if(markerCount === 0){
-        mapStatus.textContent = "No mapped listings in this category yet.";
-    }else if(userCoords){
-        mapStatus.textContent = `${markerCount} listing${markerCount===1?"":"s"} shown on the map.`;
-    }else{
-        mapStatus.textContent = `${markerCount} mapped listing${markerCount===1?"":"s"}.`;
-    }
+if(markerCount===0)mapStatus.textContent="No mapped listings in this category yet.";
+else if(userCoords)mapStatus.textContent=`${markerCount} listing${markerCount===1?"":"s"} shown on the map.`;
+else mapStatus.textContent=`${markerCount} mapped listing${markerCount===1?"":"s"}.`;
 }
 
 /* CATEGORY SELECTION */
 
 function setCategory(category,changeURL=true){
-    if(!categories[category]) return;
+if(!categories[category])return;
+selectedCategory=category;
+if(changeURL)updateCategoryURL(category);
 
-    selectedCategory = category;
+categoryCards.forEach(card=>{
+const active=card.dataset.category===category;
+card.classList.toggle("active",active);
+card.setAttribute("aria-pressed",String(active));
+});
 
-    if(changeURL) updateCategoryURL(category);
+resultsTitle.textContent=categories[category].title;
+resultsSubtitle.textContent=categories[category].subtitle;
 
-    categoryCards.forEach(card => {
-        const active = card.dataset.category === category;
-        card.classList.toggle("active",active);
-        card.setAttribute("aria-pressed",String(active));
-    });
+subcategoryFilter.innerHTML='<option value="">All categories</option>'+
+categories[category].options.map(option=>`<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`).join("");
 
-    resultsTitle.textContent = categories[category].title;
-    resultsSubtitle.textContent = categories[category].subtitle;
-
-    subcategoryFilter.innerHTML =
-        '<option value="">All categories</option>' +
-        categories[category].options.map(option =>
-            `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`
-        ).join("");
-
-    searchInput.value = "";
-    searchTerm = "";
-    locationFilter.value = "";
-    subcategoryFilter.value = "";
-    sortFilter.value = "newest";
-    sortNearby = false;
-    nearbySortButton.textContent = "Sort nearest first";
-
-    renderListings();
+searchInput.value="";
+searchTerm="";
+locationFilter.value="";
+subcategoryFilter.value="";
+sortFilter.value="newest";
+sortNearby=false;
+nearbySortButton.textContent="Sort nearest first";
+renderListings();
 }
 
 /* LISTING FILTERING */
 
 function allListingsForCategory(){
-    if(selectedCategory === "property"){
-        const marketplaceProperties = marketplaceListings.filter(
-            item => detectListingCategory(item) === "property"
-        );
-
-        const uniqueMarketplaceProperties = marketplaceProperties.filter(
-            item => !propertyListings.some(
-                property => String(property.id) === String(item.id)
-            )
-        );
-
-        return [...propertyListings,...uniqueMarketplaceProperties];
-    }
-
-    return marketplaceListings.filter(
-        item => detectListingCategory(item) === selectedCategory
-    );
+if(selectedCategory==="property"){
+const marketplaceProperties=marketplaceListings.filter(item=>detectListingCategory(item)==="property");
+const uniqueMarketplaceProperties=marketplaceProperties.filter(item=>!propertyListings.some(property=>String(property.id)===String(item.id)));
+return[...propertyListings,...uniqueMarketplaceProperties];
+}
+return marketplaceListings.filter(item=>detectListingCategory(item)===selectedCategory);
 }
 
 function listingSearchText(item){
-    return normalize([
-        item.title,
-        item.description,
-        item.location,
-        item.category_slug,
-        item.main_category,
-        item.marketplace_category,
-        item.category,
-        item.house_type,
-        item.property_category,
-        item.listing_type,
-        item.price_type
-    ].join(" "));
+return normalize([
+item.title,item.description,item.location,item.category_slug,item.main_category,
+item.marketplace_category,item.category,item.house_type,item.property_category,
+item.listing_type,item.price_type
+].join(" "));
 }
 
 function locationMatches(item,selected){
-    if(!selected) return true;
-
-    const location = normalize(item.location);
-
-    if(selected === "other"){
-        return !["nairobi","kiambu","ruiru","kahawa","thika","meru"]
-            .some(place => location.includes(place));
-    }
-
-    return location.includes(normalize(selected));
+if(!selected)return true;
+const location=normalize(item.location);
+if(selected==="other")return!["nairobi","kiambu","ruiru","kahawa","thika","meru"].some(place=>location.includes(place));
+return location.includes(normalize(selected));
 }
 
 function subcategoryMatches(item,selected){
-    if(!selected) return true;
-    return listingSearchText(item).includes(normalize(selected));
+if(!selected)return true;
+return listingSearchText(item).includes(normalize(selected));
 }
 
 function sortListings(items){
-    const sortValue = sortFilter.value;
-
-    if(sortValue === "price-low"){
-        return items.sort((a,b) => {
-            const pa = numericPrice(a);
-            const pb = numericPrice(b);
-            if(pa === null) return 1;
-            if(pb === null) return -1;
-            return pa-pb;
-        });
-    }
-
-    if(sortValue === "price-high"){
-        return items.sort((a,b) => {
-            const pa = numericPrice(a);
-            const pb = numericPrice(b);
-            if(pa === null) return 1;
-            if(pb === null) return -1;
-            return pb-pa;
-        });
-    }
-
-    return items.sort(
-        (a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
-    );
+const sortValue=sortFilter.value;
+if(sortValue==="price-low"){
+return items.sort((a,b)=>{
+const pa=numericPrice(a),pb=numericPrice(b);
+if(pa===null)return 1;
+if(pb===null)return -1;
+return pa-pb;
+});
+}
+if(sortValue==="price-high"){
+return items.sort((a,b)=>{
+const pa=numericPrice(a),pb=numericPrice(b);
+if(pa===null)return 1;
+if(pb===null)return -1;
+return pb-pa;
+});
+}
+return items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
 }
 
 /* RENDER LISTINGS */
 
 function renderListings(){
-    let items = allListingsForCategory();
+let items=allListingsForCategory();
 
-    items = items.filter(item => {
-        const matchesSearch = !searchTerm ||
-            listingSearchText(item).includes(normalize(searchTerm));
+items=items.filter(item=>{
+const matchesSearch=!searchTerm||listingSearchText(item).includes(normalize(searchTerm));
+return matchesSearch&&locationMatches(item,locationFilter.value)&&subcategoryMatches(item,subcategoryFilter.value);
+});
 
-        return matchesSearch &&
-            locationMatches(item,locationFilter.value) &&
-            subcategoryMatches(item,subcategoryFilter.value);
-    });
-
-    if(userCoords){
-        items = items.map(item => {
-            const coords = getPublicCoordinates(item);
-            return {
-                ...item,
-                _distance:coords ? distanceKm(userCoords,coords) : null
-            };
-        });
-    }
-
-    if(sortNearby && userCoords){
-        items.sort((a,b) => {
-            if(a._distance === null) return 1;
-            if(b._distance === null) return -1;
-            return a._distance-b._distance;
-        });
-    }else{
-        items = sortListings(items);
-    }
-
-    resultsCount.textContent =
-        `${items.length} listing${items.length===1?"":"s"} found`;
-
-    updateMap(items);
-
-    if(items.length === 0){
-        resultsContainer.innerHTML = emptyState(
-            `No ${categories[selectedCategory].title.toLowerCase()} found`,
-            "Try another search or change your filters. Check back later for new listings."
-        );
-        return;
-    }
-
-    resultsContainer.innerHTML = `
-        <div class="market-listing-grid">
-            ${items.map((item,index) => {
-                const isProperty = isPropertyListing(item);
-                const photo = getPhoto(item,isProperty) || getFallbackPhoto(item);
-                const title = escapeHTML(item.title || "Untitled listing");
-                const location = escapeHTML(item.location || "Location not provided");
-                const category = escapeHTML(categoryLabel(listingCategory(item)));
-                const price = escapeHTML(formatPrice(item));
-                const description = escapeHTML(
-                    item.description || "Contact the listing owner for more information."
-                );
-                const fallback = escapeHTML(getFallbackPhoto(item));
-
-                const distance =
-                    item._distance === null || item._distance === undefined
-                    ? ""
-                    : `<div class="distance-label">${item._distance.toFixed(1)} km away</div>`;
-
-                return `
-                    <article class="listing-card">
-                        <img class="listing-image"
-                            src="${escapeHTML(photo)}"
-                            alt="${title}"
-                            loading="lazy"
-                            onerror="this.onerror=null;this.src='${fallback}'">
-
-                        <div class="listing-content">
-                            <div class="listing-category">${category}</div>
-                            <h3>${title}</h3>
-                            <div class="listing-location">📍 ${location}</div>
-                            ${distance}
-                            <div class="listing-price">${price}</div>
-                            <p class="listing-description">
-                                ${description.length>95 ? description.slice(0,95)+"…" : description}
-                            </p>
-                        </div>
-
-                        <div class="listing-footer">
-                            <button class="details-button" type="button" data-listing-index="${index}">
-                                View details →
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join("")}
-        </div>
-    `;
-
-    const visibleItems = items;
-
-    resultsContainer.querySelectorAll(".details-button").forEach(button => {
-        button.addEventListener("click",() => {
-            openDetails(visibleItems[Number(button.dataset.listingIndex)]);
-        });
-    });
+if(userCoords){
+items=items.map(item=>{
+const coords=getPublicCoordinates(item);
+return{...item,_distance:coords?distanceKm(userCoords,coords):null};
+});
 }
 
-/* WHATSAPP CONTACT */
-
-function findContactNumber(item){
-    const fields = [
-        "whatsapp_number","whatsapp","phone_number","phone",
-        "contact_number","mobile_number","telephone","owner_phone",
-        "contact_phone","seller_phone","provider_phone"
-    ];
-
-    for(const field of fields){
-        const value = item[field];
-        if(value !== null && value !== undefined && String(value).trim()){
-            return String(value).trim();
-        }
-    }
-
-    return "";
+if(sortNearby&&userCoords){
+items.sort((a,b)=>{
+if(a._distance===null)return 1;
+if(b._distance===null)return -1;
+return a._distance-b._distance;
+});
+}else{
+items=sortListings(items);
 }
 
-function formatKenyanWhatsAppNumber(raw){
-    let number = String(raw || "").trim().replace(/[^\d+]/g,"");
+resultsCount.textContent=`${items.length} listing${items.length===1?"":"s"} found`;
+updateMap(items);
 
-    if(number.startsWith("+")) number = number.slice(1);
-    if(number.startsWith("0")) number = "254" + number.slice(1);
-    if(number.startsWith("7") || number.startsWith("1")) number = "254" + number;
-
-    if(!/^254\d{9}$/.test(number)) return "";
-    return number;
+if(items.length===0){
+resultsContainer.innerHTML=emptyState(
+`No ${categories[selectedCategory].title.toLowerCase()} found`,
+"Try another search or change your filters. Check back later for new listings."
+);
+return;
 }
+
+resultsContainer.innerHTML=`
+<div class="market-listing-grid">
+${items.map((item,index)=>{
+const isProperty=isPropertyListing(item);
+const photo=getPhoto(item,isProperty)||getFallbackPhoto(item);
+const title=escapeHTML(item.title||"Untitled listing");
+const location=escapeHTML(item.location||"Location not provided");
+const category=escapeHTML(categoryLabel(listingCategory(item)));
+const price=escapeHTML(formatPrice(item));
+const description=escapeHTML(item.description||"Contact TROVIA for more information.");
+const fallback=escapeHTML(getFallbackPhoto(item));
+const distance=item._distance===null||item._distance===undefined?"":`<div class="distance-label">${item._distance.toFixed(1)} km away</div>`;
+
+return`
+<article class="listing-card">
+<img class="listing-image" src="${escapeHTML(photo)}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
+<div class="listing-content">
+<div class="listing-category">${category}</div>
+<h3>${title}</h3>
+<div class="listing-location">📍 ${location}</div>
+${distance}
+<div class="listing-price">${price}</div>
+<p class="listing-description">${description.length>95?description.slice(0,95)+"…":description}</p>
+</div>
+<div class="listing-footer">
+<button class="details-button" type="button" data-listing-index="${index}">View details →</button>
+</div>
+</article>`;
+}).join("")}
+</div>`;
+
+const visibleItems=items;
+resultsContainer.querySelectorAll(".details-button").forEach(button=>{
+button.addEventListener("click",()=>{
+openDetails(visibleItems[Number(button.dataset.listingIndex)]);
+});
+});
+}
+
+/* CENTRAL TROVIA WHATSAPP CONTACT */
 
 function createWhatsAppLink(item){
-    const number = formatKenyanWhatsAppNumber(findContactNumber(item));
-    if(!number) return "";
-
-    const title = item.title || "a listing on TROVIA";
-    const message = `Hello, I found "${title}" on TROVIA and I'm interested. Is it still available?`;
-
-    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+const title=item.title||"a listing on TROVIA";
+const category=categoryLabel(listingCategory(item));
+const message=`Hello TROVIA, I found "${title}" in ${category} on your marketplace. I am interested and would like more information. Please assist me.`;
+return`https://wa.me/${TROVIA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 /* CUSTOMER INQUIRY SUBMISSION */
 
 async function submitCustomerInquiry(item,form){
-    const feedback = $("inquiry-feedback");
-    const submitButton = $("inquiry-submit-button");
+const feedback=$("inquiry-feedback");
+const submitButton=$("inquiry-submit-button");
+const name=$("inquiry-name").value.trim();
+const phone=$("inquiry-phone").value.trim();
+const message=$("inquiry-message").value.trim();
 
-    const name = $("inquiry-name").value.trim();
-    const phone = $("inquiry-phone").value.trim();
-    const message = $("inquiry-message").value.trim();
+feedback.className="inquiry-feedback";
+feedback.textContent="";
 
-    feedback.className = "inquiry-feedback";
-    feedback.textContent = "";
-
-    if(name.length < 2){
-        feedback.className = "inquiry-feedback error";
-        feedback.textContent = "Please enter your full name.";
-        $("inquiry-name").focus();
-        return;
-    }
-
-    const phoneDigits = phone.replace(/\D/g,"");
-
-    if(phoneDigits.length < 9 || phoneDigits.length > 15){
-        feedback.className = "inquiry-feedback error";
-        feedback.textContent = "Please enter a valid phone number.";
-        $("inquiry-phone").focus();
-        return;
-    }
-
-    if(message.length < 5){
-        feedback.className = "inquiry-feedback error";
-        feedback.textContent = "Please enter a message of at least 5 characters.";
-        $("inquiry-message").focus();
-        return;
-    }
-
-    const propertyListing = isPropertyListing(item);
-
-    /*
-     * marketplace_inquiries.listing_id references
-     * marketplace_listings.id.
-     *
-     * Property records are stored in the separate properties table.
-     * We therefore do not put a properties.id into this foreign key.
-     */
-
-    const inquiryMessage = propertyListing
-        ? `Property inquiry: ${item.title || "Untitled property"}\nLocation: ${item.location || "Not provided"}\n\nCustomer message: ${message}`
-        : message;
-
-    const inquiryData = {
-        listing_id:propertyListing ? null : item.id,
-        customer_name:name,
-        customer_phone:phone,
-        message:inquiryMessage,
-        status:"new"
-    };
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending inquiry...";
-
-    try{
-        const response = await fetch(
-            `${SUPABASE_URL}/rest/v1/marketplace_inquiries`,
-            {
-                method:"POST",
-                headers:{
-                    "apikey":SUPABASE_ANON_KEY,
-                    "Authorization":`Bearer ${SUPABASE_ANON_KEY}`,
-                    "Content-Type":"application/json",
-                    "Accept":"application/json",
-                    "Prefer":"return=minimal"
-                },
-                body:JSON.stringify(inquiryData)
-            }
-        );
-
-        if(!response.ok){
-            const responseText = await response.text();
-            let errorMessage = responseText;
-
-            try{
-                const errorData = JSON.parse(responseText);
-                errorMessage =
-                    errorData.message ||
-                    errorData.details ||
-                    errorData.hint ||
-                    responseText;
-            }catch(_){}
-
-            throw new Error(
-                errorMessage || `Database request failed (${response.status}).`
-            );
-        }
-
-        feedback.className = "inquiry-feedback success";
-        feedback.textContent =
-            "Your inquiry has been submitted successfully! Thank you for contacting TROVIA. Our team can now follow up on your request.";
-
-        form.reset();
-
-        submitButton.textContent = "Inquiry Sent ✓";
-
-    }catch(error){
-        console.error("TROVIA inquiry submission failed:",error);
-
-        feedback.className = "inquiry-feedback error";
-        feedback.textContent =
-            "We could not submit your inquiry. " +
-            (error.message || "Please try again.");
-
-        submitButton.disabled = false;
-        submitButton.textContent = "Try Again";
-    }
+if(name.length<2){
+feedback.className="inquiry-feedback error";
+feedback.textContent="Please enter your full name.";
+$("inquiry-name").focus();
+return;
 }
 
-/* DETAILS MODAL */
+const phoneDigits=phone.replace(/\D/g,"");
+if(phoneDigits.length<9||phoneDigits.length>15){
+feedback.className="inquiry-feedback error";
+feedback.textContent="Please enter a valid phone number.";
+$("inquiry-phone").focus();
+return;
+}
+
+if(message.length<5){
+feedback.className="inquiry-feedback error";
+feedback.textContent="Please enter a message of at least 5 characters.";
+$("inquiry-message").focus();
+return;
+}
+
+const propertyListing=isPropertyListing(item);
+const inquiryMessage=propertyListing?
+`Property inquiry: ${item.title||"Untitled property"}\nLocation: ${item.location||"Not provided"}\n\nCustomer message: ${message}`:message;
+
+const inquiryData={
+listing_id:propertyListing?null:item.id,
+customer_name:name,
+customer_phone:phone,
+message:inquiryMessage,
+status:"new"
+};
+
+submitButton.disabled=true;
+submitButton.textContent="Sending inquiry...";
+
+try{
+const response=await fetch(`${SUPABASE_URL}/rest/v1/marketplace_inquiries`,{
+method:"POST",
+headers:{
+"apikey":SUPABASE_ANON_KEY,
+"Authorization":`Bearer ${SUPABASE_ANON_KEY}`,
+"Content-Type":"application/json",
+"Accept":"application/json",
+"Prefer":"return=minimal"
+},
+body:JSON.stringify(inquiryData)
+});
+
+if(!response.ok){
+const responseText=await response.text();
+let errorMessage=responseText;
+try{
+const errorData=JSON.parse(responseText);
+errorMessage=errorData.message||errorData.details||errorData.hint||responseText;
+}catch(_){}
+throw new Error(errorMessage||`Database request failed (${response.status}).`);
+}
+
+feedback.className="inquiry-feedback success";
+feedback.textContent="Your inquiry has been submitted successfully! Thank you for contacting TROVIA. Our team can now follow up on your request.";
+form.reset();
+submitButton.textContent="Inquiry Sent ✓";
+
+}catch(error){
+console.error("TROVIA inquiry submission failed:",error);
+feedback.className="inquiry-feedback error";
+feedback.textContent="We could not submit your inquiry. "+(error.message||"Please try again.");
+submitButton.disabled=false;
+submitButton.textContent="Try Again";
+}
+}
+
+/* LISTING DETAILS MODAL */
 
 function openDetails(item){
-    if(!item) return;
+if(!item)return;
 
-    const isProperty = isPropertyListing(item);
-    const photo = getPhoto(item,isProperty) || getFallbackPhoto(item);
-    const fallback = escapeHTML(getFallbackPhoto(item));
-    const whatsappLink = createWhatsAppLink(item);
+const isProperty=isPropertyListing(item);
+const photo=getPhoto(item,isProperty)||getFallbackPhoto(item);
+const fallback=escapeHTML(getFallbackPhoto(item));
+const whatsappLink=createWhatsAppLink(item);
 
-    const contactSection = whatsappLink ? `
-        <div class="modal-contact">
-            <h3>Interested in this listing?</h3>
-            <p>Contact the advertiser directly on WhatsApp.</p>
-            <a class="whatsapp-button"
-                href="${escapeHTML(whatsappLink)}"
-                target="_blank"
-                rel="noopener noreferrer">
-                <span aria-hidden="true">◉</span> Chat on WhatsApp
-            </a>
-            <div class="modal-disclaimer">
-                Always verify the item, service or property details before making payment.
-            </div>
-        </div>
-    ` : `
-        <div class="modal-contact">
-            <h3>Interested in this listing?</h3>
-            <div class="contact-unavailable">
-                The advertiser has not provided a contact number for this listing yet.
-                You can still send an inquiry using the form below.
-            </div>
-        </div>
-    `;
+const contactSection=`
+<div class="modal-contact">
+<h3>Interested in this listing?</h3>
+<p>Contact the TROVIA team directly on WhatsApp for assistance.</p>
+<a class="whatsapp-button"
+href="${escapeHTML(whatsappLink)}"
+target="_blank"
+rel="noopener noreferrer">
+<span aria-hidden="true">◉</span> Chat with TROVIA on WhatsApp
+</a>
+<div class="modal-disclaimer">
+You will be connected to TROVIA's central customer contact.
+Always verify listing details before making payment.
+</div>
+</div>`;
 
-    modalContent.innerHTML = `
-        <div class="modal-category">
-            ${escapeHTML(categoryLabel(listingCategory(item)))}
-        </div>
+modalContent.innerHTML=`
+<div class="modal-category">${escapeHTML(categoryLabel(listingCategory(item)))}</div>
+<h2 id="modal-title">${escapeHTML(item.title||"Untitled listing")}</h2>
+<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title||"Listing photo")}" onerror="this.onerror=null;this.src='${fallback}'">
+<div class="modal-price">${escapeHTML(formatPrice(item))}</div>
+<div class="modal-location">📍 ${escapeHTML(item.location||"Location not provided")}</div>
+<p class="modal-description">${escapeHTML(item.description||"No additional description provided.")}</p>
 
-        <h2 id="modal-title">${escapeHTML(item.title || "Untitled listing")}</h2>
+${contactSection}
 
-        <img src="${escapeHTML(photo)}"
-            alt="${escapeHTML(item.title || "Listing photo")}"
-            onerror="this.onerror=null;this.src='${fallback}'">
+<form class="inquiry-form" id="customer-inquiry-form">
+<h3>Make an Inquiry</h3>
+<p class="inquiry-intro">Interested in this listing? Send us your details and message.</p>
 
-        <div class="modal-price">${escapeHTML(formatPrice(item))}</div>
+<label for="inquiry-name">Your full name</label>
+<input type="text" id="inquiry-name" name="customer_name" maxlength="100" placeholder="Enter your full name" autocomplete="name" required>
 
-        <div class="modal-location">
-            📍 ${escapeHTML(item.location || "Location not provided")}
-        </div>
+<label for="inquiry-phone">Phone number</label>
+<input type="tel" id="inquiry-phone" name="customer_phone" maxlength="20" placeholder="e.g. 0712345678" autocomplete="tel" required>
 
-        <p class="modal-description">
-            ${escapeHTML(item.description || "No additional description provided.")}
-        </p>
+<label for="inquiry-message">Your message</label>
+<textarea id="inquiry-message" name="message" maxlength="2000" placeholder="Hello, I'm interested in this listing. Please share more information." required></textarea>
 
-        ${contactSection}
+<button type="submit" class="inquiry-submit" id="inquiry-submit-button">Send Inquiry</button>
 
-        <form class="inquiry-form" id="customer-inquiry-form">
-            <h3>Make an Inquiry</h3>
-            <p class="inquiry-intro">
-                Interested in this listing? Send us your details and message.
-            </p>
+<div id="inquiry-feedback" class="inquiry-feedback" role="status" aria-live="polite"></div>
+</form>`;
 
-            <label for="inquiry-name">Your full name</label>
-            <input
-                type="text"
-                id="inquiry-name"
-                name="customer_name"
-                maxlength="100"
-                placeholder="Enter your full name"
-                autocomplete="name"
-                required>
+const inquiryForm=$("customer-inquiry-form");
+inquiryForm.addEventListener("submit",async function(event){
+event.preventDefault();
+await submitCustomerInquiry(item,inquiryForm);
+});
 
-            <label for="inquiry-phone">Phone number</label>
-            <input
-                type="tel"
-                id="inquiry-phone"
-                name="customer_phone"
-                maxlength="20"
-                placeholder="e.g. 0712345678"
-                autocomplete="tel"
-                required>
-
-            <label for="inquiry-message">Your message</label>
-            <textarea
-                id="inquiry-message"
-                name="message"
-                maxlength="2000"
-                placeholder="Hello, I'm interested in this listing. Please share more information."
-                required></textarea>
-
-            <button
-                type="submit"
-                class="inquiry-submit"
-                id="inquiry-submit-button">
-                Send Inquiry
-            </button>
-
-            <div
-                id="inquiry-feedback"
-                class="inquiry-feedback"
-                role="status"
-                aria-live="polite">
-            </div>
-        </form>
-    `;
-
-    const inquiryForm = $("customer-inquiry-form");
-
-    inquiryForm.addEventListener("submit",async function(event){
-        event.preventDefault();
-        await submitCustomerInquiry(item,inquiryForm);
-    });
-
-    modalBackdrop.classList.add("show");
-    document.body.classList.add("modal-open");
-    $("modal-close").focus();
+modalBackdrop.classList.add("show");
+document.body.classList.add("modal-open");
+$("modal-close").focus();
 }
 
 function closeDetails(){
-    modalBackdrop.classList.remove("show");
-    document.body.classList.remove("modal-open");
+modalBackdrop.classList.remove("show");
+document.body.classList.remove("modal-open");
 }
 
 /* LOAD LISTINGS FROM BOTH TABLES */
 
 async function loadListings(){
-    resultsContainer.innerHTML = emptyState(
-        "Loading listings...",
-        "Connecting to TROVIA."
-    );
-    resultsCount.textContent = "Connecting...";
+resultsContainer.innerHTML=emptyState("Loading listings...","Connecting to TROVIA.");
+resultsCount.textContent="Connecting...";
 
-    const [marketResult,propertyResult] = await Promise.all([
-        fetchApprovedTable("marketplace_listings"),
-        fetchApprovedTable("properties")
-    ]);
+const[marketResult,propertyResult]=await Promise.all([
+fetchApprovedTable("marketplace_listings"),
+fetchApprovedTable("properties")
+]);
 
-    marketplaceListings = marketResult.data || [];
-    propertyListings = propertyResult.data || [];
+marketplaceListings=marketResult.data||[];
+propertyListings=propertyResult.data||[];
 
-    console.info("TROVIA listing results:",{
-        marketplaceCount:marketplaceListings.length,
-        propertyCount:propertyListings.length,
-        marketplaceError:marketResult.error,
-        propertyError:propertyResult.error
-    });
+console.info("TROVIA listing results:",{
+marketplaceCount:marketplaceListings.length,
+propertyCount:propertyListings.length,
+marketplaceError:marketResult.error,
+propertyError:propertyResult.error
+});
 
-    if(marketResult.error && propertyResult.error){
-        const message =
-            "Marketplace table: " + marketResult.error.message +
-            " | Properties table: " + propertyResult.error.message;
+if(marketResult.error&&propertyResult.error){
+const message="Marketplace table: "+marketResult.error.message+" | Properties table: "+propertyResult.error.message;
+resultsContainer.innerHTML=emptyState("Database connection error",message);
+resultsCount.textContent="Listings unavailable";
+return;
+}
 
-        resultsContainer.innerHTML = emptyState(
-            "Database connection error",
-            message
-        );
+renderListings();
 
-        resultsCount.textContent = "Listings unavailable";
-        return;
-    }
-
-    renderListings();
-
-    if(marketResult.error || propertyResult.error){
-        const failedTable = marketResult.error
-            ? "Marketplace listings"
-            : "Properties";
-
-        resultsCount.textContent += ` — ${failedTable} could not be loaded`;
-    }
+if(marketResult.error||propertyResult.error){
+const failedTable=marketResult.error?"Marketplace listings":"Properties";
+resultsCount.textContent+=` — ${failedTable} could not be loaded`;
+}
 }
 
 /* USER LOCATION */
 
 function requestUserLocation(){
-    if(!navigator.geolocation){
-        mapStatus.textContent = "Location sharing is not supported by this browser.";
-        return;
-    }
+if(!navigator.geolocation){
+mapStatus.textContent="Location sharing is not supported by this browser.";
+return;
+}
 
-    mapStatus.textContent = "Requesting your location...";
-    locationButton.disabled = true;
+mapStatus.textContent="Requesting your location...";
+locationButton.disabled=true;
 
-    navigator.geolocation.getCurrentPosition(position => {
-        userCoords = [
-            position.coords.latitude,
-            position.coords.longitude
-        ];
+navigator.geolocation.getCurrentPosition(position=>{
+userCoords=[position.coords.latitude,position.coords.longitude];
+sortNearby=true;
+nearbySortButton.disabled=false;
+nearbySortButton.textContent="Nearest listings first ✓";
+if(map)map.setView(userCoords,12);
+mapStatus.textContent="Location active. Nearby listings are ready.";
+locationButton.disabled=false;
+renderListings();
 
-        sortNearby = true;
-        nearbySortButton.disabled = false;
-        nearbySortButton.textContent = "Nearest listings first ✓";
+},error=>{
+console.warn("Location retrieval issue:",error);
+const messages={
+1:"Location permission was denied. Enable it in your browser settings.",
+2:"Your location could not be determined. Please try again.",
+3:"Location request timed out. Please try again."
+};
+mapStatus.textContent=messages[error.code]||"Could not access your location.";
+locationButton.disabled=false;
 
-        if(map) map.setView(userCoords,12);
-
-        mapStatus.textContent = "Location active. Nearby listings are ready.";
-        locationButton.disabled = false;
-
-        renderListings();
-
-    },error => {
-        console.warn("Location retrieval issue:",error);
-
-        const messages = {
-            1:"Location permission was denied. Enable it in your browser settings.",
-            2:"Your location could not be determined. Please try again.",
-            3:"Location request timed out. Please try again."
-        };
-
-        mapStatus.textContent =
-            messages[error.code] || "Could not access your location.";
-
-        locationButton.disabled = false;
-
-    },{
-        enableHighAccuracy:true,
-        timeout:12000,
-        maximumAge:60000
-    });
+},{
+enableHighAccuracy:true,timeout:12000,maximumAge:60000
+});
 }
 
 /* MOBILE NAVIGATION */
 
-menuToggle.addEventListener("click",() => {
-    const open = mainNav.classList.toggle("menu-open");
-
-    menuToggle.setAttribute("aria-expanded",String(open));
-    menuToggle.setAttribute(
-        "aria-label",
-        open ? "Close navigation" : "Open navigation"
-    );
-
-    menuToggle.textContent = open ? "✕" : "☰";
+menuToggle.addEventListener("click",()=>{
+const open=mainNav.classList.toggle("menu-open");
+menuToggle.setAttribute("aria-expanded",String(open));
+menuToggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+menuToggle.textContent=open?"✕":"☰";
 });
 
-mainNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click",() => {
-        mainNav.classList.remove("menu-open");
-        menuToggle.setAttribute("aria-expanded","false");
-        menuToggle.setAttribute("aria-label","Open navigation");
-        menuToggle.textContent = "☰";
-    });
+mainNav.querySelectorAll("a").forEach(link=>{
+link.addEventListener("click",()=>{
+mainNav.classList.remove("menu-open");
+menuToggle.setAttribute("aria-expanded","false");
+menuToggle.setAttribute("aria-label","Open navigation");
+menuToggle.textContent="☰";
+});
 });
 
 /* CATEGORY BUTTONS */
 
-categoryCards.forEach(card => {
-    card.addEventListener("click",() => {
-        setCategory(card.dataset.category);
-        resultsSection.scrollIntoView({
-            behavior:"smooth",
-            block:"start"
-        });
-    });
+categoryCards.forEach(card=>{
+card.addEventListener("click",()=>{
+setCategory(card.dataset.category);
+resultsSection.scrollIntoView({behavior:"smooth",block:"start"});
+});
 });
 
 /* SEARCH */
 
 function runSearch(){
-    searchTerm = searchInput.value.trim();
-    renderListings();
-
-    resultsSection.scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-    });
+searchTerm=searchInput.value.trim();
+renderListings();
+resultsSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 searchButton.addEventListener("click",runSearch);
-
-searchInput.addEventListener("keydown",event => {
-    if(event.key === "Enter") runSearch();
+searchInput.addEventListener("keydown",event=>{
+if(event.key==="Enter")runSearch();
 });
 
 /* FILTERS */
@@ -1491,60 +1082,51 @@ searchInput.addEventListener("keydown",event => {
 locationFilter.addEventListener("change",renderListings);
 subcategoryFilter.addEventListener("change",renderListings);
 
-sortFilter.addEventListener("change",() => {
-    sortNearby = false;
-    nearbySortButton.textContent = "Sort nearest first";
-    renderListings();
+sortFilter.addEventListener("change",()=>{
+sortNearby=false;
+nearbySortButton.textContent="Sort nearest first";
+renderListings();
 });
 
-nearbySortButton.addEventListener("click",() => {
-    if(!userCoords) return;
-
-    sortNearby = !sortNearby;
-
-    nearbySortButton.textContent = sortNearby
-        ? "Nearest listings first ✓"
-        : "Sort nearest first";
-
-    renderListings();
+nearbySortButton.addEventListener("click",()=>{
+if(!userCoords)return;
+sortNearby=!sortNearby;
+nearbySortButton.textContent=sortNearby?"Nearest listings first ✓":"Sort nearest first";
+renderListings();
 });
 
-clearFiltersButton.addEventListener("click",() => {
-    searchInput.value = "";
-    searchTerm = "";
-    locationFilter.value = "";
-    subcategoryFilter.value = "";
-    sortFilter.value = "newest";
-    sortNearby = false;
-    nearbySortButton.textContent = "Sort nearest first";
-
-    renderListings();
+clearFiltersButton.addEventListener("click",()=>{
+searchInput.value="";
+searchTerm="";
+locationFilter.value="";
+subcategoryFilter.value="";
+sortFilter.value="newest";
+sortNearby=false;
+nearbySortButton.textContent="Sort nearest first";
+renderListings();
 });
 
 /* MAP CONTROLS */
 
 locationButton.addEventListener("click",requestUserLocation);
-
-mapResetButton.addEventListener("click",() => {
-    if(map) map.setView(baseMapCenter,baseMapZoom);
+mapResetButton.addEventListener("click",()=>{
+if(map)map.setView(baseMapCenter,baseMapZoom);
 });
 
 /* MODAL CONTROLS */
 
 $("modal-close").addEventListener("click",closeDetails);
-
-modalBackdrop.addEventListener("click",event => {
-    if(event.target === modalBackdrop) closeDetails();
+modalBackdrop.addEventListener("click",event=>{
+if(event.target===modalBackdrop)closeDetails();
 });
 
-document.addEventListener("keydown",event => {
-    if(event.key === "Escape") closeDetails();
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape")closeDetails();
 });
 
 /* START PAGE */
 
-const initialCategory = getRequestedCategory();
-
+const initialCategory=getRequestedCategory();
 setCategory(initialCategory,false);
 setupMap();
 await loadListings();
