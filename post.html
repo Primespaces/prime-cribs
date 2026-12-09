@@ -604,8 +604,20 @@ footer strong{
               </div>
 
               <div class="field" id="bedroomsField">
-                <label for="bedrooms">Bedrooms</label>
-                <input id="bedrooms" type="number" min="0" max="100" step="1" placeholder="Number of bedrooms">
+                <label for="bedrooms">
+                  Bedrooms
+                  <span style="color:#888;font-weight:500;">(Optional)</span>
+                </label>
+                <input
+                  id="bedrooms"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Enter number of bedrooms (if applicable)"
+                >
+                <p class="small-note">Leave blank if the property does not have a bedroom count.</p>
               </div>
 
               <div class="field">
@@ -718,7 +730,6 @@ const AUTH_REDIRECT_URL = "https://primespaces.github.io/prime-cribs/post.html";
 /*
   IMPORTANT:
   This bucket name must match the Storage bucket ID in Supabase exactly.
-  The known bucket ID is "Property Photos".
 */
 const STORAGE_BUCKET = "Property Photos";
 
@@ -897,6 +908,11 @@ $("registerForm").addEventListener("submit",async event=>{
       );
       $("registerForm").reset();
       showLogin();
+      showMessage(
+        $("authMessage"),
+        "Account created successfully. Please check your email and click the TROVIA verification link.",
+        "success"
+      );
     }
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
@@ -1028,11 +1044,20 @@ function updateCategoryForm(){
   updatePropertyCategory();
 }
 
+/* BEDROOMS FIELD */
 function updatePropertyCategory(){
-  const showBedrooms = $("propertyCategory").value==="residential";
+  const category = $("propertyCategory").value;
+  const showBedrooms = category==="residential";
 
   $("bedroomsField").classList.toggle("hidden",!showBedrooms);
+
+  // Bedrooms are always optional.
   $("bedrooms").required = false;
+
+  // Do not retain a bedroom value when switching to land or commercial.
+  if(!showBedrooms){
+    $("bedrooms").value = "";
+  }
 }
 
 $("mainCategory").addEventListener("change",updateCategoryForm);
@@ -1164,8 +1189,12 @@ async function submitProperty(files){
   const listingType = $("propertyListingType").value;
   const category = $("propertyCategory").value;
   const houseType = $("houseType").value.trim();
-  const bedroomsValue = $("bedrooms").value;
-  const price = Number($("propertyPrice").value);
+
+  const bedroomsValue = $("bedrooms").value.trim();
+
+  const priceInput = $("propertyPrice").value;
+  const price = Number(priceInput);
+
   const title = $("propertyTitle").value.trim();
   const location = $("propertyLocation").value.trim();
   const description = $("propertyDescription").value.trim();
@@ -1179,7 +1208,7 @@ async function submitProperty(files){
     !location ||
     !description ||
     !whatsapp ||
-    !$("propertyPrice").value
+    !priceInput
   ){
     throw new Error("Please complete all required property fields.");
   }
@@ -1188,26 +1217,54 @@ async function submitProperty(files){
     throw new Error("Enter a valid property price.");
   }
 
+  /*
+    BEDROOMS VALIDATION
+
+    Residential + number entered = save the number.
+    Residential + empty field = save NULL.
+    Commercial or land = save NULL.
+  */
+  let bedrooms = null;
+
+  if(category==="residential" && bedroomsValue!==""){
+    const parsedBedrooms = Number(bedroomsValue);
+
+    if(
+      !Number.isInteger(parsedBedrooms) ||
+      parsedBedrooms<0 ||
+      parsedBedrooms>100
+    ){
+      throw new Error("Enter a valid whole number of bedrooms between 0 and 100.");
+    }
+
+    bedrooms = parsedBedrooms;
+  }
+
   const photoUrls = files.length
     ? await uploadListingPhotos(files,currentUser.id)
     : [];
 
   const propertyData = {
     owner_id:currentUser.id,
-    title,
-    location,
+    title:title,
+    location:location,
     house_type:houseType,
+
     rent:listingType==="rent" ? price : null,
+
     sale_price:listingType==="sale" ? price : null,
-    bedrooms:
-      category==="residential" && bedroomsValue!==""
-        ? Number(bedroomsValue)
-        : null,
-    description,
+
+    bedrooms:bedrooms,
+
+    description:description,
+
     photo_url:photoUrls[0] || null,
     photo_urls:photoUrls,
+
     whatsapp_number:whatsapp,
+
     is_approved:false,
+
     listing_type:listingType,
     property_category:category
   };
@@ -1216,7 +1273,10 @@ async function submitProperty(files){
     .from("properties")
     .insert(propertyData);
 
-  if(error) throw error;
+  if(error){
+    console.error("TROVIA property submission error:",error);
+    throw error;
+  }
 }
 
 /* MARKETPLACE SUBMISSION */
@@ -1261,7 +1321,10 @@ async function submitMarketplaceListing(files){
     .from("marketplace_listings")
     .insert(listingData);
 
-  if(error) throw error;
+  if(error){
+    console.error("TROVIA marketplace submission error:",error);
+    throw error;
+  }
 }
 
 /* MAIN LISTING SUBMISSION */
@@ -1439,6 +1502,8 @@ async function loadMyListings(){
     container.innerHTML = allListings.map(renderListing).join("");
 
   }catch(error){
+    console.error("TROVIA dashboard loading error:",error);
+
     container.innerHTML =
       '<div class="empty">Could not load your listings: ' +
       escapeHTML(friendlyError(error)) +
@@ -1540,6 +1605,7 @@ $("logoutButton").addEventListener("click",async()=>{
 
     $("listingForm").reset();
     clearPhotoPreview();
+    $("photoCount").textContent = "";
     updateCategoryForm();
     showLogin();
 
