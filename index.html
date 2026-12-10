@@ -63,10 +63,17 @@ img{max-width:100%;display:block}
   justify-content:space-between;gap:25px;
 }
 .logo{
-  font:800 29px/1 Manrope,sans-serif;
-  letter-spacing:-1.8px;
+  display:inline-flex;
+  align-items:center;
+  flex-shrink:0;
+  line-height:1;
 }
-.logo span{color:var(--orange)}
+.logo img{
+  width:150px;
+  height:58px;
+  object-fit:contain;
+  object-position:left center;
+}
 .nav-links{display:flex;align-items:center;gap:28px}
 .nav-links a{
   font-size:13px;font-weight:700;color:#5C5955;
@@ -406,8 +413,16 @@ footer{background:#252321;color:white;padding:48px 0 21px}
   display:block;color:#D0CBC6;font-size:12px;line-height:2;
 }
 .footer-grid a:hover{color:#FFAD83}
-.footer-brand .logo{display:inline-block;margin-bottom:14px;color:white}
-.footer-brand .logo span{color:var(--orange)}
+.footer-brand .logo{
+  display:inline-flex;
+  margin-bottom:14px;
+}
+.footer-brand .logo img{
+  width:155px;
+  height:60px;
+  object-fit:contain;
+  object-position:left center;
+}
 .footer-brand p{max-width:330px}
 .footer-bottom{
   border-top:1px solid #49433F;padding-top:17px;
@@ -424,6 +439,7 @@ footer{background:#252321;color:white;padding:48px 0 21px}
 }
 @media(max-width:760px){
   .nav-wrap{min-height:68px}
+  .logo img{width:125px;height:52px}
   .menu-toggle{display:block}
   .nav-links{
     display:none;position:absolute;top:68px;left:0;right:0;
@@ -473,7 +489,9 @@ footer{background:#252321;color:white;padding:48px 0 21px}
 
 <header class="site-header">
   <div class="container nav-wrap">
-    <a href="index.html" class="logo" aria-label="TROVIA homepage">TROVIA<span>.</span></a>
+    <a href="index.html" class="logo" aria-label="TROVIA homepage">
+      <img src="trovia-logo.png" alt="TROVIA">
+    </a>
 
     <button class="menu-toggle" id="menu-toggle" type="button"
       aria-label="Open navigation" aria-expanded="false"
@@ -772,7 +790,9 @@ footer{background:#252321;color:white;padding:48px 0 21px}
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html">TROVIA<span>.</span></a>
+        <a class="logo" href="index.html" aria-label="TROVIA homepage">
+          <img src="trovia-logo.png" alt="TROVIA">
+        </a>
         <p>Your connection to properties, products, services and opportunities across Kenya.</p>
       </div>
 
