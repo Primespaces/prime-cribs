@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -401,6 +402,50 @@ input[type=file]{padding:11px;background:#FAFAF7}
   margin-bottom:17px;
   border:1px solid #FFDCCB;
 }
+
+/* SERVICE PROVIDER APPLICATION */
+.provider-status-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:18px;
+  background:#FAFAF7;
+}
+.provider-status-card h3{
+  font-family:Manrope,sans-serif;
+  font-size:17px;
+  margin:0 0 6px;
+}
+.provider-status-card p{
+  font-size:13px;
+  color:var(--muted);
+  margin:5px 0;
+  overflow-wrap:anywhere;
+}
+.provider-status-card .status{margin:8px 0}
+.provider-status-card.approved-card{
+  background:#F1F7F1;
+  border-color:#D6E8D8;
+}
+.provider-status-card.rejected-card{
+  background:#FFF6F5;
+  border-color:#F0D6D2;
+}
+.provider-form-note{
+  padding:13px 15px;
+  border-radius:10px;
+  background:var(--orange-soft);
+  color:var(--orange-dark);
+  font-size:13px;
+  margin-bottom:18px;
+}
+.provider-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.provider-actions .primary{flex:1;min-width:180px}
 footer{
   text-align:center;
   padding:30px 15px;
@@ -436,6 +481,8 @@ footer strong{
   .listing{grid-template-columns:1fr}
   .listing img{width:100%;height:190px}
   .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .provider-actions{display:block}
+  .provider-actions .primary{width:100%}
 }
 @media(max-width:380px){
   .header-links{gap:8px}
@@ -556,6 +603,61 @@ footer strong{
       <div class="stat"><strong id="pendingListings">0</strong><span>Awaiting Approval</span></div>
       <div class="stat"><strong id="approvedListings">0</strong><span>Approved Listings</span></div>
     </div>
+
+    <!-- SERVICE PROVIDER REGISTRATION -->
+    <section class="panel" id="providerSection">
+      <h2>Become a TROVIA Service Provider</h2>
+      <p class="intro">Use your existing TROVIA account to register your business or professional service. You do not need another account.</p>
+
+      <div class="provider-form-note">
+        Submit your business details for review. Your provider profile will only become publicly visible after TROVIA administration approves it.
+      </div>
+
+      <div id="providerMessage" class="message" role="status" aria-live="polite"></div>
+
+      <div id="providerCurrentStatus" class="hidden"></div>
+
+      <form id="providerForm" class="hidden">
+        <div class="field">
+          <label for="providerBusinessName">Business / Professional Name *</label>
+          <input
+            id="providerBusinessName"
+            type="text"
+            maxlength="150"
+            required
+            placeholder="e.g. Evans Cleaning Services"
+          >
+        </div>
+
+        <div class="field">
+          <label for="providerDescription">Describe Your Services</label>
+          <textarea
+            id="providerDescription"
+            maxlength="3000"
+            placeholder="Explain the services you provide, your experience and what customers can expect."
+          ></textarea>
+          <p class="small-note">Tell customers clearly what you offer.</p>
+        </div>
+
+        <div class="field">
+          <label for="providerServiceArea">Where Do You Provide Your Services?</label>
+          <input
+            id="providerServiceArea"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. Kahawa Wendani, Ruiru, Nairobi"
+          >
+          <p class="small-note">You can list one town, several neighbourhoods or a wider service area.</p>
+        </div>
+
+        <button class="primary" id="providerSubmitButton" type="submit">Submit Provider Application</button>
+        <p class="small-note" id="providerFormNote">Your application will be saved as pending until an administrator reviews it.</p>
+      </form>
+
+      <div id="providerNoApplication" class="empty hidden">
+        Your provider application information will appear here.
+      </div>
+    </section>
 
     <section class="panel">
       <h2>Create a Listing</h2>
@@ -728,7 +830,6 @@ const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 const AUTH_REDIRECT_URL = "https://primespaces.github.io/prime-cribs/post.html";
 
 /*
-  IMPORTANT:
   This bucket name must match the Storage bucket ID in Supabase exactly.
 */
 const STORAGE_BUCKET = "Property Photos";
@@ -756,6 +857,7 @@ const client = window.supabase.createClient(
 
 let currentUser = null;
 let previewUrls = [];
+let currentProviderProfile = null;
 
 const $ = id => document.getElementById(id);
 
@@ -780,7 +882,11 @@ function friendlyError(error){
   }
 
   if(/row-level security|permission denied|not allowed|unauthorized/i.test(message)){
-    return "Supabase denied this action. Check the Storage upload policy for authenticated users and the database permissions.";
+    return "Supabase denied this action. Check the relevant database or Storage permissions.";
+  }
+
+  if(/duplicate key|unique constraint/i.test(message)){
+    return "A record for this account already exists. Refresh the page and check your current application.";
   }
 
   if(/does not exist|schema cache|could not find/i.test(message)){
@@ -901,18 +1007,12 @@ $("registerForm").addEventListener("submit",async event=>{
       currentUser = data.user;
       await showDashboard(currentUser);
     }else{
-      showMessage(
-        $("authMessage"),
-        "Account created successfully. Please check your email and click the TROVIA verification link.",
-        "success"
-      );
+      const successMessage =
+        "Account created successfully. Please check your email and click the TROVIA verification link.";
+
       $("registerForm").reset();
       showLogin();
-      showMessage(
-        $("authMessage"),
-        "Account created successfully. Please check your email and click the TROVIA verification link.",
-        "success"
-      );
+      showMessage($("authMessage"),successMessage,"success");
     }
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
@@ -971,6 +1071,263 @@ $("forgotPassword").addEventListener("click",async()=>{
     );
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
+  }
+});
+
+/* SERVICE PROVIDER REGISTRATION */
+
+function providerStatusLabel(status){
+  if(status==="approved") return "Approved";
+  if(status==="rejected") return "Rejected";
+  return "Pending review";
+}
+
+function renderProviderProfile(profile){
+  const status = profile.approval_status;
+  const card = $("providerCurrentStatus");
+
+  let statusClass = "";
+  let cardClass = "";
+
+  if(status==="approved"){
+    statusClass = "approved";
+    cardClass = "approved-card";
+  }else if(status==="rejected"){
+    statusClass = "rejected";
+    cardClass = "rejected-card";
+  }
+
+  const statusDescription = status==="approved"
+    ? "Your provider application has been approved. Your profile is eligible to appear in the TROVIA service provider directory."
+    : status==="rejected"
+      ? "Your application was not approved. Please contact TROVIA administration for guidance before submitting another application."
+      : "Your application has been received and is waiting for review. You can update your details while it is pending.";
+
+  card.className = "provider-status-card " + cardClass;
+
+  card.innerHTML = `
+    <h3>${escapeHTML(profile.business_name)}</h3>
+    <span class="status ${statusClass}">${escapeHTML(providerStatusLabel(status))}</span>
+    <p>${escapeHTML(statusDescription)}</p>
+    ${
+      profile.description
+        ? `<p><strong>Services:</strong> ${escapeHTML(profile.description)}</p>`
+        : ""
+    }
+    ${
+      profile.service_area
+        ? `<p><strong>Service area:</strong> ${escapeHTML(profile.service_area)}</p>`
+        : ""
+    }
+  `;
+
+  card.classList.remove("hidden");
+
+  if(status==="pending"){
+    $("providerForm").classList.remove("hidden");
+    $("providerBusinessName").value = profile.business_name || "";
+    $("providerDescription").value = profile.description || "";
+    $("providerServiceArea").value = profile.service_area || "";
+    $("providerSubmitButton").textContent = "Update Pending Application";
+    $("providerFormNote").textContent =
+      "You can update your application while it is pending. Its approval status will remain pending.";
+    $("providerNoApplication").classList.add("hidden");
+  }else{
+    $("providerForm").classList.add("hidden");
+    $("providerNoApplication").classList.add("hidden");
+  }
+}
+
+async function loadProviderProfile(){
+  if(!currentUser) return;
+
+  const statusCard = $("providerCurrentStatus");
+  const form = $("providerForm");
+
+  statusCard.classList.add("hidden");
+  form.classList.add("hidden");
+  $("providerNoApplication").classList.add("hidden");
+  clearMessage($("providerMessage"));
+
+  try{
+    const {data,error} = await client
+      .from("provider_profiles")
+      .select("id,user_id,business_name,description,service_area,logo_url,approval_status,created_at,updated_at")
+      .eq("user_id",currentUser.id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    currentProviderProfile = data || null;
+
+    if(data){
+      renderProviderProfile(data);
+    }else{
+      $("providerCurrentStatus").classList.add("hidden");
+      $("providerForm").reset();
+      $("providerForm").classList.remove("hidden");
+      $("providerSubmitButton").textContent = "Submit Provider Application";
+      $("providerFormNote").textContent =
+        "Your application will be saved as pending until an administrator reviews it.";
+    }
+
+  }catch(error){
+    console.error("TROVIA provider profile loading error:",error);
+
+    showMessage(
+      $("providerMessage"),
+      "Could not load your provider application. " + friendlyError(error),
+      "error"
+    );
+  }
+}
+
+$("providerForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  if(!currentUser){
+    showMessage(
+      $("providerMessage"),
+      "Please sign in to submit a provider application.",
+      "error"
+    );
+    return;
+  }
+
+  clearMessage($("providerMessage"));
+
+  const businessName = $("providerBusinessName").value.trim();
+  const description = $("providerDescription").value.trim();
+  const serviceArea = $("providerServiceArea").value.trim();
+
+  if(!businessName){
+    showMessage(
+      $("providerMessage"),
+      "Please enter your business or professional name.",
+      "error"
+    );
+    $("providerBusinessName").focus();
+    return;
+  }
+
+  if(businessName.length>150){
+    showMessage(
+      $("providerMessage"),
+      "Your business name must be 150 characters or fewer.",
+      "error"
+    );
+    return;
+  }
+
+  if(description.length>3000 || serviceArea.length>200){
+    showMessage(
+      $("providerMessage"),
+      "Please check the length of your application details.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("providerSubmitButton");
+  const originalText = currentProviderProfile
+    ? "Update Pending Application"
+    : "Submit Provider Application";
+
+  setLoading(button,true,originalText);
+
+  try{
+    const profileData = {
+      user_id:currentUser.id,
+      business_name:businessName,
+      description:description || null,
+      service_area:serviceArea || null,
+      approval_status:"pending",
+      updated_at:new Date().toISOString()
+    };
+
+    let result;
+
+    if(currentProviderProfile){
+      /*
+        Update only this user's existing pending profile.
+        The database RLS policy independently enforces ownership
+        and pending status.
+      */
+      result = await client
+        .from("provider_profiles")
+        .update({
+          business_name:profileData.business_name,
+          description:profileData.description,
+          service_area:profileData.service_area,
+          updated_at:profileData.updated_at
+        })
+        .eq("id",currentProviderProfile.id)
+        .eq("user_id",currentUser.id)
+        .eq("approval_status","pending")
+        .select()
+        .maybeSingle();
+
+    }else{
+      /*
+        Create one pending profile for this account.
+        The database UNIQUE constraint on user_id prevents duplicates.
+      */
+      result = await client
+        .from("provider_profiles")
+        .insert(profileData)
+        .select()
+        .single();
+    }
+
+    if(result.error) throw result.error;
+
+    if(!result.data){
+      throw new Error(
+        "No profile was returned after saving. Refresh the page and check your application status before trying again."
+      );
+    }
+
+    currentProviderProfile = result.data;
+
+    renderProviderProfile(result.data);
+
+    showMessage(
+      $("providerMessage"),
+      currentProviderProfile
+        ? "Your provider application has been saved successfully."
+        : "Your provider application has been submitted.",
+      "success"
+    );
+
+    /*
+      The profile is now saved. Refresh from Supabase so the dashboard
+      displays the actual database status.
+    */
+    await loadProviderProfile();
+
+    showMessage(
+      $("providerMessage"),
+      "Your provider application has been saved successfully. Its current status is " +
+      providerStatusLabel(currentProviderProfile.approval_status) + ".",
+      "success"
+    );
+
+  }catch(error){
+    console.error("TROVIA provider application submission error:",error);
+
+    showMessage(
+      $("providerMessage"),
+      friendlyError(error),
+      "error"
+    );
+  }finally{
+    setLoading(
+      button,
+      false,
+      currentProviderProfile
+        ? "Update Pending Application"
+        : "Submit Provider Application"
+    );
   }
 });
 
@@ -1218,8 +1575,6 @@ async function submitProperty(files){
   }
 
   /*
-    BEDROOMS VALIDATION
-
     Residential + number entered = save the number.
     Residential + empty field = save NULL.
     Commercial or land = save NULL.
@@ -1249,22 +1604,14 @@ async function submitProperty(files){
     title:title,
     location:location,
     house_type:houseType,
-
     rent:listingType==="rent" ? price : null,
-
     sale_price:listingType==="sale" ? price : null,
-
     bedrooms:bedrooms,
-
     description:description,
-
     photo_url:photoUrls[0] || null,
     photo_urls:photoUrls,
-
     whatsapp_number:whatsapp,
-
     is_approved:false,
-
     listing_type:listingType,
     property_category:category
   };
@@ -1434,7 +1781,10 @@ async function showDashboard(user){
 
   $("welcomeText").textContent = "Welcome, " + name + ".";
 
-  await loadMyListings();
+  await Promise.all([
+    loadMyListings(),
+    loadProviderProfile()
+  ]);
 
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1599,17 +1949,17 @@ $("logoutButton").addEventListener("click",async()=>{
     if(error) throw error;
 
     currentUser = null;
+    currentProviderProfile = null;
 
     $("dashboard").classList.add("hidden");
     $("authSection").classList.remove("hidden");
 
     $("listingForm").reset();
+    $("providerForm").reset();
     clearPhotoPreview();
     $("photoCount").textContent = "";
     updateCategoryForm();
     showLogin();
-
-    window.scrollTo({top:0,behavior:"smooth"});
 
   }catch(error){
     showMessage(
@@ -1649,6 +1999,7 @@ async function initialise(){
 client.auth.onAuthStateChange((event,session)=>{
   if(event==="SIGNED_OUT"){
     currentUser = null;
+    currentProviderProfile = null;
     $("dashboard").classList.add("hidden");
     $("authSection").classList.remove("hidden");
     showLogin();
