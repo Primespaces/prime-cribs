@@ -1,7 +1,9 @@
+
 /* =========================================================
    TROVIA — ADMIN CONTROL CENTRE V3
    Inquiry Management + Follow-up History
    Existing V2 functionality preserved
+   Admin authorization: admin_users / is_plug_admin()
    ========================================================= */
 
 /* SUPABASE CONFIGURATION */
@@ -55,7 +57,9 @@ const INQUIRY_STATUSES = [
     "closed"
 ];
 
-/* UTILITIES */
+/* =========================================================
+   UTILITIES
+   ========================================================= */
 
 function escapeHTML(value) {
     if (value === null || value === undefined) return "";
@@ -150,8 +154,8 @@ function showToast(message, type = "info") {
 
     toast.style.background =
         type === "error" ? "#c84b43" :
-        type === "success" ? "#536247" :
-        "#66745a";
+        type === "success" ? "#E45726" :
+        "#F36B35";
 
     toast.textContent = message;
     toast.style.display = "block";
@@ -223,8 +227,20 @@ function confirmAction(message) {
    AUTHENTICATION
    ========================================================= */
 
+/*
+   IMPORTANT:
+
+   TROVIA administrators are registered in admin_users.
+
+   The existing is_plug_admin() Supabase function checks
+   whether auth.uid() matches admin_users.user_id.
+
+   Do not check user_roles for role = "admin".
+   user_roles is for marketplace roles, not admin access.
+*/
+
 async function checkAdmin(user) {
-    console.log("TROVIA: Checking user_roles authorization.");
+    console.log("TROVIA: Checking admin_users authorization.");
     console.log("Authenticated user:", user?.id);
 
     if (!user || !user.id) {
@@ -232,27 +248,31 @@ async function checkAdmin(user) {
         return false;
     }
 
-    const { data, error } = await supabaseClient
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
+    const { data, error } = await supabaseClient.rpc(
+        "is_plug_admin"
+    );
 
-    console.log("TROVIA role record:", data);
-    console.log("TROVIA role error:", error);
+    console.log("TROVIA admin verification result:", data);
+    console.log("TROVIA admin verification error:", error);
 
     if (error) {
-        console.error("TROVIA role verification failed:", error);
+        console.error("TROVIA admin verification failed:", error);
+
         throw new Error(
-            "Could not verify your admin role: " + error.message
+            "Could not verify administrator access. " +
+            "Supabase returned: " + error.message
         );
     }
 
-    if (!data || data.role !== "admin") {
-        console.error("TROVIA: Admin role not found.");
+    if (data !== true) {
+        console.error(
+            "TROVIA: Authenticated account is not registered as an administrator."
+        );
+
         return false;
     }
+
+    console.log("TROVIA: Administrator successfully verified.");
 
     return true;
 }
@@ -817,7 +837,9 @@ function renderInquiries() {
     }).join("");
 }
 
-/* INQUIRY DETAILS MODAL */
+/* =========================================================
+   INQUIRY DETAILS MODAL
+   ========================================================= */
 
 function ensureInquiryModal() {
     if (document.getElementById("inquiryDetailsModal")) return;
@@ -945,7 +967,7 @@ function safePhoneLink(phone) {
     return `
         <a
             href="tel:${escapeHTML(digits)}"
-            style="color:#64734f;font-weight:700;text-decoration:none;"
+            style="color:#E45726;font-weight:700;text-decoration:none;"
         >
             ${escapeHTML(clean)}
         </a>
@@ -976,8 +998,8 @@ function renderInquiryDetails(inquiryId) {
     const listingHTML = listing
         ? `
             <div style="
-                background:#f7f7f2;
-                border:1px solid #e9e9df;
+                background:#fff8f3;
+                border:1px solid #f3dfd2;
                 padding:16px;
                 border-radius:12px;
                 margin:15px 0;
@@ -1017,8 +1039,8 @@ function renderInquiryDetails(inquiryId) {
     const notesHTML = notes.length
         ? notes.map(note => `
             <div style="
-                border-left:3px solid #a1aa8e;
-                background:#f8f8f5;
+                border-left:3px solid #F36B35;
+                background:#fff8f3;
                 padding:12px 14px;
                 margin-bottom:10px;
                 border-radius:0 9px 9px 0;
@@ -1111,13 +1133,13 @@ function renderInquiryDetails(inquiryId) {
         ">
             ${
                 phoneLink
-                    ? `<a href="tel:${escapeHTML(phone.replace(/[^\d+]/g, ""))}" style="display:inline-block;padding:10px 15px;background:#66745a;color:#fff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">Call customer</a>`
+                    ? `<a href="tel:${escapeHTML(phone.replace(/[^\d+]/g, ""))}" style="display:inline-block;padding:10px 15px;background:#F36B35;color:#fff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">Call customer</a>`
                     : ""
             }
 
             ${
                 whatsappLink
-                    ? `<a href="${escapeHTML(whatsappLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 15px;background:#eaf3e6;color:#425a38;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">WhatsApp customer</a>`
+                    ? `<a href="${escapeHTML(whatsappLink)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 15px;background:#fff0e7;color:#B94D24;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;">WhatsApp customer</a>`
                     : ""
             }
         </div>
@@ -1140,8 +1162,8 @@ function renderInquiryDetails(inquiryId) {
                         ${nextStatus === status ? "disabled" : ""}
                         style="
                             border:1px solid #deded5;
-                            background:${nextStatus === status ? "#e9ecdf" : "#fff"};
-                            color:#39432f;
+                            background:${nextStatus === status ? "#fff0e7" : "#fff"};
+                            color:#8F3E20;
                             border-radius:8px;
                             padding:9px 12px;
                             font-size:11px;
@@ -1190,7 +1212,7 @@ function renderInquiryDetails(inquiryId) {
                     style="
                         margin-top:10px;
                         padding:11px 17px;
-                        background:#66745a;
+                        background:#F36B35;
                         color:white;
                         border:0;
                         border-radius:8px;
@@ -1216,7 +1238,9 @@ function renderInquiryDetails(inquiryId) {
     `;
 }
 
-/* SAVE INQUIRY FOLLOW-UP */
+/* =========================================================
+   SAVE INQUIRY FOLLOW-UP
+   ========================================================= */
 
 async function saveInquiryFollowup(event) {
     event.preventDefault();
@@ -1493,12 +1517,12 @@ function renderStatusChart() {
             datasets: [{
                 data: values.length ? values : [1],
                 backgroundColor: [
-                    "#66745a",
-                    "#a0a98f",
-                    "#d5b77c",
+                    "#F36B35",
+                    "#E45726",
+                    "#FFC66B",
                     "#c84b43",
                     "#9a9b91",
-                    "#7d928b"
+                    "#f5b18f"
                 ],
                 borderWidth: 2,
                 borderColor: "#ffffff"
@@ -1548,7 +1572,7 @@ function renderCategoryChart() {
             datasets: [{
                 label: "Listings",
                 data: values.length ? values : [0],
-                backgroundColor: "#879477",
+                backgroundColor: "#F36B35",
                 borderRadius: 7,
                 maxBarThickness: 45
             }]
@@ -1638,24 +1662,24 @@ function renderActivityChart() {
                 {
                     label: "Marketplace listings",
                     data: listingCounts,
-                    borderColor: "#66745a",
-                    backgroundColor: "rgba(102,116,90,.10)",
+                    borderColor: "#F36B35",
+                    backgroundColor: "rgba(243,107,53,.10)",
                     fill: true,
                     tension: .35
                 },
                 {
                     label: "Properties",
                     data: propertyCounts,
-                    borderColor: "#b28a50",
-                    backgroundColor: "rgba(178,138,80,.07)",
+                    borderColor: "#E7A34B",
+                    backgroundColor: "rgba(231,163,75,.07)",
                     fill: true,
                     tension: .35
                 },
                 {
                     label: "Inquiries",
                     data: inquiryCounts,
-                    borderColor: "#7d928b",
-                    backgroundColor: "rgba(125,146,139,.07)",
+                    borderColor: "#B94D24",
+                    backgroundColor: "rgba(185,77,36,.07)",
                     fill: true,
                     tension: .35
                 }
