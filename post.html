@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Post a Listing | TROVIA</title>
-<meta name="description" content="Post properties, products, services, hire listings and tasks on TROVIA.">
+<meta name="description" content="Post properties, products, services, hire listings, tasks and Trade-In items on TROVIA.">
 <meta name="theme-color" content="#FF7139">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,483 +15,127 @@
 
 <style>
 :root{
-  --white:#fff;
-  --background:#fff;
-  --surface:#F7F5EF;
-  --surface-two:#F0EDE6;
-  --orange:#FF7139;
-  --orange-dark:#E85D22;
-  --orange-soft:#FFF0E6;
-  --amber:#FFC66B;
-  --amber-light:#FFF6E8;
-  --ink:#252525;
-  --muted:#77776F;
-  --border:#EAE6DF;
-  --green:#267044;
-  --red:#A33D3D;
-  --shadow:0 10px 30px rgba(37,37,37,.045);
-  --radius:16px;
+  --white:#fff;--background:#fff;--surface:#F7F5EF;--surface-two:#F0EDE6;
+  --orange:#FF7139;--orange-dark:#E85D22;--orange-soft:#FFF0E6;
+  --amber:#FFC66B;--amber-light:#FFF6E8;--ink:#252525;--muted:#77776F;
+  --border:#EAE6DF;--green:#267044;--red:#A33D3D;
+  --shadow:0 10px 30px rgba(37,37,37,.045);--radius:16px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--background);
-  color:var(--ink);
-  font-family:"DM Sans",sans-serif;
-  line-height:1.6;
-}
+body{margin:0;background:var(--background);color:var(--ink);font-family:"DM Sans",sans-serif;line-height:1.6}
 button,input,select,textarea{font-family:inherit}
 button{font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 a{color:inherit}
-
 header{
-  position:sticky;
-  top:0;
-  z-index:100;
-  background:rgba(255,255,255,.96);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--border);
-  padding:14px max(4%,calc((100% - 1120px)/2));
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
+  padding:14px max(4%,calc((100% - 1120px)/2));display:flex;
+  align-items:center;justify-content:space-between;gap:15px
 }
-.logo{
-  font-family:Manrope,sans-serif;
-  font-weight:800;
-  font-size:27px;
-  letter-spacing:-1.3px;
-  color:var(--ink);
-  text-decoration:none;
-}
+.logo{font-family:Manrope,sans-serif;font-weight:800;font-size:27px;letter-spacing:-1.3px;color:var(--ink);text-decoration:none}
 .logo span{color:var(--orange)}
-.header-links{
-  display:flex;
-  gap:22px;
-  align-items:center;
-  flex-wrap:wrap;
-}
-.header-links a{
-  color:var(--ink);
-  text-decoration:none;
-  font-size:13px;
-  font-weight:700;
-  transition:.2s;
-}
+.header-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.header-links a{color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;transition:.2s}
 .header-links a:hover{color:var(--orange-dark)}
-.header-links .header-cta{
-  background:var(--orange);
-  color:white;
-  padding:10px 16px;
-  border-radius:9px;
-}
-.header-links .header-cta:hover{
-  background:var(--orange-dark);
-  color:white;
-}
-
+.header-links .header-cta{background:var(--orange);color:white;padding:10px 16px;border-radius:9px}
+.header-links .header-cta:hover{background:var(--orange-dark);color:white}
 .container{width:min(92%,1050px);margin:32px auto}
-.hero{
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(125deg,#fff 0%,#FFF5ED 100%);
-  border:1px solid var(--border);
-  border-radius:22px;
-  padding:42px;
-  margin-bottom:24px;
-}
-.hero:after{
-  content:"";
-  position:absolute;
-  width:240px;
-  height:240px;
-  border-radius:50%;
-  background:rgba(255,113,57,.12);
-  right:-75px;
-  top:-100px;
-}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#fff 0%,#FFF5ED 100%);border:1px solid var(--border);border-radius:22px;padding:42px;margin-bottom:24px}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,113,57,.12);right:-75px;top:-100px}
 .hero-content{position:relative;z-index:1;max-width:720px}
-.hero-label{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  background:var(--orange-soft);
-  color:var(--orange-dark);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  padding:7px 12px;
-  border-radius:30px;
-  margin-bottom:15px;
-}
-.hero h1{
-  font-family:Manrope,sans-serif;
-  font-size:clamp(30px,5vw,45px);
-  line-height:1.15;
-  letter-spacing:-1.5px;
-  margin:0 0 14px;
-}
+.hero-label{display:inline-flex;align-items:center;gap:7px;background:var(--orange-soft);color:var(--orange-dark);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 12px;border-radius:30px;margin-bottom:15px}
+.hero h1{font-family:Manrope,sans-serif;font-size:clamp(30px,5vw,45px);line-height:1.15;letter-spacing:-1.5px;margin:0 0 14px}
 .hero h1 strong{color:var(--orange)}
 .hero p{color:var(--muted);max-width:650px;margin:0;font-size:15px}
 .hero-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:23px}
 .hero-point{font-size:12px;font-weight:700;color:#555}
 .hero-point span{color:var(--orange);margin-right:5px}
-
-.panel{
-  background:var(--white);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:27px;
-  margin-bottom:23px;
-  box-shadow:var(--shadow);
-}
-h2{
-  font-family:Manrope,sans-serif;
-  font-size:23px;
-  letter-spacing:-.6px;
-  margin:0 0 7px;
-}
+.panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:27px;margin-bottom:23px;box-shadow:var(--shadow)}
+h2{font-family:Manrope,sans-serif;font-size:23px;letter-spacing:-.6px;margin:0 0 7px}
 .intro{color:var(--muted);font-size:14px;margin:0 0 22px}
-.tabs{
-  display:flex;
-  gap:8px;
-  margin-bottom:21px;
-  background:var(--surface);
-  padding:5px;
-  border-radius:11px;
-}
-.tab{
-  flex:1;
-  padding:12px;
-  border:1px solid transparent;
-  background:transparent;
-  color:var(--muted);
-  border-radius:8px;
-  font-weight:800;
-  transition:.2s;
-}
-.tab.active{
-  background:var(--white);
-  color:var(--orange-dark);
-  border-color:var(--border);
-  box-shadow:0 3px 9px rgba(0,0,0,.04);
-}
+.tabs{display:flex;gap:8px;margin-bottom:21px;background:var(--surface);padding:5px;border-radius:11px}
+.tab{flex:1;padding:12px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:8px;font-weight:800;transition:.2s}
+.tab.active{background:var(--white);color:var(--orange-dark);border-color:var(--border);box-shadow:0 3px 9px rgba(0,0,0,.04)}
 .field{margin-bottom:17px;min-width:0}
 label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
-input,select,textarea{
-  width:100%;
-  padding:13px 14px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  font-size:14px;
-  background:var(--white);
-  color:var(--ink);
-  transition:border .2s,box-shadow .2s;
-}
-input:focus,select:focus,textarea:focus{
-  outline:none;
-  border-color:var(--orange);
-  box-shadow:0 0 0 3px rgba(255,113,57,.13);
-}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--white);color:var(--ink);transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,113,57,.13)}
 input::placeholder,textarea::placeholder{color:#A2A29B}
 textarea{min-height:120px;resize:vertical}
 input[type=file]{padding:11px;background:#FAFAF7}
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .full{grid-column:1/-1}
 .password-wrap{position:relative;width:100%}
 .password-wrap input{padding-right:53px}
-.password-toggle{
-  position:absolute;
-  top:50%;
-  right:12px;
-  transform:translateY(-50%);
-  width:35px;
-  height:35px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:0;
-  border-radius:8px;
-  background:transparent;
-  color:#777;
-  padding:6px;
-}
+.password-toggle{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:35px;height:35px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:#777;padding:6px}
 .password-toggle:hover{background:var(--orange-soft);color:var(--orange-dark)}
-.password-toggle svg{
-  width:20px;
-  height:20px;
-  stroke:currentColor;
-  stroke-width:2;
-  fill:none;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
+.password-toggle svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .password-toggle:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-.primary{
-  width:100%;
-  padding:14px 18px;
-  background:var(--orange);
-  color:white;
-  border:1px solid var(--orange);
-  border-radius:10px;
-  font-size:15px;
-  font-weight:800;
-  transition:.2s;
-  box-shadow:0 5px 14px rgba(255,113,57,.17);
-}
-.primary:hover{
-  background:var(--orange-dark);
-  border-color:var(--orange-dark);
-  transform:translateY(-1px);
-}
-.logout{
-  padding:10px 17px;
-  background:white;
-  color:var(--orange-dark);
-  border:1px solid var(--border);
-  border-radius:9px;
-  transition:.2s;
-}
+.primary{width:100%;padding:14px 18px;background:var(--orange);color:white;border:1px solid var(--orange);border-radius:10px;font-size:15px;font-weight:800;transition:.2s;box-shadow:0 5px 14px rgba(255,113,57,.17)}
+.primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);transform:translateY(-1px)}
+.logout{padding:10px 17px;background:white;color:var(--orange-dark);border:1px solid var(--border);border-radius:9px;transition:.2s}
 .logout:hover{background:var(--orange-soft);border-color:#FFD0B9}
-.text-button{
-  border:0;
-  background:none;
-  color:var(--orange-dark);
-  font-size:13px;
-  font-weight:700;
-  padding:11px 0 0;
-}
+.text-button{border:0;background:none;color:var(--orange-dark);font-size:13px;font-weight:700;padding:11px 0 0}
 .text-button:hover{text-decoration:underline}
-.message{
-  display:none;
-  padding:13px 15px;
-  border-radius:10px;
-  margin:0 0 17px;
-  font-size:13px;
-  overflow-wrap:anywhere;
-}
+.message{display:none;padding:13px 15px;border-radius:10px;margin:0 0 17px;font-size:13px;overflow-wrap:anywhere}
 .message.success,.message.error,.message.info{display:block}
 .message.success{background:#E8F3EA;color:#267044}
 .message.error{background:#F8E9E7;color:#A33D3D}
 .message.info{background:var(--orange-soft);color:var(--orange-dark)}
 .hidden{display:none!important}
 .small-note{font-size:12px;color:var(--muted);margin-top:7px}
-
-.dashboard-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
-}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
 .dashboard-top h2{margin-bottom:2px}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin-bottom:23px;
-}
-.stat{
-  position:relative;
-  overflow:hidden;
-  background:var(--white);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:20px;
-}
-.stat:after{
-  content:"";
-  position:absolute;
-  width:65px;
-  height:65px;
-  right:-25px;
-  bottom:-25px;
-  border-radius:50%;
-  background:var(--orange-soft);
-}
-.stat strong{
-  display:block;
-  color:var(--orange-dark);
-  font-size:30px;
-  font-family:Manrope,sans-serif;
-  line-height:1.3;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:23px}
+.stat{position:relative;overflow:hidden;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px}
+.stat:after{content:"";position:absolute;width:65px;height:65px;right:-25px;bottom:-25px;border-radius:50%;background:var(--orange-soft)}
+.stat strong{display:block;color:var(--orange-dark);font-size:30px;font-family:Manrope,sans-serif;line-height:1.3}
 .stat span{font-size:13px;color:var(--muted);font-weight:600}
-.listing{
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:15px;
-  margin-top:13px;
-  display:grid;
-  grid-template-columns:110px 1fr;
-  gap:15px;
-  background:var(--white);
-  min-width:0;
-  transition:.2s;
-}
+.listing{border:1px solid var(--border);border-radius:13px;padding:15px;margin-top:13px;display:grid;grid-template-columns:110px 1fr;gap:15px;background:var(--white);min-width:0;transition:.2s}
 .listing:hover{border-color:#FFC2A5;box-shadow:var(--shadow)}
-.listing img{
-  width:110px;
-  height:100px;
-  object-fit:cover;
-  border-radius:9px;
-  background:var(--surface);
-}
+.listing img{width:110px;height:100px;object-fit:cover;border-radius:9px;background:var(--surface)}
 .listing h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
 .listing p{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0}
-.status{
-  display:inline-block;
-  padding:5px 10px;
-  border-radius:20px;
-  background:var(--amber-light);
-  color:#856322;
-  font-size:11px;
-  font-weight:800;
-  margin:7px 0;
-}
+.status{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--amber-light);color:#856322;font-size:11px;font-weight:800;margin:7px 0}
 .status.approved{background:#E8F3EA;color:#267044}
 .status.rejected{background:#F8E9E7;color:#A33D3D}
-.type-tag{
-  display:inline-block;
-  background:var(--orange-soft);
-  color:var(--orange-dark);
-  padding:4px 9px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:800;
-  margin:5px 4px 5px 0;
-}
-.empty{
-  text-align:center;
-  padding:27px 18px;
-  color:var(--muted);
-  font-size:13px;
-  background:#FAFAF7;
-  border:1px dashed var(--border);
-  border-radius:11px;
-}
-.photo-preview{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:9px;
-  margin-top:12px;
-}
-.photo-preview img{
-  width:100%;
-  aspect-ratio:1;
-  object-fit:cover;
-  border-radius:9px;
-  border:1px solid var(--border);
-  background:var(--surface);
-}
-.section-note{
-  padding:14px 16px;
-  background:var(--orange-soft);
-  border-radius:10px;
-  color:var(--orange-dark);
-  font-size:13px;
-  margin-bottom:17px;
-  border:1px solid #FFDCCB;
-}
-
-/* SERVICE PROVIDER APPLICATION */
-.provider-status-card{
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:17px;
-  margin-bottom:18px;
-  background:#FAFAF7;
-}
-.provider-status-card h3{
-  font-family:Manrope,sans-serif;
-  font-size:17px;
-  margin:0 0 6px;
-}
-.provider-status-card p{
-  font-size:13px;
-  color:var(--muted);
-  margin:5px 0;
-  overflow-wrap:anywhere;
-}
+.status.neutral{background:#F0EDE6;color:#555}
+.type-tag{display:inline-block;background:var(--orange-soft);color:var(--orange-dark);padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;margin:5px 4px 5px 0}
+.empty{text-align:center;padding:27px 18px;color:var(--muted);font-size:13px;background:#FAFAF7;border:1px dashed var(--border);border-radius:11px}
+.photo-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.photo-preview img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:1px solid var(--border);background:var(--surface)}
+.section-note{padding:14px 16px;background:var(--orange-soft);border-radius:10px;color:var(--orange-dark);font-size:13px;margin-bottom:17px;border:1px solid #FFDCCB}
+.provider-status-card{border:1px solid var(--border);border-radius:12px;padding:17px;margin-bottom:18px;background:#FAFAF7}
+.provider-status-card h3{font-family:Manrope,sans-serif;font-size:17px;margin:0 0 6px}
+.provider-status-card p{font-size:13px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}
 .provider-status-card .status{margin:8px 0}
-.provider-status-card.approved-card{
-  background:#F1F7F1;
-  border-color:#D6E8D8;
-}
-.provider-status-card.rejected-card{
-  background:#FFF6F5;
-  border-color:#F0D6D2;
-}
-.provider-form-note{
-  padding:13px 15px;
-  border-radius:10px;
-  background:var(--orange-soft);
-  color:var(--orange-dark);
-  font-size:13px;
-  margin-bottom:18px;
-}
-.provider-actions{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
-}
+.provider-status-card.approved-card{background:#F1F7F1;border-color:#D6E8D8}
+.provider-status-card.rejected-card{background:#FFF6F5;border-color:#F0D6D2}
+.provider-form-note{padding:13px 15px;border-radius:10px;background:var(--orange-soft);color:var(--orange-dark);font-size:13px;margin-bottom:18px}
+.provider-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .provider-actions .primary{flex:1;min-width:180px}
-footer{
-  text-align:center;
-  padding:30px 15px;
-  color:var(--muted);
-  font-size:12px;
-  border-top:1px solid var(--border);
-  background:var(--white);
-  margin-top:35px;
-}
-footer strong{
-  color:var(--orange);
-  font-family:Manrope,sans-serif;
-  font-size:19px;
-  letter-spacing:-.7px;
-}
-
+.trade-intro{padding:15px 17px;background:linear-gradient(120deg,#FFF5ED,#FFF9F2);border:1px solid #FFDCCB;border-radius:12px;margin-bottom:18px}
+.trade-intro strong{display:block;color:var(--orange-dark);font-family:Manrope,sans-serif;margin-bottom:4px}
+.trade-intro p{font-size:13px;color:var(--muted);margin:0}
+.trade-value-note{font-size:12px;color:var(--muted);margin-top:6px}
+footer{text-align:center;padding:30px 15px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);background:var(--white);margin-top:35px}
+footer strong{color:var(--orange);font-family:Manrope,sans-serif;font-size:19px;letter-spacing:-.7px}
 @media(max-width:650px){
-  header{padding:12px 4%}
-  .logo{font-size:23px}
-  .header-links{gap:11px}
-  .header-links a{font-size:11px}
-  .header-links .header-cta{padding:8px 10px}
-  .container{width:94%;margin:19px auto}
-  .panel{padding:19px}
-  .hero{padding:28px 21px;border-radius:17px}
-  .hero h1{font-size:31px}
-  .hero-points{gap:10px 15px}
-  .form-grid{grid-template-columns:1fr;gap:0}
-  .full{grid-column:auto}
-  .stats{grid-template-columns:1fr;gap:10px}
-  .stat{padding:15px 18px}
-  .stat strong{font-size:25px}
-  .listing{grid-template-columns:1fr}
-  .listing img{width:100%;height:190px}
+  header{padding:12px 4%}.logo{font-size:23px}.header-links{gap:11px}
+  .header-links a{font-size:11px}.header-links .header-cta{padding:8px 10px}
+  .container{width:94%;margin:19px auto}.panel{padding:19px}
+  .hero{padding:28px 21px;border-radius:17px}.hero h1{font-size:31px}
+  .hero-points{gap:10px 15px}.form-grid{grid-template-columns:1fr;gap:0}
+  .full{grid-column:auto}.stats{grid-template-columns:1fr;gap:10px}
+  .stat{padding:15px 18px}.stat strong{font-size:25px}
+  .listing{grid-template-columns:1fr}.listing img{width:100%;height:190px}
   .photo-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .provider-actions{display:block}
-  .provider-actions .primary{width:100%}
+  .provider-actions{display:block}.provider-actions .primary{width:100%}
 }
-@media(max-width:380px){
-  .header-links{gap:8px}
-  .header-links a{font-size:10px}
-  .hero h1{font-size:27px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
-}
+@media(max-width:380px){.header-links{gap:8px}.header-links a{font-size:10px}.hero h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 
@@ -510,10 +154,10 @@ footer strong{
     <div class="hero-content">
       <span class="hero-label">TROVIA MARKETPLACE</span>
       <h1>Post It. <strong>Find Your People.</strong></h1>
-      <p>List property, sell products, advertise services, offer items for hire or find people to help with tasks. Manage everything from one account.</p>
+      <p>List property, sell products, advertise services, offer items for hire, exchange items or find people to help with tasks. Manage everything from one account.</p>
       <div class="hero-points">
         <span class="hero-point"><span>✓</span> One account</span>
-        <span class="hero-point"><span>✓</span> Five categories</span>
+        <span class="hero-point"><span>✓</span> Multiple opportunities</span>
         <span class="hero-point"><span>✓</span> Manage your listings</span>
       </div>
     </div>
@@ -522,12 +166,10 @@ footer strong{
   <section id="authSection" class="panel">
     <h2>Your TROVIA Account</h2>
     <p class="intro">Sign in or create an account to post and manage your listings.</p>
-
     <div class="tabs">
       <button class="tab active" id="loginTab" type="button">Login</button>
       <button class="tab" id="registerTab" type="button">Create Account</button>
     </div>
-
     <div id="authMessage" class="message" role="status" aria-live="polite"></div>
 
     <form id="loginForm">
@@ -535,7 +177,6 @@ footer strong{
         <label for="loginEmail">Email Address</label>
         <input id="loginEmail" type="email" required autocomplete="email" placeholder="Enter your email address">
       </div>
-
       <div class="field">
         <label for="loginPassword">Password</label>
         <div class="password-wrap">
@@ -545,7 +186,6 @@ footer strong{
           </button>
         </div>
       </div>
-
       <button class="primary" id="loginButton" type="submit">Login to TROVIA</button>
       <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
     </form>
@@ -555,12 +195,10 @@ footer strong{
         <label for="fullName">Full Name</label>
         <input id="fullName" type="text" maxlength="120" required autocomplete="name" placeholder="Enter your full name">
       </div>
-
       <div class="field">
         <label for="registerEmail">Email Address</label>
         <input id="registerEmail" type="email" required autocomplete="email" placeholder="Enter your email address">
       </div>
-
       <div class="field">
         <label for="registerPassword">Create Password</label>
         <div class="password-wrap">
@@ -571,7 +209,6 @@ footer strong{
         </div>
         <p class="small-note">Your password must contain at least 6 characters.</p>
       </div>
-
       <div class="field">
         <label for="confirmPassword">Confirm Password</label>
         <div class="password-wrap">
@@ -581,7 +218,6 @@ footer strong{
           </button>
         </div>
       </div>
-
       <button class="primary" id="registerButton" type="submit">Create My Account</button>
       <p class="small-note">If email confirmation is enabled, check your inbox after registration.</p>
     </form>
@@ -608,57 +244,125 @@ footer strong{
     <section class="panel" id="providerSection">
       <h2>Become a TROVIA Service Provider</h2>
       <p class="intro">Use your existing TROVIA account to register your business or professional service. You do not need another account.</p>
-
       <div class="provider-form-note">
         Submit your business details for review. Your provider profile will only become publicly visible after TROVIA administration approves it.
       </div>
-
       <div id="providerMessage" class="message" role="status" aria-live="polite"></div>
-
       <div id="providerCurrentStatus" class="hidden"></div>
 
       <form id="providerForm" class="hidden">
         <div class="field">
           <label for="providerBusinessName">Business / Professional Name *</label>
-          <input
-            id="providerBusinessName"
-            type="text"
-            maxlength="150"
-            required
-            placeholder="e.g. Evans Cleaning Services"
-          >
+          <input id="providerBusinessName" type="text" maxlength="150" required placeholder="e.g. Evans Cleaning Services">
         </div>
-
         <div class="field">
           <label for="providerDescription">Describe Your Services</label>
-          <textarea
-            id="providerDescription"
-            maxlength="3000"
-            placeholder="Explain the services you provide, your experience and what customers can expect."
-          ></textarea>
+          <textarea id="providerDescription" maxlength="3000" placeholder="Explain the services you provide, your experience and what customers can expect."></textarea>
           <p class="small-note">Tell customers clearly what you offer.</p>
         </div>
-
         <div class="field">
           <label for="providerServiceArea">Where Do You Provide Your Services?</label>
-          <input
-            id="providerServiceArea"
-            type="text"
-            maxlength="200"
-            placeholder="e.g. Kahawa Wendani, Ruiru, Nairobi"
-          >
+          <input id="providerServiceArea" type="text" maxlength="200" placeholder="e.g. Kahawa Wendani, Ruiru, Nairobi">
           <p class="small-note">You can list one town, several neighbourhoods or a wider service area.</p>
         </div>
-
         <button class="primary" id="providerSubmitButton" type="submit">Submit Provider Application</button>
         <p class="small-note" id="providerFormNote">Your application will be saved as pending until an administrator reviews it.</p>
       </form>
-
-      <div id="providerNoApplication" class="empty hidden">
-        Your provider application information will appear here.
-      </div>
+      <div id="providerNoApplication" class="empty hidden">Your provider application information will appear here.</div>
     </section>
 
+    <!-- TROVIA TRADE-IN -->
+    <section class="panel" id="tradeInSection">
+      <h2>TROVIA Trade-In</h2>
+      <p class="intro">Exchange an item you own for something you need. Individuals can participate, and exchanges can be across different categories.</p>
+
+      <div class="trade-intro">
+        <strong>Offer what you have. Find what you need.</strong>
+        <p>List an item for review. You can indicate what you would like in exchange and provide your own estimated value. TROVIA may provide an indicative valuation later. You can also negotiate with interested users.</p>
+      </div>
+
+      <div id="tradeMessage" class="message" role="status" aria-live="polite"></div>
+
+      <form id="tradeForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="tradeTitle">What item do you want to trade? *</label>
+            <input id="tradeTitle" type="text" maxlength="150" required placeholder="e.g. Samsung Galaxy S22, office desk, Toyota Vitz">
+          </div>
+
+          <div class="field">
+            <label for="tradeCategory">Item Category *</label>
+            <select id="tradeCategory" required>
+              <option value="">Choose category</option>
+              <option value="electronics">Electronics</option>
+              <option value="furniture">Furniture</option>
+              <option value="vehicles">Vehicles</option>
+              <option value="appliances">Appliances</option>
+              <option value="household">Household</option>
+              <option value="equipment">Equipment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tradeCondition">Item Condition *</label>
+            <select id="tradeCondition" required>
+              <option value="">Choose condition</option>
+              <option value="new">New</option>
+              <option value="like_new">Like new</option>
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+              <option value="for_parts">For parts / repair</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="tradeLocation">Item Location *</label>
+            <input id="tradeLocation" type="text" maxlength="150" required placeholder="e.g. Kahawa Wendani, Ruiru, Nairobi">
+          </div>
+
+          <div class="field full">
+            <label for="tradeDescription">Describe Your Item *</label>
+            <textarea id="tradeDescription" maxlength="3000" required placeholder="Describe the item, its features, age, condition, defects (if any) and other important details."></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="tradeDesiredExchange">What Would You Like in Exchange? *</label>
+            <textarea id="tradeDesiredExchange" maxlength="1500" required placeholder="Describe what you are looking for. You can mention specific items, categories or that you are open to offers."></textarea>
+            <p class="small-note">You can negotiate the final exchange with interested users later.</p>
+          </div>
+
+          <div class="field">
+            <label for="tradeOwnerValue">Your Estimated Item Value (KSh)</label>
+            <input id="tradeOwnerValue" type="number" min="0" step="1" inputmode="numeric" placeholder="Optional">
+            <p class="trade-value-note">This is your estimate, not a confirmed TROVIA valuation.</p>
+          </div>
+
+          <div class="field">
+            <label for="tradeCurrency">Currency</label>
+            <input id="tradeCurrency" type="text" value="KES (Kenyan Shilling)" readonly>
+          </div>
+
+          <div class="field full">
+            <label for="tradeValuationNote">Additional Valuation Information</label>
+            <textarea id="tradeValuationNote" maxlength="1000" placeholder="Optional: explain how you arrived at your estimated value or add details that may help with valuation."></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="tradePhotos">Upload Item Photos (Maximum 5)</label>
+            <input type="file" id="tradePhotos" accept="image/jpeg,image/png,image/webp" multiple>
+            <p class="small-note">JPG, PNG or WebP. Maximum 5 images, 5 MB each. Clear photos help other users understand what you are offering.</p>
+            <p id="tradePhotoCount" class="small-note"></p>
+            <div id="tradePhotoPreview" class="photo-preview"></div>
+          </div>
+        </div>
+
+        <button class="primary" id="submitTradeButton" type="submit">Submit Trade-In Listing for Approval</button>
+        <p class="small-note">Your listing will be reviewed before it becomes publicly visible. TROVIA facilitates connections; it does not take custody of your item or exchange money on your behalf.</p>
+      </form>
+    </section>
+
+    <!-- EXISTING PROPERTY AND MARKETPLACE LISTING FORM -->
     <section class="panel">
       <h2>Create a Listing</h2>
       <p class="intro">Choose what you want to post. The form will automatically show the relevant fields.</p>
@@ -679,7 +383,6 @@ footer strong{
 
           <div id="propertyFields" class="full hidden">
             <div class="section-note">Property listings include houses, apartments, commercial spaces and land.</div>
-
             <div class="form-grid">
               <div class="field">
                 <label for="propertyListingType">Property Listing Type *</label>
@@ -689,7 +392,6 @@ footer strong{
                   <option value="sale">For Sale</option>
                 </select>
               </div>
-
               <div class="field">
                 <label for="propertyCategory">Property Category *</label>
                 <select id="propertyCategory">
@@ -699,49 +401,31 @@ footer strong{
                   <option value="land">Land</option>
                 </select>
               </div>
-
               <div class="field">
                 <label for="houseType">Property Type *</label>
                 <input id="houseType" type="text" maxlength="100" placeholder="e.g. Bedsitter, apartment, office, plot">
               </div>
-
               <div class="field" id="bedroomsField">
-                <label for="bedrooms">
-                  Bedrooms
-                  <span style="color:#888;font-weight:500;">(Optional)</span>
-                </label>
-                <input
-                  id="bedrooms"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="Enter number of bedrooms (if applicable)"
-                >
+                <label for="bedrooms">Bedrooms <span style="color:#888;font-weight:500;">(Optional)</span></label>
+                <input id="bedrooms" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="Enter number of bedrooms (if applicable)">
                 <p class="small-note">Leave blank if the property does not have a bedroom count.</p>
               </div>
-
               <div class="field">
                 <label for="propertyPrice">Rent / Selling Price (KSh) *</label>
                 <input id="propertyPrice" type="number" min="0" step="1" placeholder="Enter amount">
               </div>
-
               <div class="field">
                 <label for="whatsappNumber">WhatsApp Number *</label>
                 <input id="whatsappNumber" type="tel" maxlength="25" placeholder="e.g. 07XXXXXXXX">
               </div>
-
               <div class="field full">
                 <label for="propertyTitle">Property Title *</label>
                 <input id="propertyTitle" type="text" maxlength="150" placeholder="e.g. Modern 2-bedroom apartment">
               </div>
-
               <div class="field full">
                 <label for="propertyLocation">Property Location *</label>
                 <input id="propertyLocation" type="text" maxlength="150" placeholder="e.g. Kahawa Wendani, Ruiru">
               </div>
-
               <div class="field full">
                 <label for="propertyDescription">Property Description *</label>
                 <textarea id="propertyDescription" maxlength="3000" placeholder="Describe the property, amenities and important details..."></textarea>
@@ -757,12 +441,10 @@ footer strong{
                   <option value="">Choose listing type</option>
                 </select>
               </div>
-
               <div class="field">
                 <label for="listingPrice">Price / Budget (KSh)</label>
                 <input id="listingPrice" type="number" min="0" step="1" placeholder="Enter amount if applicable">
               </div>
-
               <div class="field">
                 <label for="priceType">Price Type</label>
                 <select id="priceType">
@@ -776,17 +458,14 @@ footer strong{
                   <option value="contact">Contact for price</option>
                 </select>
               </div>
-
               <div class="field full">
                 <label for="listingTitle">Title *</label>
                 <input id="listingTitle" type="text" maxlength="150" placeholder="Give your listing a clear title">
               </div>
-
               <div class="field full">
                 <label for="listingLocation">Location / Area *</label>
                 <input id="listingLocation" type="text" maxlength="150" placeholder="e.g. Kenyatta University, Kahawa Wendani, Ruiru">
               </div>
-
               <div class="field full">
                 <label for="listingDescription">Description *</label>
                 <textarea id="listingDescription" maxlength="3000" placeholder="Give clear details about your listing..."></textarea>
@@ -802,17 +481,14 @@ footer strong{
             <div id="photoPreview" class="photo-preview"></div>
           </div>
         </div>
-
         <button class="primary" id="submitListingButton" type="submit">Submit Listing for Approval</button>
       </form>
     </section>
 
     <section class="panel">
       <h2>My Listings</h2>
-      <p class="intro">Your property and marketplace listings will appear together here.</p>
-      <div id="myListings">
-        <div class="empty">Your listings will appear here.</div>
-      </div>
+      <p class="intro">Your property, marketplace and Trade-In listings will appear together here.</p>
+      <div id="myListings"><div class="empty">Your listings will appear here.</div></div>
     </section>
   </section>
 </main>
@@ -829,10 +505,8 @@ const SUPABASE_URL = "https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 const AUTH_REDIRECT_URL = "https://primespaces.github.io/prime-cribs/post.html";
 
-/*
-  This bucket name must match the Storage bucket ID in Supabase exactly.
-*/
-const STORAGE_BUCKET = "Property Photos";
+/* Correct Supabase Storage bucket ID */
+const STORAGE_BUCKET = "property-photos";
 
 const MAX_PHOTOS = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -857,10 +531,10 @@ const client = window.supabase.createClient(
 
 let currentUser = null;
 let previewUrls = [];
+let tradePreviewUrls = [];
 let currentProviderProfile = null;
 
 const $ = id => document.getElementById(id);
-
 $("currentYear").textContent = new Date().getFullYear();
 
 /* GENERAL HELPERS */
@@ -868,78 +542,56 @@ function showMessage(element,message,type="info"){
   element.textContent = message;
   element.className = "message " + type;
 }
-
 function clearMessage(element){
   element.textContent = "";
   element.className = "message";
 }
-
 function friendlyError(error){
   const message = error?.message || "An unexpected error occurred.";
 
   if(/bucket.*not found|bucket.*does not exist|storage.*bucket/i.test(message)){
-    return "Supabase cannot find the Storage bucket '" + STORAGE_BUCKET + "'. Check that the bucket ID in Supabase Storage is exactly the same, including capital letters and spaces.";
+    return "Supabase cannot find the Storage bucket '" + STORAGE_BUCKET + "'. Check that the bucket ID in Supabase Storage is exactly 'property-photos'.";
   }
-
   if(/row-level security|permission denied|not allowed|unauthorized/i.test(message)){
     return "Supabase denied this action. Check the relevant database or Storage permissions.";
   }
-
   if(/duplicate key|unique constraint/i.test(message)){
     return "A record for this account already exists. Refresh the page and check your current application.";
   }
-
   if(/does not exist|schema cache|could not find/i.test(message)){
     return "A database table or column could not be found. Check the table structure and column names.";
   }
-
   if(/email not confirmed/i.test(message)){
     return "Your email has not been verified. Check your inbox and click the verification link.";
   }
-
   if(/invalid login credentials/i.test(message)){
     return "The email or password is incorrect. Check your details and try again.";
   }
-
   return message;
 }
-
 function setLoading(button,loading,originalText){
   button.disabled = loading;
   button.textContent = loading ? "Please wait..." : originalText;
 }
-
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
 }
-
 function formatPrice(value){
-  if(value===null || value===undefined || value===""){
-    return "Price not provided";
-  }
+  if(value===null || value===undefined || value==="") return "Price not provided";
   return "KSh " + Number(value).toLocaleString("en-KE");
 }
-
-function cleanPhone(value){
-  return String(value||"").trim();
-}
+function cleanPhone(value){return String(value||"").trim();}
 
 /* PASSWORD VISIBILITY */
 const eyeOpen = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
-
 const eyeClosed = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>`;
 
 document.querySelectorAll(".password-toggle").forEach(button=>{
   button.addEventListener("click",()=>{
     const input = $(button.dataset.passwordTarget);
     if(!input) return;
-
     const show = input.type==="password";
     input.type = show ? "text" : "password";
     button.innerHTML = show ? eyeClosed : eyeOpen;
@@ -956,7 +608,6 @@ function showLogin(){
   $("registerTab").classList.remove("active");
   clearMessage($("authMessage"));
 }
-
 function showRegister(){
   $("registerForm").classList.remove("hidden");
   $("loginForm").classList.add("hidden");
@@ -964,7 +615,6 @@ function showRegister(){
   $("loginTab").classList.remove("active");
   clearMessage($("authMessage"));
 }
-
 $("loginTab").addEventListener("click",showLogin);
 $("registerTab").addEventListener("click",showRegister);
 
@@ -982,7 +632,6 @@ $("registerForm").addEventListener("submit",async event=>{
     showMessage($("authMessage"),"Your password must contain at least 6 characters.","error");
     return;
   }
-
   if(password!==confirmation){
     showMessage($("authMessage"),"Your passwords do not match. Please check them.","error");
     return;
@@ -993,26 +642,18 @@ $("registerForm").addEventListener("submit",async event=>{
 
   try{
     const {data,error} = await client.auth.signUp({
-      email,
-      password,
-      options:{
-        data:{full_name:name},
-        emailRedirectTo:AUTH_REDIRECT_URL
-      }
+      email,password,
+      options:{data:{full_name:name},emailRedirectTo:AUTH_REDIRECT_URL}
     });
-
     if(error) throw error;
 
     if(data.session && data.user){
       currentUser = data.user;
       await showDashboard(currentUser);
     }else{
-      const successMessage =
-        "Account created successfully. Please check your email and click the TROVIA verification link.";
-
       $("registerForm").reset();
       showLogin();
-      showMessage($("authMessage"),successMessage,"success");
+      showMessage($("authMessage"),"Account created successfully. Please check your email and click the TROVIA verification link.","success");
     }
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
@@ -1025,7 +666,6 @@ $("registerForm").addEventListener("submit",async event=>{
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
   clearMessage($("authMessage"));
-
   const button = $("loginButton");
   setLoading(button,true,"Login to TROVIA");
 
@@ -1034,9 +674,7 @@ $("loginForm").addEventListener("submit",async event=>{
       email:$("loginEmail").value.trim(),
       password:$("loginPassword").value
     });
-
     if(error) throw error;
-
     currentUser = data.user;
     await showDashboard(currentUser);
   }catch(error){
@@ -1049,33 +687,21 @@ $("loginForm").addEventListener("submit",async event=>{
 /* PASSWORD RESET */
 $("forgotPassword").addEventListener("click",async()=>{
   const email = $("loginEmail").value.trim();
-
   if(!email){
     showMessage($("authMessage"),"Enter your email address first.","error");
     $("loginEmail").focus();
     return;
   }
-
   try{
-    const {error} = await client.auth.resetPasswordForEmail(
-      email,
-      {redirectTo:AUTH_REDIRECT_URL}
-    );
-
+    const {error} = await client.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});
     if(error) throw error;
-
-    showMessage(
-      $("authMessage"),
-      "Password reset instructions have been sent to your email.",
-      "success"
-    );
+    showMessage($("authMessage"),"Password reset instructions have been sent to your email.","success");
   }catch(error){
     showMessage($("authMessage"),friendlyError(error),"error");
   }
 });
 
 /* SERVICE PROVIDER REGISTRATION */
-
 function providerStatusLabel(status){
   if(status==="approved") return "Approved";
   if(status==="rejected") return "Rejected";
@@ -1085,7 +711,6 @@ function providerStatusLabel(status){
 function renderProviderProfile(profile){
   const status = profile.approval_status;
   const card = $("providerCurrentStatus");
-
   let statusClass = "";
   let cardClass = "";
 
@@ -1104,23 +729,13 @@ function renderProviderProfile(profile){
       : "Your application has been received and is waiting for review. You can update your details while it is pending.";
 
   card.className = "provider-status-card " + cardClass;
-
   card.innerHTML = `
     <h3>${escapeHTML(profile.business_name)}</h3>
     <span class="status ${statusClass}">${escapeHTML(providerStatusLabel(status))}</span>
     <p>${escapeHTML(statusDescription)}</p>
-    ${
-      profile.description
-        ? `<p><strong>Services:</strong> ${escapeHTML(profile.description)}</p>`
-        : ""
-    }
-    ${
-      profile.service_area
-        ? `<p><strong>Service area:</strong> ${escapeHTML(profile.service_area)}</p>`
-        : ""
-    }
+    ${profile.description ? `<p><strong>Services:</strong> ${escapeHTML(profile.description)}</p>` : ""}
+    ${profile.service_area ? `<p><strong>Service area:</strong> ${escapeHTML(profile.service_area)}</p>` : ""}
   `;
-
   card.classList.remove("hidden");
 
   if(status==="pending"){
@@ -1129,8 +744,7 @@ function renderProviderProfile(profile){
     $("providerDescription").value = profile.description || "";
     $("providerServiceArea").value = profile.service_area || "";
     $("providerSubmitButton").textContent = "Update Pending Application";
-    $("providerFormNote").textContent =
-      "You can update your application while it is pending. Its approval status will remain pending.";
+    $("providerFormNote").textContent = "You can update your application while it is pending. Its approval status will remain pending.";
     $("providerNoApplication").classList.add("hidden");
   }else{
     $("providerForm").classList.add("hidden");
@@ -1141,11 +755,8 @@ function renderProviderProfile(profile){
 async function loadProviderProfile(){
   if(!currentUser) return;
 
-  const statusCard = $("providerCurrentStatus");
-  const form = $("providerForm");
-
-  statusCard.classList.add("hidden");
-  form.classList.add("hidden");
+  $("providerCurrentStatus").classList.add("hidden");
+  $("providerForm").classList.add("hidden");
   $("providerNoApplication").classList.add("hidden");
   clearMessage($("providerMessage"));
 
@@ -1157,82 +768,46 @@ async function loadProviderProfile(){
       .maybeSingle();
 
     if(error) throw error;
-
     currentProviderProfile = data || null;
 
     if(data){
       renderProviderProfile(data);
     }else{
-      $("providerCurrentStatus").classList.add("hidden");
       $("providerForm").reset();
       $("providerForm").classList.remove("hidden");
       $("providerSubmitButton").textContent = "Submit Provider Application";
-      $("providerFormNote").textContent =
-        "Your application will be saved as pending until an administrator reviews it.";
+      $("providerFormNote").textContent = "Your application will be saved as pending until an administrator reviews it.";
     }
-
   }catch(error){
     console.error("TROVIA provider profile loading error:",error);
-
-    showMessage(
-      $("providerMessage"),
-      "Could not load your provider application. " + friendlyError(error),
-      "error"
-    );
+    showMessage($("providerMessage"),"Could not load your provider application. " + friendlyError(error),"error");
   }
 }
 
 $("providerForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
   if(!currentUser){
-    showMessage(
-      $("providerMessage"),
-      "Please sign in to submit a provider application.",
-      "error"
-    );
+    showMessage($("providerMessage"),"Please sign in to submit a provider application.","error");
     return;
   }
 
   clearMessage($("providerMessage"));
-
   const businessName = $("providerBusinessName").value.trim();
   const description = $("providerDescription").value.trim();
   const serviceArea = $("providerServiceArea").value.trim();
 
   if(!businessName){
-    showMessage(
-      $("providerMessage"),
-      "Please enter your business or professional name.",
-      "error"
-    );
+    showMessage($("providerMessage"),"Please enter your business or professional name.","error");
     $("providerBusinessName").focus();
     return;
   }
-
-  if(businessName.length>150){
-    showMessage(
-      $("providerMessage"),
-      "Your business name must be 150 characters or fewer.",
-      "error"
-    );
-    return;
-  }
-
-  if(description.length>3000 || serviceArea.length>200){
-    showMessage(
-      $("providerMessage"),
-      "Please check the length of your application details.",
-      "error"
-    );
+  if(businessName.length>150 || description.length>3000 || serviceArea.length>200){
+    showMessage($("providerMessage"),"Please check the length of your application details.","error");
     return;
   }
 
   const button = $("providerSubmitButton");
-  const originalText = currentProviderProfile
-    ? "Update Pending Application"
-    : "Submit Provider Application";
-
+  const originalText = currentProviderProfile ? "Update Pending Application" : "Submit Provider Application";
   setLoading(button,true,originalText);
 
   try{
@@ -1246,15 +821,8 @@ $("providerForm").addEventListener("submit",async event=>{
     };
 
     let result;
-
     if(currentProviderProfile){
-      /*
-        Update only this user's existing pending profile.
-        The database RLS policy independently enforces ownership
-        and pending status.
-      */
-      result = await client
-        .from("provider_profiles")
+      result = await client.from("provider_profiles")
         .update({
           business_name:profileData.business_name,
           description:profileData.description,
@@ -1266,72 +834,35 @@ $("providerForm").addEventListener("submit",async event=>{
         .eq("approval_status","pending")
         .select()
         .maybeSingle();
-
     }else{
-      /*
-        Create one pending profile for this account.
-        The database UNIQUE constraint on user_id prevents duplicates.
-      */
-      result = await client
-        .from("provider_profiles")
-        .insert(profileData)
-        .select()
-        .single();
+      result = await client.from("provider_profiles").insert(profileData).select().single();
     }
 
     if(result.error) throw result.error;
-
-    if(!result.data){
-      throw new Error(
-        "No profile was returned after saving. Refresh the page and check your application status before trying again."
-      );
-    }
+    if(!result.data) throw new Error("No profile was returned after saving. Refresh the page and check your application status before trying again.");
 
     currentProviderProfile = result.data;
-
-    renderProviderProfile(result.data);
-
-    showMessage(
-      $("providerMessage"),
-      currentProviderProfile
-        ? "Your provider application has been saved successfully."
-        : "Your provider application has been submitted.",
-      "success"
-    );
-
-    /*
-      The profile is now saved. Refresh from Supabase so the dashboard
-      displays the actual database status.
-    */
     await loadProviderProfile();
-
-    showMessage(
-      $("providerMessage"),
-      "Your provider application has been saved successfully. Its current status is " +
-      providerStatusLabel(currentProviderProfile.approval_status) + ".",
-      "success"
-    );
-
+    showMessage($("providerMessage"),"Your provider application has been saved successfully. Its current status is " + providerStatusLabel(currentProviderProfile.approval_status) + ".","success");
   }catch(error){
     console.error("TROVIA provider application submission error:",error);
-
-    showMessage(
-      $("providerMessage"),
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("providerMessage"),friendlyError(error),"error");
   }finally{
-    setLoading(
-      button,
-      false,
-      currentProviderProfile
-        ? "Update Pending Application"
-        : "Submit Provider Application"
-    );
+    setLoading(button,false,currentProviderProfile ? "Update Pending Application" : "Submit Provider Application");
   }
 });
 
-/* LISTING CATEGORY OPTIONS */
+/* SHARED PHOTO VALIDATION */
+function validatePhotoFiles(files){
+  if(files.length>MAX_PHOTOS) return "Please select no more than 5 photos.";
+  for(const file of files){
+    if(!ALLOWED_TYPES.includes(file.type)) return "Only JPG, PNG and WebP photos are allowed.";
+    if(file.size>MAX_FILE_SIZE) return "Each photo must be 5 MB or smaller.";
+  }
+  return "";
+}
+
+/* EXISTING LISTING CATEGORY OPTIONS */
 const listingTypes = {
   "buy-sell":[
     ["sell","I want to sell"],
@@ -1352,9 +883,7 @@ const listingTypes = {
   ]
 };
 
-function setRequired(id,required){
-  $(id).required = required;
-}
+function setRequired(id,required){$(id).required = required;}
 
 function updateCategoryForm(){
   const category = $("mainCategory").value;
@@ -1366,104 +895,89 @@ function updateCategoryForm(){
   $("photoFields").classList.toggle("hidden",!category);
 
   [
-    "propertyListingType",
-    "propertyCategory",
-    "houseType",
-    "propertyPrice",
-    "whatsappNumber",
-    "propertyTitle",
-    "propertyLocation",
-    "propertyDescription"
+    "propertyListingType","propertyCategory","houseType","propertyPrice",
+    "whatsappNumber","propertyTitle","propertyLocation","propertyDescription"
   ].forEach(id=>setRequired(id,isProperty));
 
-  [
-    "listingTitle",
-    "listingLocation",
-    "listingDescription"
-  ].forEach(id=>setRequired(id,isMarketplace));
-
+  ["listingTitle","listingLocation","listingDescription"].forEach(id=>setRequired(id,isMarketplace));
   $("listingType").required = isMarketplace;
   $("listingType").disabled = !isMarketplace;
 
   if(isMarketplace){
     const options = listingTypes[category] || [];
-
     $("listingType").innerHTML =
       '<option value="">Choose listing type</option>' +
-      options.map(([value,label])=>
-        `<option value="${escapeHTML(value)}">${escapeHTML(label)}</option>`
-      ).join("");
+      options.map(([value,label])=>`<option value="${escapeHTML(value)}">${escapeHTML(label)}</option>`).join("");
   }else{
-    $("listingType").innerHTML =
-      '<option value="">Choose listing type</option>';
+    $("listingType").innerHTML = '<option value="">Choose listing type</option>';
   }
-
   updatePropertyCategory();
 }
 
-/* BEDROOMS FIELD */
 function updatePropertyCategory(){
-  const category = $("propertyCategory").value;
-  const showBedrooms = category==="residential";
-
+  const showBedrooms = $("propertyCategory").value==="residential";
   $("bedroomsField").classList.toggle("hidden",!showBedrooms);
-
-  // Bedrooms are always optional.
   $("bedrooms").required = false;
-
-  // Do not retain a bedroom value when switching to land or commercial.
-  if(!showBedrooms){
-    $("bedrooms").value = "";
-  }
+  if(!showBedrooms) $("bedrooms").value = "";
 }
-
 $("mainCategory").addEventListener("change",updateCategoryForm);
 $("propertyCategory").addEventListener("change",updatePropertyCategory);
 
-/* PHOTO PREVIEW */
+/* EXISTING LISTING PHOTO PREVIEW */
 function clearPhotoPreview(){
   previewUrls.forEach(url=>URL.revokeObjectURL(url));
   previewUrls = [];
   $("photoPreview").innerHTML = "";
 }
-
 $("listingPhotos").addEventListener("change",()=>{
   clearPhotoPreview();
-
   const files = Array.from($("listingPhotos").files);
   $("photoCount").textContent = "";
+  const validationError = validatePhotoFiles(files);
 
-  if(files.length>MAX_PHOTOS){
+  if(validationError){
     $("listingPhotos").value = "";
-    $("photoCount").textContent = "Please select no more than 5 photos.";
+    $("photoCount").textContent = validationError;
     return;
   }
 
-  for(const file of files){
-    if(!ALLOWED_TYPES.includes(file.type)){
-      $("listingPhotos").value = "";
-      $("photoCount").textContent = "Only JPG, PNG and WebP photos are allowed.";
-      return;
-    }
-
-    if(file.size>MAX_FILE_SIZE){
-      $("listingPhotos").value = "";
-      $("photoCount").textContent = "Each photo must be 5 MB or smaller.";
-      return;
-    }
-  }
-
   $("photoCount").textContent = files.length + " photo(s) selected.";
-
   files.forEach(file=>{
     const image = document.createElement("img");
     const url = URL.createObjectURL(file);
-
     previewUrls.push(url);
     image.src = url;
     image.alt = "Selected listing photo";
-
     $("photoPreview").appendChild(image);
+  });
+});
+
+/* TRADE-IN PHOTO PREVIEW - SEPARATE FROM NORMAL LISTING PHOTOS */
+function clearTradePhotoPreview(){
+  tradePreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+  tradePreviewUrls = [];
+  $("tradePhotoPreview").innerHTML = "";
+}
+$("tradePhotos").addEventListener("change",()=>{
+  clearTradePhotoPreview();
+  const files = Array.from($("tradePhotos").files);
+  $("tradePhotoCount").textContent = "";
+  const validationError = validatePhotoFiles(files);
+
+  if(validationError){
+    $("tradePhotos").value = "";
+    $("tradePhotoCount").textContent = validationError;
+    return;
+  }
+
+  $("tradePhotoCount").textContent = files.length + " photo(s) selected.";
+  files.forEach(file=>{
+    const image = document.createElement("img");
+    const url = URL.createObjectURL(file);
+    tradePreviewUrls.push(url);
+    image.src = url;
+    image.alt = "Selected Trade-In item photo";
+    $("tradePhotoPreview").appendChild(image);
   });
 });
 
@@ -1476,19 +990,9 @@ async function uploadListingPhotos(files,userId){
 
   try{
     for(const file of files){
-      const extension = file.name.includes(".")
-        ? file.name.split(".").pop().toLowerCase()
-        : "jpg";
-
-      const safeExtension = /^[a-z0-9]+$/.test(extension)
-        ? extension
-        : "jpg";
-
-      const filePath =
-        userId + "/" +
-        Date.now() + "-" +
-        Math.random().toString(36).slice(2,10) +
-        "." + safeExtension;
+      const extension = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "jpg";
+      const safeExtension = /^[a-z0-9]+$/.test(extension) ? extension : "jpg";
+      const filePath = userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2,10) + "." + safeExtension;
 
       const {data:uploadData,error:uploadError} = await client.storage
         .from(STORAGE_BUCKET)
@@ -1499,45 +1003,22 @@ async function uploadListingPhotos(files,userId){
         });
 
       if(uploadError) throw uploadError;
-
-      if(!uploadData?.path){
-        throw new Error("Supabase did not return the uploaded photo path.");
-      }
+      if(!uploadData?.path) throw new Error("Supabase did not return the uploaded photo path.");
 
       uploadedPaths.push(uploadData.path);
-
-      const {data:urlData} = client.storage
-        .from(STORAGE_BUCKET)
-        .getPublicUrl(uploadData.path);
-
-      if(!urlData?.publicUrl){
-        throw new Error("The photo uploaded, but Supabase could not create its public URL.");
-      }
+      const {data:urlData} = client.storage.from(STORAGE_BUCKET).getPublicUrl(uploadData.path);
+      if(!urlData?.publicUrl) throw new Error("The photo uploaded, but Supabase could not create its public URL.");
 
       uploadedUrls.push(urlData.publicUrl);
     }
-
     return uploadedUrls;
-
   }catch(error){
     if(uploadedPaths.length){
-      const {error:removeError} = await client.storage
-        .from(STORAGE_BUCKET)
-        .remove(uploadedPaths);
-
-      if(removeError){
-        console.error("Could not clean up partially uploaded photos:",removeError);
-      }
+      const {error:removeError} = await client.storage.from(STORAGE_BUCKET).remove(uploadedPaths);
+      if(removeError) console.error("Could not clean up partially uploaded photos:",removeError);
     }
-
     console.error("TROVIA photo upload error:",error);
-
-    throw new Error(
-      "Photo upload failed in bucket '" +
-      STORAGE_BUCKET +
-      "'. " +
-      (error?.message || "Unknown Storage error.")
-    );
+    throw new Error("Photo upload failed in bucket '" + STORAGE_BUCKET + "'. " + (error?.message || "Unknown Storage error."));
   }
 }
 
@@ -1546,68 +1027,38 @@ async function submitProperty(files){
   const listingType = $("propertyListingType").value;
   const category = $("propertyCategory").value;
   const houseType = $("houseType").value.trim();
-
   const bedroomsValue = $("bedrooms").value.trim();
-
   const priceInput = $("propertyPrice").value;
   const price = Number(priceInput);
-
   const title = $("propertyTitle").value.trim();
   const location = $("propertyLocation").value.trim();
   const description = $("propertyDescription").value.trim();
   const whatsapp = cleanPhone($("whatsappNumber").value);
 
-  if(
-    !listingType ||
-    !category ||
-    !houseType ||
-    !title ||
-    !location ||
-    !description ||
-    !whatsapp ||
-    !priceInput
-  ){
+  if(!listingType || !category || !houseType || !title || !location || !description || !whatsapp || !priceInput){
     throw new Error("Please complete all required property fields.");
   }
+  if(!Number.isFinite(price) || price<=0) throw new Error("Enter a valid property price.");
 
-  if(!Number.isFinite(price) || price<=0){
-    throw new Error("Enter a valid property price.");
-  }
-
-  /*
-    Residential + number entered = save the number.
-    Residential + empty field = save NULL.
-    Commercial or land = save NULL.
-  */
   let bedrooms = null;
-
   if(category==="residential" && bedroomsValue!==""){
     const parsedBedrooms = Number(bedroomsValue);
-
-    if(
-      !Number.isInteger(parsedBedrooms) ||
-      parsedBedrooms<0 ||
-      parsedBedrooms>100
-    ){
+    if(!Number.isInteger(parsedBedrooms) || parsedBedrooms<0 || parsedBedrooms>100){
       throw new Error("Enter a valid whole number of bedrooms between 0 and 100.");
     }
-
     bedrooms = parsedBedrooms;
   }
 
-  const photoUrls = files.length
-    ? await uploadListingPhotos(files,currentUser.id)
-    : [];
-
+  const photoUrls = files.length ? await uploadListingPhotos(files,currentUser.id) : [];
   const propertyData = {
     owner_id:currentUser.id,
-    title:title,
-    location:location,
+    title,
+    location,
     house_type:houseType,
     rent:listingType==="rent" ? price : null,
     sale_price:listingType==="sale" ? price : null,
-    bedrooms:bedrooms,
-    description:description,
+    bedrooms,
+    description,
     photo_url:photoUrls[0] || null,
     photo_urls:photoUrls,
     whatsapp_number:whatsapp,
@@ -1616,10 +1067,7 @@ async function submitProperty(files){
     property_category:category
   };
 
-  const {error} = await client
-    .from("properties")
-    .insert(propertyData);
-
+  const {error} = await client.from("properties").insert(propertyData);
   if(error){
     console.error("TROVIA property submission error:",error);
     throw error;
@@ -1640,17 +1088,12 @@ async function submitMarketplaceListing(files){
   if(!listingType || !title || !location || !description){
     throw new Error("Please complete all required marketplace fields.");
   }
-
   if(price!==null && (!Number.isFinite(price) || price<0)){
     throw new Error("Enter a valid price or budget.");
   }
 
-  const photoUrls = files.length
-    ? await uploadListingPhotos(files,currentUser.id)
-    : [];
-
-  const fullDescription =
-    "[Listing type: " + listingType + "]\n\n" + description;
+  const photoUrls = files.length ? await uploadListingPhotos(files,currentUser.id) : [];
+  const fullDescription = "[Listing type: " + listingType + "]\n\n" + description;
 
   const listingData = {
     owner_id:currentUser.id,
@@ -1664,71 +1107,137 @@ async function submitMarketplaceListing(files){
     status:"pending"
   };
 
-  const {error} = await client
-    .from("marketplace_listings")
-    .insert(listingData);
-
+  const {error} = await client.from("marketplace_listings").insert(listingData);
   if(error){
     console.error("TROVIA marketplace submission error:",error);
     throw error;
   }
 }
 
-/* MAIN LISTING SUBMISSION */
+/* TRADE-IN LISTING SUBMISSION */
+async function submitTradeListing(files){
+  const title = $("tradeTitle").value.trim();
+  const category = $("tradeCategory").value;
+  const condition = $("tradeCondition").value;
+  const location = $("tradeLocation").value.trim();
+  const description = $("tradeDescription").value.trim();
+  const desiredExchange = $("tradeDesiredExchange").value.trim();
+  const ownerValueInput = $("tradeOwnerValue").value.trim();
+  const valuationNote = $("tradeValuationNote").value.trim();
+
+  if(!title || !category || !condition || !location || !description || !desiredExchange){
+    throw new Error("Please complete all required Trade-In fields.");
+  }
+
+  if(title.length>150 || location.length>150 || description.length>3000 || desiredExchange.length>1500 || valuationNote.length>1000){
+    throw new Error("Please check the length of your Trade-In details.");
+  }
+
+  let ownerEstimatedValue = null;
+  if(ownerValueInput!==""){
+    ownerEstimatedValue = Number(ownerValueInput);
+    if(!Number.isFinite(ownerEstimatedValue) || ownerEstimatedValue<0){
+      throw new Error("Enter a valid estimated value, or leave the value field blank.");
+    }
+  }
+
+  const photoUrls = files.length ? await uploadListingPhotos(files,currentUser.id) : [];
+
+  const tradeListingData = {
+    owner_id:currentUser.id,
+    title,
+    description,
+    category,
+    item_condition:condition,
+    location,
+    latitude:null,
+    longitude:null,
+    photo_urls:photoUrls,
+    desired_exchange:desiredExchange,
+    owner_estimated_value:ownerEstimatedValue,
+    valuation_note:valuationNote || null,
+    currency:"KES",
+    status:"pending"
+  };
+
+  /*
+    platform_estimated_value is intentionally not included.
+    The platform valuation must be controlled by TROVIA, not the user.
+  */
+  const {error} = await client.from("trade_listings").insert(tradeListingData);
+
+  if(error){
+    console.error("TROVIA Trade-In submission error:",error);
+    throw error;
+  }
+}
+
+/* TRADE-IN FORM SUBMISSION */
+$("tradeForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  if(!currentUser){
+    showMessage($("tradeMessage"),"Please sign in before submitting a Trade-In listing.","error");
+    return;
+  }
+
+  clearMessage($("tradeMessage"));
+  const files = Array.from($("tradePhotos").files);
+  const validationError = validatePhotoFiles(files);
+
+  if(validationError){
+    showMessage($("tradeMessage"),validationError,"error");
+    return;
+  }
+
+  const button = $("submitTradeButton");
+  setLoading(button,true,"Submit Trade-In Listing for Approval");
+
+  try{
+    await submitTradeListing(files);
+
+    $("tradeForm").reset();
+    $("tradeCurrency").value = "KES (Kenyan Shilling)";
+    clearTradePhotoPreview();
+    $("tradePhotoCount").textContent = "";
+
+    showMessage(
+      $("tradeMessage"),
+      "Your Trade-In listing has been submitted successfully and is awaiting TROVIA approval.",
+      "success"
+    );
+
+    await loadMyListings();
+  }catch(error){
+    console.error("TROVIA Trade-In submission error:",error);
+    showMessage($("tradeMessage"),friendlyError(error),"error");
+  }finally{
+    setLoading(button,false,"Submit Trade-In Listing for Approval");
+  }
+});
+
+/* MAIN PROPERTY / MARKETPLACE LISTING SUBMISSION */
 $("listingForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   if(!currentUser){
-    showMessage(
-      $("dashboardMessage"),
-      "Please sign in before submitting a listing.",
-      "error"
-    );
+    showMessage($("dashboardMessage"),"Please sign in before submitting a listing.","error");
     return;
   }
 
   clearMessage($("dashboardMessage"));
-
   const category = $("mainCategory").value;
 
   if(!category){
-    showMessage(
-      $("dashboardMessage"),
-      "Choose a listing category first.",
-      "error"
-    );
+    showMessage($("dashboardMessage"),"Choose a listing category first.","error");
     return;
   }
 
   const files = Array.from($("listingPhotos").files);
-
-  if(files.length>MAX_PHOTOS){
-    showMessage(
-      $("dashboardMessage"),
-      "You can upload a maximum of 5 photos.",
-      "error"
-    );
+  const validationError = validatePhotoFiles(files);
+  if(validationError){
+    showMessage($("dashboardMessage"),validationError,"error");
     return;
-  }
-
-  for(const file of files){
-    if(!ALLOWED_TYPES.includes(file.type)){
-      showMessage(
-        $("dashboardMessage"),
-        "One of your photos has an unsupported format.",
-        "error"
-      );
-      return;
-    }
-
-    if(file.size>MAX_FILE_SIZE){
-      showMessage(
-        $("dashboardMessage"),
-        "Each photo must be 5 MB or smaller.",
-        "error"
-      );
-      return;
-    }
   }
 
   const button = $("submitListingButton");
@@ -1741,27 +1250,15 @@ $("listingForm").addEventListener("submit",async event=>{
       await submitMarketplaceListing(files);
     }
 
-    showMessage(
-      $("dashboardMessage"),
-      "Your listing has been submitted successfully and is awaiting approval.",
-      "success"
-    );
-
+    showMessage($("dashboardMessage"),"Your listing has been submitted successfully and is awaiting approval.","success");
     $("listingForm").reset();
     clearPhotoPreview();
     $("photoCount").textContent = "";
     updateCategoryForm();
-
     await loadMyListings();
-
   }catch(error){
     console.error("TROVIA listing submission error:",error);
-
-    showMessage(
-      $("dashboardMessage"),
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("dashboardMessage"),friendlyError(error),"error");
   }finally{
     setLoading(button,false,"Submit Listing for Approval");
   }
@@ -1770,15 +1267,10 @@ $("listingForm").addEventListener("submit",async event=>{
 /* DASHBOARD */
 async function showDashboard(user){
   currentUser = user;
-
   $("authSection").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 
-  const name =
-    user.user_metadata?.full_name ||
-    user.email ||
-    "TROVIA member";
-
+  const name = user.user_metadata?.full_name || user.email || "TROVIA member";
   $("welcomeText").textContent = "Welcome, " + name + ".";
 
   await Promise.all([
@@ -1789,24 +1281,26 @@ async function showDashboard(user){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* LOAD USER LISTINGS */
+/* LOAD ALL THREE TYPES OF USER LISTINGS */
 async function loadMyListings(){
   if(!currentUser) return;
 
   const container = $("myListings");
-  container.innerHTML =
-    '<div class="empty">Loading your listings...</div>';
+  container.innerHTML = '<div class="empty">Loading your listings...</div>';
 
   try{
-    const [propertyResult,marketplaceResult] = await Promise.all([
-      client
-        .from("properties")
+    const [propertyResult,marketplaceResult,tradeResult] = await Promise.all([
+      client.from("properties")
         .select("*")
         .eq("owner_id",currentUser.id)
         .order("created_at",{ascending:false}),
 
-      client
-        .from("marketplace_listings")
+      client.from("marketplace_listings")
+        .select("*")
+        .eq("owner_id",currentUser.id)
+        .order("created_at",{ascending:false}),
+
+      client.from("trade_listings")
         .select("*")
         .eq("owner_id",currentUser.id)
         .order("created_at",{ascending:false})
@@ -1814,6 +1308,7 @@ async function loadMyListings(){
 
     if(propertyResult.error) throw propertyResult.error;
     if(marketplaceResult.error) throw marketplaceResult.error;
+    if(tradeResult.error) throw tradeResult.error;
 
     const properties = (propertyResult.data || []).map(item=>({
       ...item,
@@ -1827,49 +1322,53 @@ async function loadMyListings(){
       approved:item.status==="approved"
     }));
 
-    const allListings = [...properties,...marketplace].sort(
+    const tradeListings = (tradeResult.data || []).map(item=>({
+      ...item,
+      recordType:"trade",
+      approved:item.status==="approved"
+    }));
+
+    const allListings = [...properties,...marketplace,...tradeListings].sort(
       (a,b)=>new Date(b.created_at || 0)-new Date(a.created_at || 0)
     );
 
     $("totalListings").textContent = allListings.length;
+    $("approvedListings").textContent = allListings.filter(item=>item.approved).length;
 
-    $("approvedListings").textContent =
-      allListings.filter(item=>item.approved).length;
-
-    $("pendingListings").textContent =
-      allListings.filter(item=>
-        item.recordType==="property"
-          ? item.is_approved!==true
-          : item.status==="pending"
-      ).length;
+    $("pendingListings").textContent = allListings.filter(item=>{
+      if(item.recordType==="property"){
+        return item.is_approved!==true;
+      }
+      return item.status==="pending";
+    }).length;
 
     if(!allListings.length){
-      container.innerHTML =
-        '<div class="empty">You have not posted any listings yet. Create your first listing above.</div>';
+      container.innerHTML = '<div class="empty">You have not posted any listings yet. Create your first listing above.</div>';
       return;
     }
 
     container.innerHTML = allListings.map(renderListing).join("");
-
   }catch(error){
     console.error("TROVIA dashboard loading error:",error);
-
-    container.innerHTML =
-      '<div class="empty">Could not load your listings: ' +
-      escapeHTML(friendlyError(error)) +
-      '</div>';
+    container.innerHTML = '<div class="empty">Could not load your listings: ' + escapeHTML(friendlyError(error)) + '</div>';
   }
 }
 
 /* RENDER DASHBOARD LISTINGS */
 function renderListing(item){
   const isProperty = item.recordType==="property";
+  const isTrade = item.recordType==="trade";
   const title = item.title || "Untitled listing";
   const location = item.location || "Location not provided";
 
-  const photos = isProperty
-    ? (Array.isArray(item.photo_urls) ? item.photo_urls : [])
-    : (Array.isArray(item.photos) ? item.photos : []);
+  let photos = [];
+  if(isProperty){
+    photos = Array.isArray(item.photo_urls) ? item.photo_urls : [];
+  }else if(isTrade){
+    photos = Array.isArray(item.photo_urls) ? item.photo_urls : [];
+  }else{
+    photos = Array.isArray(item.photos) ? item.photos : [];
+  }
 
   const imageUrl = photos[0] || (isProperty ? item.photo_url : null);
 
@@ -1882,37 +1381,93 @@ function renderListing(item){
       statusClass = "approved";
     }
   }else{
-    if(item.status==="approved"){
-      status = "Approved";
-      statusClass = "approved";
-    }else if(item.status==="rejected"){
-      status = "Rejected";
-      statusClass = "rejected";
-    }else if(item.status==="suspended"){
-      status = "Suspended";
-      statusClass = "rejected";
+    switch(item.status){
+      case "approved":
+        status = "Approved";
+        statusClass = "approved";
+        break;
+      case "rejected":
+        status = "Rejected";
+        statusClass = "rejected";
+        break;
+      case "suspended":
+        status = "Suspended";
+        statusClass = "rejected";
+        break;
+      case "reserved":
+        status = "Reserved";
+        statusClass = "neutral";
+        break;
+      case "traded":
+        status = "Traded";
+        statusClass = "approved";
+        break;
+      case "paused":
+        status = "Paused";
+        statusClass = "neutral";
+        break;
+      case "withdrawn":
+        status = "Withdrawn";
+        statusClass = "neutral";
+        break;
+      case "pending":
+        status = "Pending approval";
+        break;
     }
   }
 
   let price = "Price not provided";
-
   if(isProperty){
     price = item.listing_type==="rent"
       ? formatPrice(item.rent) + " / rent"
       : formatPrice(item.sale_price);
+  }else if(isTrade){
+    price = item.owner_estimated_value!==null && item.owner_estimated_value!==undefined
+      ? "Your estimate: " + formatPrice(item.owner_estimated_value)
+      : "Owner estimate not provided";
   }else{
     price = formatPrice(item.price);
   }
 
-  const typeLabel = isProperty
-    ? "Property"
-    : (item.category_slug || "Marketplace");
+  let typeLabel = "Marketplace";
+  if(isProperty){
+    typeLabel = "Property";
+  }else if(isTrade){
+    typeLabel = "Trade-In";
+  }else{
+    typeLabel = item.category_slug || "Marketplace";
+  }
 
   let listingTypeLabel = "";
-
-  if(!isProperty && item.description){
+  if(!isProperty && !isTrade && item.description){
     const match = item.description.match(/^\[Listing type: ([^\]]+)\]/);
     if(match) listingTypeLabel = match[1];
+  }
+
+  let tradeDetails = "";
+  if(isTrade){
+    const categoryLabels = {
+      electronics:"Electronics",
+      furniture:"Furniture",
+      vehicles:"Vehicles",
+      appliances:"Appliances",
+      household:"Household",
+      equipment:"Equipment",
+      other:"Other"
+    };
+    const conditionLabels = {
+      new:"New",
+      like_new:"Like new",
+      good:"Good",
+      fair:"Fair",
+      for_parts:"For parts / repair"
+    };
+
+    tradeDetails = `
+      <p><strong>Category:</strong> ${escapeHTML(categoryLabels[item.category] || item.category || "Not specified")}</p>
+      <p><strong>Condition:</strong> ${escapeHTML(conditionLabels[item.item_condition] || item.item_condition || "Not specified")}</p>
+      <p><strong>Looking for:</strong> ${escapeHTML(item.desired_exchange || "Not specified")}</p>
+    `;
   }
 
   return `
@@ -1925,13 +1480,10 @@ function renderListing(item){
       <div>
         <h3>${escapeHTML(title)}</h3>
         <span class="type-tag">${escapeHTML(typeLabel)}</span>
-        ${
-          listingTypeLabel
-            ? `<span class="type-tag">${escapeHTML(listingTypeLabel)}</span>`
-            : ""
-        }
+        ${listingTypeLabel ? `<span class="type-tag">${escapeHTML(listingTypeLabel)}</span>` : ""}
         <p>${escapeHTML(location)}</p>
         <p><strong>${escapeHTML(price)}</strong></p>
+        ${tradeDetails}
         <span class="status ${statusClass}">${escapeHTML(status)}</span>
       </div>
     </article>
@@ -1945,7 +1497,6 @@ $("logoutButton").addEventListener("click",async()=>{
 
   try{
     const {error} = await client.auth.signOut();
-
     if(error) throw error;
 
     currentUser = null;
@@ -1955,18 +1506,19 @@ $("logoutButton").addEventListener("click",async()=>{
     $("authSection").classList.remove("hidden");
 
     $("listingForm").reset();
+    $("tradeForm").reset();
     $("providerForm").reset();
+
     clearPhotoPreview();
+    clearTradePhotoPreview();
     $("photoCount").textContent = "";
+    $("tradePhotoCount").textContent = "";
+    $("tradeCurrency").value = "KES (Kenyan Shilling)";
+
     updateCategoryForm();
     showLogin();
-
   }catch(error){
-    showMessage(
-      $("dashboardMessage"),
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("dashboardMessage"),friendlyError(error),"error");
   }finally{
     button.disabled = false;
   }
@@ -1976,7 +1528,6 @@ $("logoutButton").addEventListener("click",async()=>{
 async function initialise(){
   try{
     const {data,error} = await client.auth.getSession();
-
     if(error) throw error;
 
     if(data.session?.user){
@@ -1985,14 +1536,8 @@ async function initialise(){
       $("authSection").classList.remove("hidden");
       $("dashboard").classList.add("hidden");
     }
-
   }catch(error){
-    showMessage(
-      $("authMessage"),
-      "Could not restore your session. Please sign in again. " +
-      friendlyError(error),
-      "error"
-    );
+    showMessage($("authMessage"),"Could not restore your session. Please sign in again. " + friendlyError(error),"error");
   }
 }
 
