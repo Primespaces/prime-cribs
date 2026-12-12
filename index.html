@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F36B35">
-<meta name="description" content="Discover properties, products, services, equipment and taskers across Kenya with TROVIA.">
+<meta name="description" content="Discover properties, products, services, hire opportunities, taskers and Trade-In exchanges across Kenya with TROVIA.">
 <meta property="og:title" content="TROVIA | Find It. Connect. Get It Done.">
-<meta property="og:description" content="Your connection to properties, products, services and opportunities across Kenya.">
+<meta property="og:description" content="Your connection to properties, products, services, hire opportunities, taskers and Trade-In exchanges across Kenya.">
 <meta property="og:type" content="website">
 <title>TROVIA | Find It. Connect. Get It Done.</title>
 
@@ -201,7 +201,7 @@ img{max-width:100%;display:block}
 /* CATEGORY CARDS */
 
 .category-grid{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
   gap:16px;
 }
 .category-card{
@@ -501,6 +501,7 @@ footer{background:#252321;color:white;padding:48px 0 21px}
       <a href="index.html">Home</a>
       <a href="marketplace.html">Explore</a>
       <a href="marketplace.html?category=property">Properties</a>
+      <a href="#trade-in">Trade-In</a>
       <a href="#grow">Partner with us</a>
       <a href="#contact">Contact</a>
       <a href="post.html">My Account</a>
@@ -518,17 +519,17 @@ footer{background:#252321;color:white;padding:48px 0 21px}
       <h1>Find what you need.<br><span>Make it happen.</span></h1>
 
       <p>
-        Discover homes, products, local services, equipment and people
-        ready to help — all in one place.
+        Discover homes, products, local services, equipment, taskers and Trade-In opportunities
+        — all in one place.
       </p>
 
       <div class="hero-actions">
         <a class="button button-primary" href="marketplace.html">Explore TROVIA <span aria-hidden="true">&nbsp;→</span></a>
-        <a class="button button-light" href="post.html">Start listing</a>
+        <a class="button button-light" href="#trade-in">Explore Trade-In</a>
       </div>
 
       <div class="trust-row">
-        <span>Five useful categories</span>
+        <span>Six marketplace categories</span>
         <span>Listings reviewed</span>
         <span>Across Kenya</span>
       </div>
@@ -600,6 +601,15 @@ footer{background:#252321;color:white;padding:48px 0 21px}
             <p>Get everyday jobs done</p>
           </div>
         </a>
+
+        <a class="category-card" href="marketplace.html?category=trade-in">
+          <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=85" alt="Electronics and items available for exchange" loading="lazy">
+          <span class="category-arrow" aria-hidden="true">↗</span>
+          <div class="category-copy">
+            <h3>Trade-In</h3>
+            <p>Exchange what you have</p>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -641,6 +651,36 @@ footer{background:#252321;color:white;padding:48px 0 21px}
             <a href="marketplace.html?category=services">Find a service →</a>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="trade-in">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">TROVIA TRADE-IN</span>
+          <h2>Swap what you have for what you need.</h2>
+          <p>Offer an item, share what you would like in exchange and connect with people open to a fair deal.</p>
+        </div>
+        <a class="quiet-link" href="post.html#tradeInSection">Start a Trade-In listing →</a>
+      </div>
+      <div class="trade-in-feature" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,34px);box-shadow:var(--shadow)">
+        <div aria-hidden="true" style="min-height:280px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:30px;border-radius:13px;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.55),transparent 28%),linear-gradient(135deg,#FFE1D0,#FFB17D 58%,#F36B35);color:#4A3025"><span style="font-size:11px;font-weight:800;letter-spacing:2px">A NEW WAY TO CONNECT</span><strong style="font:800 clamp(35px,5vw,58px)/1 Manrope,sans-serif;letter-spacing:-2px">TRADE<span style="color:#fff">.</span><br>IN<span style="color:#fff">.</span></strong><span style="font-weight:700;font-size:13px">Your item. Your next opportunity.</span><span style="margin-top:12px;padding:8px 13px;border-radius:30px;background:rgba(255,255,255,.65);font-size:11px;font-weight:800">TROVIA TRADE-IN</span></div>
+        <div>
+          <h3 style="font:800 clamp(22px,3vw,30px)/1.2 Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 12px">A more flexible way to exchange value.</h3>
+          <p style="color:var(--muted);margin:0 0 14px">Trade-In on TROVIA is designed for individuals and businesses. You can propose an item-for-item exchange, add cash to balance a deal or negotiate across different categories.</p>
+          <ul style="padding-left:20px;color:var(--muted);font-size:14px;margin:0 0 20px">
+            <li>List electronics, furniture, vehicles, appliances and more.</li>
+            <li>Share your own estimated value and what you want in return.</li>
+            <li>Discuss the details before agreeing to an exchange.</li>
+          </ul>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <a class="button button-primary" href="post.html#tradeInSection">List an item for exchange</a>
+            <a class="quiet-link" href="marketplace.html?category=trade-in">Browse Trade-In listings →</a>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin:12px 0 0">TROVIA helps people connect and coordinate. Users remain responsible for inspecting items and completing exchanges safely.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -778,7 +818,7 @@ footer{background:#252321;color:white;padding:48px 0 21px}
       <h2>Find It. Connect. Get It Done.</h2>
       <p>
         Explore the marketplace or share a property, product, service,
-        equipment listing or task opportunity.
+        equipment listing, task opportunity or item for exchange.
       </p>
       <a class="button button-primary" href="marketplace.html">Explore TROVIA →</a>
     </div>
@@ -793,7 +833,7 @@ footer{background:#252321;color:white;padding:48px 0 21px}
         <a class="logo" href="index.html" aria-label="TROVIA homepage">
           <img src="prime cribs/trovia-logo.png" alt="TROVIA">
         </a>
-        <p>Your connection to properties, products, services and opportunities across Kenya.</p>
+        <p>Your connection to properties, products, services, hire opportunities, taskers and Trade-In exchanges across Kenya.</p>
       </div>
 
       <div>
@@ -804,12 +844,14 @@ footer{background:#252321;color:white;padding:48px 0 21px}
         <a href="marketplace.html?category=services">Services</a>
         <a href="marketplace.html?category=hire">Hire</a>
         <a href="marketplace.html?category=taskers">Taskers</a>
+        <a href="marketplace.html?category=trade-in">Trade-In</a>
       </div>
 
       <div>
         <h3>Get started</h3>
         <a href="post.html">My Account</a>
         <a href="post.html">List an item</a>
+        <a href="#trade-in">Trade-In</a>
         <a href="#grow">Partner with us</a>
         <a href="#contact">Contact</a>
       </div>
