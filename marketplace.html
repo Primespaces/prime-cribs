@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Explore | TROVIA</title>
-<meta name="description" content="Discover properties, products, services, equipment and taskers across Kenya with TROVIA.">
+<meta name="description" content="Discover properties, products, services, equipment, taskers and Trade-In opportunities across Kenya with TROVIA.">
 <meta name="theme-color" content="#F36B35">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +67,7 @@ nav a.nav-post:hover{background:var(--orange-dark);color:white}
 .section-heading{margin-bottom:22px}
 .section-heading h2,.results-heading h2{font-family:Manrope,sans-serif;font-size:27px;letter-spacing:-.9px}
 .section-heading p,.results-heading p{color:var(--muted);font-size:13px;margin-top:3px}
-.category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .market-category{position:relative;overflow:hidden;text-align:left;background:#FFF0E8;border:1px solid var(--border);border-radius:15px;min-height:220px;padding:0;transition:.22s ease}
 .market-category::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,25,17,.02) 5%,rgba(18,25,17,.78) 100%);z-index:1}
 .market-category:hover,.market-category.active{border-color:var(--orange);box-shadow:var(--shadow);transform:translateY(-4px)}
@@ -99,10 +100,12 @@ nav a.nav-post:hover{background:var(--orange-dark);color:white}
 .listing-location{color:var(--muted);font-size:11px;margin-bottom:9px}
 .listing-price{color:var(--orange-dark);font-size:17px;font-weight:800;margin-bottom:7px}
 .listing-description{color:#77736F;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.distance-label{color:#77736F;font-size:11px;font-weight:700;margin-bottom:7px}
 .listing-footer{border-top:1px solid var(--border);padding:12px 16px;display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .details-button{border:0;background:transparent;color:var(--orange-dark);font-size:12px;font-weight:800}
 .details-button:hover{text-decoration:underline}
+.trade-condition{display:inline-block;margin:4px 0 8px;padding:4px 8px;background:#F5F2EC;border-radius:5px;color:#625C51;font-size:10px;font-weight:800;text-transform:capitalize}
+.trade-exchange{margin-top:7px;padding:9px 10px;background:#FFF8F3;border-left:3px solid var(--orange);border-radius:5px;font-size:11px;color:#625C51;overflow-wrap:anywhere}
+.trade-estimate{margin-top:7px;color:var(--orange-dark);font-size:12px;font-weight:800}
 
 .market-empty{grid-column:1/-1;padding:55px 20px;text-align:center;background:white;border:1px dashed #F3D5C6;border-radius:15px;overflow-wrap:anywhere}
 .market-empty-icon{width:55px;height:55px;display:flex;align-items:center;justify-content:center;margin:0 auto 13px;border-radius:50%;background:var(--orange-light);color:var(--orange);font-size:27px}
@@ -156,7 +159,6 @@ footer{padding:35px 0 23px;background:#292B29;color:#DADDD5;text-align:center;fo
 .whatsapp-button:focus-visible{outline:3px solid rgba(33,140,84,.25);outline-offset:3px}
 .modal-disclaimer{margin-top:12px;color:var(--muted);font-size:10px;line-height:1.6}
 
-/* CUSTOMER INQUIRY FORM */
 .inquiry-form{margin-top:22px;padding-top:20px;border-top:1px solid var(--border)}
 .inquiry-form h3{font-family:Manrope,sans-serif;font-size:17px;margin-bottom:5px}
 .inquiry-intro{color:var(--muted);font-size:12px;margin-bottom:15px}
@@ -171,7 +173,11 @@ footer{padding:35px 0 23px;background:#292B29;color:#DADDD5;text-align:center;fo
 .inquiry-feedback.success{display:block;color:#176E41;background:#EAF7EF;border:1px solid #CDEBD7}
 .inquiry-feedback.error{display:block;color:#A52A20;background:#FFF0EE;border:1px solid #F4D1CC}
 
-@media(max-width:850px){.category-grid{grid-template-columns:repeat(3,1fr)}nav{gap:17px}nav a{font-size:12px}}
+@media(max-width:850px){
+.category-grid{grid-template-columns:repeat(3,1fr)}
+nav{gap:17px}
+nav a{font-size:12px}
+}
 @media(max-width:760px){
 .menu-toggle{display:block}
 nav{display:none;position:absolute;top:73px;left:0;width:100%;padding:20px 5%;background:white;border-top:1px solid var(--border);box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:13px}
@@ -245,6 +251,7 @@ nav a.nav-post{text-align:center}
 <div class="trust-item"><span>✓</span> Approved listings</div>
 <div class="trust-item"><span>⌕</span> Easy discovery</div>
 <div class="trust-item"><span>↗</span> Across Kenya</div>
+<div class="trust-item"><span>⇄</span> Trade and exchange</div>
 </div>
 </section>
 
@@ -252,26 +259,37 @@ nav a.nav-post{text-align:center}
 <div class="container">
 <div class="section-heading"><h2>Explore categories</h2><p>What are you looking for?</p></div>
 <div class="category-grid">
+
 <button class="market-category" data-category="property" aria-pressed="false" type="button">
 <img class="category-photo" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=85" alt="Modern residential property" loading="lazy">
 <span class="category-arrow">↗</span><div class="category-copy"><h3>Property</h3></div>
 </button>
+
 <button class="market-category" data-category="buy-sell" aria-pressed="false" type="button">
 <img class="category-photo" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=85" alt="Consumer electronics and products" loading="lazy">
 <span class="category-arrow">↗</span><div class="category-copy"><h3>Buy &amp; Sell</h3></div>
 </button>
+
 <button class="market-category" data-category="services" aria-pressed="false" type="button">
 <img class="category-photo" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=85" alt="Professionals working together" loading="lazy">
 <span class="category-arrow">↗</span><div class="category-copy"><h3>Services</h3></div>
 </button>
+
 <button class="market-category" data-category="hire" aria-pressed="false" type="button">
 <img class="category-photo" src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&q=85" alt="Tools and equipment" loading="lazy">
 <span class="category-arrow">↗</span><div class="category-copy"><h3>Hire</h3></div>
 </button>
+
 <button class="market-category" data-category="taskers" aria-pressed="false" type="button">
 <img class="category-photo" src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=700&q=85" alt="People collaborating on work" loading="lazy">
 <span class="category-arrow">↗</span><div class="category-copy"><h3>Taskers</h3></div>
 </button>
+
+<button class="market-category" data-category="trade-in" aria-pressed="false" type="button">
+<img class="category-photo" src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=700&q=85" alt="Items available for exchange" loading="lazy">
+<span class="category-arrow">↗</span><div class="category-copy"><h3>Trade-In</h3></div>
+</button>
+
 </div>
 </div>
 </section>
@@ -297,12 +315,24 @@ nav a.nav-post{text-align:center}
 
 <div class="filters">
 <select id="market-location" aria-label="Filter by location">
-<option value="">All locations</option><option value="Nairobi">Nairobi</option><option value="Kiambu">Kiambu</option><option value="Ruiru">Ruiru</option><option value="Kahawa">Kahawa</option><option value="Thika">Thika</option><option value="Meru">Meru</option><option value="other">Other locations</option>
+<option value="">All locations</option>
+<option value="Nairobi">Nairobi</option>
+<option value="Kiambu">Kiambu</option>
+<option value="Ruiru">Ruiru</option>
+<option value="Kahawa">Kahawa</option>
+<option value="Thika">Thika</option>
+<option value="Meru">Meru</option>
+<option value="other">Other locations</option>
 </select>
+
 <select id="market-subcategory" aria-label="Filter by category"><option value="">All categories</option></select>
+
 <select id="market-sort" aria-label="Sort listings">
-<option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+<option value="newest">Newest first</option>
+<option value="price-low">Price: low to high</option>
+<option value="price-high">Price: high to low</option>
 </select>
+
 <button class="nearby-sort" id="nearby-sort-btn" type="button" disabled>Sort nearest first</button>
 <button class="clear-filters" id="clear-filters-btn" type="button">Clear filters</button>
 </div>
@@ -316,7 +346,7 @@ nav a.nav-post{text-align:center}
 <section class="join-section">
 <div class="container">
 <h2>Ready to list?</h2>
-<p>Reach people looking for what you offer.</p>
+<p>Reach people looking for what you offer, or find someone interested in exchanging what you own.</p>
 <a href="post.html" class="join-button">List on TROVIA →</a>
 </div>
 </section>
@@ -327,7 +357,11 @@ nav a.nav-post{text-align:center}
 <p class="footer-logo">TROVIA<span>.</span></p>
 <p class="footer-tagline">Find It. Connect. Get It Done.</p>
 <div class="footer-links">
-<a href="index.html">Home</a><a href="marketplace.html">Explore</a><a href="index.html#properties">Properties</a><a href="post.html">List an item</a><a href="index.html#contact">Contact</a>
+<a href="index.html">Home</a>
+<a href="marketplace.html">Explore</a>
+<a href="index.html#properties">Properties</a>
+<a href="post.html">List an item</a>
+<a href="index.html#contact">Contact</a>
 </div>
 <div class="footer-bottom">© <span id="market-year"></span> TROVIA. All rights reserved.</div>
 </div>
@@ -344,7 +378,6 @@ nav a.nav-post{text-align:center}
 document.addEventListener("DOMContentLoaded",async function(){
 "use strict";
 
-/* TROVIA CONNECTION AND CENTRAL WHATSAPP CONTACT */
 const SUPABASE_URL="https://djncwfwrjdvpcjwwzsui.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_4MqW4L4i0YSmEu5AsytG7A_LwK0RPGi";
 const TROVIA_WHATSAPP_NUMBER="254758871230";
@@ -364,11 +397,11 @@ return String(value??"").toLowerCase().replace(/[_-]/g," ")
 }
 
 function emptyState(title,message){
-return `<div class="market-empty"><div class="market-empty-icon">⌕</div>
-<h3>${escapeHTML(title)}</h3><p>${escapeHTML(message)}</p></div>`;
+return `<div class="market-empty"><div class="market-empty-icon">⌕</div><h3>${escapeHTML(title)}</h3><p>${escapeHTML(message)}</p></div>`;
 }
 
 function formatPrice(item){
+if(item.recordType==="trade")return "Open to exchange";
 const raw=item.price??item.rent??item.sale_price??item.sell_price;
 if(raw===null||raw===undefined||raw==="")return "Price on request";
 const number=Number(raw);
@@ -378,13 +411,21 @@ return `KSh ${amount}${type}`;
 }
 
 function numericPrice(item){
+if(item.recordType==="trade")return null;
 const raw=item.price??item.rent??item.sale_price??item.sell_price;
 const number=Number(raw);
 return Number.isFinite(number)&&raw!==null&&raw!==undefined&&raw!==""?number:null;
 }
 
 function categoryLabel(slug){
-const labels={property:"Property","buy-sell":"Buy & Sell",services:"Services",hire:"Hire",taskers:"Taskers"};
+const labels={
+property:"Property",
+"buy-sell":"Buy & Sell",
+services:"Services",
+hire:"Hire",
+taskers:"Taskers",
+"trade-in":"Trade-In"
+};
 const key=normalize(slug).replace(/\s/g,"-");
 return labels[key]||String(slug||"Marketplace listing").replace(/[-_]/g," ");
 }
@@ -394,7 +435,8 @@ property:["property","properties","real estate","property listing","house","hous
 "buy-sell":["buy sell","buy and sell","buy sell products","buy sell items","product","products","electronics","phones","fashion","furniture","home living","home and living","other products"],
 services:["service","services","service provider","service providers","beauty personal care","beauty and personal care","repairs","cleaning","design","professional services","other services"],
 hire:["hire","rentals","rental equipment","equipment hire","equipment","tools","construction equipment","event equipment","vehicles","other items"],
-taskers:["tasker","taskers","task","tasks","errands","deliveries","moving","shopping assistance","other tasks"]
+taskers:["tasker","taskers","task","tasks","errands","deliveries","moving","shopping assistance","other tasks"],
+"trade-in":["trade in","trade-in","exchange","exchanges","barter"]
 };
 
 function categoryMatches(value,category){
@@ -403,9 +445,16 @@ return(categoryAliases[category]||[]).some(alias=>normalize(alias)===name);
 }
 
 function detectListingCategory(item){
-const fields=[item.category_slug,item.main_category,item.marketplace_category,item.category,item.listing_category,item.listing_type,item.property_category];
+if(item.recordType==="trade")return "trade-in";
+
+const fields=[
+item.category_slug,item.main_category,item.marketplace_category,
+item.category,item.listing_category,item.listing_type,item.property_category
+];
+
 for(const field of fields){
 for(const category of Object.keys(categoryAliases)){
+if(category==="trade-in")continue;
 if(categoryMatches(field,category))return category;
 }
 }
@@ -439,12 +488,14 @@ property:{title:"Properties",subtitle:"Find your next space.",options:["Houses",
 "buy-sell":{title:"Buy & Sell",subtitle:"Shop available items.",options:["Electronics","Phones","Fashion","Home & Living","Furniture","Other Products"]},
 services:{title:"Services",subtitle:"Find trusted professionals.",options:["Beauty & Personal Care","Repairs","Cleaning","Design","Professional Services","Other Services"]},
 hire:{title:"Hire",subtitle:"Find items to hire.",options:["Tools","Construction Equipment","Electronics","Event Equipment","Vehicles","Other Items"]},
-taskers:{title:"Taskers",subtitle:"Get help with everyday tasks.",options:["Errands","Deliveries","Cleaning","Moving","Shopping Assistance","Other Tasks"]}
+taskers:{title:"Taskers",subtitle:"Get help with everyday tasks.",options:["Errands","Deliveries","Cleaning","Moving","Shopping Assistance","Other Tasks"]},
+"trade-in":{title:"Trade-In",subtitle:"Exchange what you own for something you need.",options:["Electronics","Furniture","Vehicles","Appliances","Household","Equipment","Other"]}
 };
 
 let selectedCategory="property";
 let marketplaceListings=[];
 let propertyListings=[];
+let tradeListings=[];
 let searchTerm="";
 let userCoords=null;
 let sortNearby=false;
@@ -459,6 +510,10 @@ const baseMapZoom=7;
 async function fetchApprovedTable(tableName){
 const endpoint=new URL(`${SUPABASE_URL}/rest/v1/${tableName}`);
 endpoint.searchParams.set("select","*");
+
+if(tableName==="trade_listings"){
+endpoint.searchParams.set("status","eq.approved");
+}
 
 try{
 const response=await fetch(endpoint.toString(),{
@@ -512,10 +567,12 @@ window.history.replaceState({category},"",url.pathname+url.search+url.hash);
 }
 
 function isPropertyListing(item){
+if(item?.recordType==="trade")return false;
 return propertyListings.some(property=>String(property.id)===String(item.id));
 }
 
 function listingCategory(item){
+if(item?.recordType==="trade")return "trade-in";
 if(isPropertyListing(item))return "property";
 return detectListingCategory(item)||item.category_slug||item.category||item.listing_type||item.property_category||"Marketplace listing";
 }
@@ -527,7 +584,8 @@ property:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=form
 "buy-sell":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
 services:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85",
 hire:"https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=85",
-taskers:"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85"
+taskers:"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85",
+"trade-in":"https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=900&q=85"
 };
 
 function getPhotoPaths(item,isProperty){
@@ -544,12 +602,20 @@ else paths.push(item.photo_urls);
 }
 if(item.photo_url)paths.unshift(item.photo_url);
 }else{
+if(Array.isArray(item.photo_urls))paths=paths.concat(item.photo_urls);
+if(typeof item.photo_urls==="string"&&item.photo_urls.trim()){
+try{
+const parsed=JSON.parse(item.photo_urls);
+if(Array.isArray(parsed))paths=paths.concat(parsed);
+else paths.push(item.photo_urls);
+}catch(_){paths.push(item.photo_urls);}
+}
 if(Array.isArray(item.photos))paths=paths.concat(item.photos);
 else if(typeof item.photos==="string"&&item.photos.trim()){
 try{
 const parsed=JSON.parse(item.photos);
-paths=Array.isArray(parsed)?parsed:[item.photos];
-}catch(_){paths=[item.photos];}
+paths=paths.concat(Array.isArray(parsed)?parsed:[item.photos]);
+}catch(_){paths.push(item.photos);}
 }
 if(item.photo_url)paths.unshift(item.photo_url);
 if(item.image_url)paths.unshift(item.image_url);
@@ -557,20 +623,28 @@ if(item.image_url)paths.unshift(item.image_url);
 return[...new Set(paths.filter(path=>typeof path==="string"&&path.trim()))];
 }
 
-function resolvePhoto(path,isProperty){
+function resolvePhoto(path,isProperty,isTrade){
 if(!path)return "";
 if(/^https?:\/\//i.test(path))return path;
+
 const clean=String(path).replace(/^\/+/,"");
-const buckets=isProperty?
-["Property-photos","Property -photos","property-photos","Property Photos","marketplace-photos"]:
-["marketplace-photos","Property-photos","Property -photos","property-photos","Property Photos"];
+let buckets;
+
+if(isTrade){
+buckets=["property-photos","marketplace-photos","Property-photos","Property Photos"];
+}else if(isProperty){
+buckets=["property-photos","Property-photos","Property Photos","marketplace-photos"];
+}else{
+buckets=["marketplace-photos","property-photos","Property-photos","Property Photos"];
+}
+
 const encodedPath=clean.split("/").map(encodeURIComponent).join("/");
 return `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(buckets[0])}/${encodedPath}`;
 }
 
 function getPhoto(item,isProperty){
 for(const path of getPhotoPaths(item,isProperty)){
-const url=resolvePhoto(path,isProperty);
+const url=resolvePhoto(path,isProperty,item.recordType==="trade");
 if(url)return url;
 }
 return "";
@@ -631,9 +705,15 @@ let markerCount=0;
 items.forEach(item=>{
 const coords=getPublicCoordinates(item);
 if(!coords)return;
+
 const title=escapeHTML(item.title||"Marketplace listing");
 const price=escapeHTML(formatPrice(item));
-L.marker(coords).bindPopup(`<div class="map-popup-title">${title}</div><div class="map-popup-price">${price}</div>`).addTo(markerLayer);
+const category=escapeHTML(categoryLabel(listingCategory(item)));
+
+L.marker(coords).bindPopup(
+`<div class="map-popup-title">${title}</div><div>${category}</div><div class="map-popup-price">${price}</div>`
+).addTo(markerLayer);
+
 markerCount++;
 });
 
@@ -675,18 +755,30 @@ renderListings();
 
 function allListingsForCategory(){
 if(selectedCategory==="property"){
-const marketplaceProperties=marketplaceListings.filter(item=>detectListingCategory(item)==="property");
-const uniqueMarketplaceProperties=marketplaceProperties.filter(item=>!propertyListings.some(property=>String(property.id)===String(item.id)));
+const marketplaceProperties=marketplaceListings.filter(item=>
+item.recordType!=="trade"&&detectListingCategory(item)==="property"
+);
+const uniqueMarketplaceProperties=marketplaceProperties.filter(item=>
+!propertyListings.some(property=>String(property.id)===String(item.id))
+);
 return[...propertyListings,...uniqueMarketplaceProperties];
 }
-return marketplaceListings.filter(item=>detectListingCategory(item)===selectedCategory);
+
+if(selectedCategory==="trade-in"){
+return tradeListings;
+}
+
+return marketplaceListings.filter(item=>
+item.recordType!=="trade"&&detectListingCategory(item)===selectedCategory
+);
 }
 
 function listingSearchText(item){
 return normalize([
 item.title,item.description,item.location,item.category_slug,item.main_category,
 item.marketplace_category,item.category,item.house_type,item.property_category,
-item.listing_type,item.price_type
+item.listing_type,item.price_type,item.item_condition,item.desired_exchange,
+item.valuation_note
 ].join(" "));
 }
 
@@ -704,6 +796,7 @@ return listingSearchText(item).includes(normalize(selected));
 
 function sortListings(items){
 const sortValue=sortFilter.value;
+
 if(sortValue==="price-low"){
 return items.sort((a,b)=>{
 const pa=numericPrice(a),pb=numericPrice(b);
@@ -712,6 +805,7 @@ if(pb===null)return -1;
 return pa-pb;
 });
 }
+
 if(sortValue==="price-high"){
 return items.sort((a,b)=>{
 const pa=numericPrice(a),pb=numericPrice(b);
@@ -720,6 +814,7 @@ if(pb===null)return -1;
 return pb-pa;
 });
 }
+
 return items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
 }
 
@@ -754,9 +849,13 @@ resultsCount.textContent=`${items.length} listing${items.length===1?"":"s"} foun
 updateMap(items);
 
 if(items.length===0){
+const message=selectedCategory==="trade-in"
+?"There are no approved Trade-In listings available right now. Check back soon or list an item of your own."
+:"Try another search or change your filters. Check back later for new listings.";
+
 resultsContainer.innerHTML=emptyState(
-`No ${categories[selectedCategory].title.toLowerCase()} found`,
-"Try another search or change your filters. Check back later for new listings."
+selectedCategory==="trade-in"?"No Trade-In listings yet":`No ${categories[selectedCategory].title.toLowerCase()} found`,
+message
 );
 return;
 }
@@ -765,6 +864,7 @@ resultsContainer.innerHTML=`
 <div class="market-listing-grid">
 ${items.map((item,index)=>{
 const isProperty=isPropertyListing(item);
+const isTrade=item.recordType==="trade";
 const photo=getPhoto(item,isProperty)||getFallbackPhoto(item);
 const title=escapeHTML(item.title||"Untitled listing");
 const location=escapeHTML(item.location||"Location not provided");
@@ -774,6 +874,22 @@ const description=escapeHTML(item.description||"Contact TROVIA for more informat
 const fallback=escapeHTML(getFallbackPhoto(item));
 const distance=item._distance===null||item._distance===undefined?"":`<div class="distance-label">${item._distance.toFixed(1)} km away</div>`;
 
+let tradeDetails="";
+if(isTrade){
+const condition=escapeHTML(String(item.item_condition||"Not specified").replace(/_/g," "));
+const desired=escapeHTML(item.desired_exchange||"Open to exchange offers");
+const estimate=item.owner_estimated_value!==null&&item.owner_estimated_value!==undefined&&item.owner_estimated_value!==""
+?`<div class="trade-estimate">Owner's estimate: KSh ${Number(item.owner_estimated_value).toLocaleString("en-KE")}</div>`
+:"";
+
+tradeDetails=`
+<div class="trade-condition">${condition}</div>
+<div class="trade-exchange"><strong>Looking for:</strong> ${desired}</div>
+${estimate}
+<p class="listing-description" style="margin-top:9px">${description.length>100?description.slice(0,100)+"…":description}</p>
+`;
+}
+
 return`
 <article class="listing-card">
 <img class="listing-image" src="${escapeHTML(photo)}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
@@ -782,8 +898,13 @@ return`
 <h3>${title}</h3>
 <div class="listing-location">📍 ${location}</div>
 ${distance}
+${isTrade?`
+${tradeDetails}
+<div class="listing-price">Open to exchange</div>
+`:`
 <div class="listing-price">${price}</div>
 <p class="listing-description">${description.length>95?description.slice(0,95)+"…":description}</p>
+`}
 </div>
 <div class="listing-footer">
 <button class="details-button" type="button" data-listing-index="${index}">View details →</button>
@@ -805,7 +926,11 @@ openDetails(visibleItems[Number(button.dataset.listingIndex)]);
 function createWhatsAppLink(item){
 const title=item.title||"a listing on TROVIA";
 const category=categoryLabel(listingCategory(item));
-const message=`Hello TROVIA, I found "${title}" in ${category} on your marketplace. I am interested and would like more information. Please assist me.`;
+
+const message=item.recordType==="trade"
+?`Hello TROVIA, I found the Trade-In listing "${title}" on your marketplace. I am interested in discussing an exchange. Please assist me with the next steps.`
+:`Hello TROVIA, I found "${title}" in ${category} on your marketplace. I am interested and would like more information. Please assist me.`;
+
 return`https://wa.me/${TROVIA_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
@@ -901,36 +1026,60 @@ function openDetails(item){
 if(!item)return;
 
 const isProperty=isPropertyListing(item);
+const isTrade=item.recordType==="trade";
 const photo=getPhoto(item,isProperty)||getFallbackPhoto(item);
 const fallback=escapeHTML(getFallbackPhoto(item));
 const whatsappLink=createWhatsAppLink(item);
 
 const contactSection=`
 <div class="modal-contact">
-<h3>Interested in this listing?</h3>
-<p>Contact the TROVIA team directly on WhatsApp for assistance.</p>
+<h3>${isTrade?"Interested in this exchange?":"Interested in this listing?"}</h3>
+<p>${isTrade?"Contact TROVIA to express interest in this Trade-In listing.":"Contact the TROVIA team directly on WhatsApp for assistance."}</p>
 <a class="whatsapp-button"
 href="${escapeHTML(whatsappLink)}"
 target="_blank"
 rel="noopener noreferrer">
-<span aria-hidden="true">◉</span> Chat with TROVIA on WhatsApp
+<span aria-hidden="true">◉</span> Contact TROVIA on WhatsApp
 </a>
 <div class="modal-disclaimer">
 You will be connected to TROVIA's central customer contact.
-Always verify listing details before making payment.
+${isTrade?"TROVIA helps connect people interested in exchanging items. Confirm ownership, condition and exchange arrangements before completing an exchange.":"Always verify listing details before making payment."}
 </div>
 </div>`;
+
+const tradeDetails=isTrade?`
+<div class="modal-price">Open to exchange</div>
+<div class="modal-location">📍 ${escapeHTML(item.location||"Location not provided")}</div>
+<p class="modal-description">
+<strong>Item category:</strong> ${escapeHTML(categoryLabel(item.category))}
+<br><br>
+<strong>Condition:</strong> ${escapeHTML(String(item.item_condition||"Not specified").replace(/_/g," "))}
+<br><br>
+<strong>What the owner wants:</strong><br>
+${escapeHTML(item.desired_exchange||"Open to exchange offers")}
+${item.owner_estimated_value!==null&&item.owner_estimated_value!==undefined&&item.owner_estimated_value!==""?`
+<br><br><strong>Owner's estimated value:</strong> KSh ${Number(item.owner_estimated_value).toLocaleString("en-KE")}
+`:""}
+<br><br>
+<strong>Description:</strong><br>
+${escapeHTML(item.description||"No additional description provided.")}
+${item.valuation_note?`<br><br><strong>Owner's valuation note:</strong><br>${escapeHTML(item.valuation_note)}`:""}
+</p>
+`:"";
+
+const normalDetails=!isTrade?`
+<div class="modal-price">${escapeHTML(formatPrice(item))}</div>
+<div class="modal-location">📍 ${escapeHTML(item.location||"Location not provided")}</div>
+<p class="modal-description">${escapeHTML(item.description||"No additional description provided.")}</p>
+`:"";
 
 modalContent.innerHTML=`
 <div class="modal-category">${escapeHTML(categoryLabel(listingCategory(item)))}</div>
 <h2 id="modal-title">${escapeHTML(item.title||"Untitled listing")}</h2>
 <img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title||"Listing photo")}" onerror="this.onerror=null;this.src='${fallback}'">
-<div class="modal-price">${escapeHTML(formatPrice(item))}</div>
-<div class="modal-location">📍 ${escapeHTML(item.location||"Location not provided")}</div>
-<p class="modal-description">${escapeHTML(item.description||"No additional description provided.")}</p>
-
+${isTrade?tradeDetails:normalDetails}
 ${contactSection}
-
+${isTrade?"" : `
 <form class="inquiry-form" id="customer-inquiry-form">
 <h3>Make an Inquiry</h3>
 <p class="inquiry-intro">Interested in this listing? Send us your details and message.</p>
@@ -945,15 +1094,17 @@ ${contactSection}
 <textarea id="inquiry-message" name="message" maxlength="2000" placeholder="Hello, I'm interested in this listing. Please share more information." required></textarea>
 
 <button type="submit" class="inquiry-submit" id="inquiry-submit-button">Send Inquiry</button>
-
 <div id="inquiry-feedback" class="inquiry-feedback" role="status" aria-live="polite"></div>
-</form>`;
+</form>
+`}`;
 
 const inquiryForm=$("customer-inquiry-form");
+if(inquiryForm){
 inquiryForm.addEventListener("submit",async function(event){
 event.preventDefault();
 await submitCustomerInquiry(item,inquiryForm);
 });
+}
 
 modalBackdrop.classList.add("show");
 document.body.classList.add("modal-open");
@@ -965,39 +1116,53 @@ modalBackdrop.classList.remove("show");
 document.body.classList.remove("modal-open");
 }
 
-/* LOAD LISTINGS FROM BOTH TABLES */
+/* LOAD LISTINGS FROM THREE TABLES */
 
 async function loadListings(){
 resultsContainer.innerHTML=emptyState("Loading listings...","Connecting to TROVIA.");
 resultsCount.textContent="Connecting...";
 
-const[marketResult,propertyResult]=await Promise.all([
+const[marketResult,propertyResult,tradeResult]=await Promise.all([
 fetchApprovedTable("marketplace_listings"),
-fetchApprovedTable("properties")
+fetchApprovedTable("properties"),
+fetchApprovedTable("trade_listings")
 ]);
 
 marketplaceListings=marketResult.data||[];
 propertyListings=propertyResult.data||[];
 
+tradeListings=(tradeResult.data||[])
+.filter(item=>item.status==="approved")
+.map(item=>({...item,recordType:"trade"}));
+
 console.info("TROVIA listing results:",{
 marketplaceCount:marketplaceListings.length,
 propertyCount:propertyListings.length,
+tradeInCount:tradeListings.length,
 marketplaceError:marketResult.error,
-propertyError:propertyResult.error
+propertyError:propertyResult.error,
+tradeError:tradeResult.error
 });
 
-if(marketResult.error&&propertyResult.error){
-const message="Marketplace table: "+marketResult.error.message+" | Properties table: "+propertyResult.error.message;
-resultsContainer.innerHTML=emptyState("Database connection error",message);
+if(marketResult.error&&propertyResult.error&&tradeResult.error){
+resultsContainer.innerHTML=emptyState(
+"Database connection error",
+"Could not load TROVIA listings. Please try again later."
+);
 resultsCount.textContent="Listings unavailable";
 return;
 }
 
 renderListings();
 
-if(marketResult.error||propertyResult.error){
-const failedTable=marketResult.error?"Marketplace listings":"Properties";
-resultsCount.textContent+=` — ${failedTable} could not be loaded`;
+if(marketResult.error||propertyResult.error||tradeResult.error){
+const failedTables=[
+marketResult.error?"Marketplace listings":null,
+propertyResult.error?"Properties":null,
+tradeResult.error?"Trade-In listings":null
+].filter(Boolean);
+
+resultsCount.textContent+=` — ${failedTables.join(", ")} could not be loaded`;
 }
 }
 
